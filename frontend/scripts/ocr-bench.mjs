@@ -16,7 +16,10 @@ const { chromium } = require('playwright');
 
 const truth = JSON.parse(readFileSync(new URL('../../engine/tests/fixtures/booklets.json', import.meta.url)));
 const verbose = process.argv.includes('--verbose');
-const jobs = process.argv.slice(2).filter(a => a !== '--verbose').map(a => { const [id, files] = a.split('='); return { id, files: files.split(',') }; });
+const reportAt = process.argv.indexOf('--report');
+const reportFile = reportAt > 0 ? process.argv[reportAt + 1] : null; // markdown: expected vs read, per entry
+const report = [];
+const jobs = process.argv.slice(2).filter((a, i, all) => a !== '--verbose' && a !== '--report' && all[i - 1] !== '--report').map(a => { const [id, files] = a.split('='); return { id, files: files.split(',') }; });
 if (!jobs.length) { console.error('usage: node scripts/ocr-bench.mjs B1=a.jpg,b.jpg B2=...'); process.exit(2); }
 
 const port = 4199;
@@ -44,7 +47,7 @@ try {
     }
     const rows = await page.locator('table.entries tbody tr').evaluateAll(trs => trs.map(tr => {
       const td = tr.querySelectorAll('td');
-      return { date: td[0].innerText.trim(), product: (td[1].childNodes[0]?.textContent || '').trim(), raw: td[2].innerText.trim() };
+      return { date: td[0].innerText.trim(), product: (td[1].childNodes[0]?.textContent || '').trim(), raw: (td[2].childNodes[0]?.textContent || '').trim() };
     }));
     const cands = rows.map(r => ({ ...r, iso: swissToIso(r.date) }));
     const want = truth[job.id].entries;
@@ -56,13 +59,23 @@ try {
       const bi = cands.findIndex(c => c.iso === w.date && sameProduct(c.product, w.product));
       if (bi >= 0) used.add(bi);
       totals.n++; totals.date += d; totals.product += p; totals.both += bi >= 0;
+      const near = bi >= 0 ? cands[bi] : cands.find(c => sameProduct(c.product, w.product)) ?? cands.find(c => c.iso === w.date);
+      report.push({ id: job.id, mark: bi >= 0 ? '✔' : d || p ? '½' : '✘', want: w, near });
       console.log(`${bi >= 0 ? '✔' : d || p ? '½' : '✘'} ${w.date.padEnd(10)} ${w.product.padEnd(24)} ${bi >= 0 ? '' : `date:${d ? 'y' : 'n'} product:${p ? 'y' : 'n'}`}`);
     }
     const junk = cands.filter((c, i) => !used.has(i) && !want.some(w => w.date === c.iso || sameProduct(c.product, w.product)));
     totals.cands += cands.length; totals.junk += junk.length;
-    for (const j of junk) console.log(`  · extra: ${j.date} | ${j.product} | ${j.raw}`);
+    for (const j of junk) { console.log(`  · extra: ${j.date} | ${j.product} | ${j.raw}`); report.push({ id: job.id, mark: '+', want: null, near: j }); }
     await page.close();
   }
 } finally { await browser.close(); server.kill(); }
 const pct = x => `${Math.round((100 * x) / totals.n)} %`;
 console.log(`\nTOTAL ${totals.n} entries · date ${pct(totals.date)} · product ${pct(totals.product)} · both on one row ${pct(totals.both)} · ${totals.cands} candidates, ${totals.junk} matching nothing · ${Math.round(totals.ms / totals.photos)} ms per photo`);
+if (reportFile) {
+  const { writeFileSync } = await import('node:fs');
+  const cell = x => String(x ?? '').replace(/\|/g, '/').replace(/\s+/g, ' ').slice(0, 80) || '—';
+  const lines = ['| Booklet | Result | Correct date | Correct product | App read: date | App read: product | Raw OCR text |', '|---|---|---|---|---|---|---|'];
+  for (const r of report) lines.push(`| ${r.id} | ${r.mark} | ${cell(r.want?.date)} | ${cell(r.want?.product)} | ${cell(r.near?.date)} | ${cell(r.near?.product)} | ${cell(r.near?.raw)} |`);
+  lines.push('', `TOTAL ${totals.n} entries · date ${pct(totals.date)} · product ${pct(totals.product)} · both on one row ${pct(totals.both)} · ${totals.cands} candidates, ${totals.junk} matching nothing`);
+  writeFileSync(reportFile, lines.join('\n') + '\n');
+}
