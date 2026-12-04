@@ -5,10 +5,10 @@ Event timebox and named owners: pending team assignment. Four workstreams are pr
 |---|---|---|---|---|---|
 | F01 | Foundation | Codex | Supplied Task 01 | Scaffold, contracts, tests, docs | Review |
 | G01 | Competition/privacy/source clearance | Team lead (unassigned) | Mentor | Resolve OPEN_QUESTIONS and instruction ending | Blocked |
-| W1 | Sources and deterministic clinical/safety rules | Member 1 (unassigned) | G01 | Verified sources; eight categories; escalation and traces | Blocked |
-| W2 | Cantonal and federal insurance | Member 2 (unassigned) | G01 | 208 unique combinations; date-effective coverage | Blocked |
-| W3 | Counter Assistant and bilingual explainer | Member 3 (unassigned) | Shared schemas / reviewed rules | Independent outputs; same de/fr assessment | Todo |
-| W4 | Booklet correction and integration QA | Member 4 (unassigned) | G01 / shared rules | Confirmed synthetic entries; regression and performance evidence | Blocked |
+| W1 | Sources and deterministic clinical/safety rules | engine/ (JS) | — | Verified sources; eight categories; escalation and traces | Done in engine/: 8 categories, 61/61 quotes verified, 512 checks; independent pharmacist review open |
+| W2 | Cantonal and federal insurance | engine/ (JS) | — | 208 unique combinations; date-effective coverage | Done in engine/: 208 rows from the cantonal table, conflicts shown, reform date 01.01.2027 |
+| W3 | Counter Assistant and bilingual explainer | Claude (feature/frontend) | engine/ | Independent outputs; same de/fr assessment | Done: DE/FR/EN/IT identical, explainer with Infovac texts |
+| W4 | Booklet correction and integration QA | Claude (feature/frontend) | engine/ | Confirmed synthetic entries; regression and performance evidence | Done: B1–B5, photo reading with review, timings in FRONTEND.md |
 
 Coordinate shared contract edits with all consumers. Integration order: approve contracts → review sources → implement deterministic rules → wire structured context → bilingual output → corrected booklet input → accuracy/safety/performance/demo checks. Do not claim end-to-end clinical functionality from foundation tests.
 
@@ -17,3 +17,6 @@ Knowledge infrastructure: implemented/tested on synthetic data, in review on fea
 
 ## Latest Task 02B status
 Source access and structural ingestion complete: 6/6 originals, 91 PDF page records, 208 unique canton/category rows. Prepared 240 disabled passage candidates with staged evidence; clinical semantics and primary-source verification remain incomplete (0 verified/activated rules). Next owner: independent team/GSK reviewers. Frontend, shared schemas and engine unchanged. See TASK_02B_REPORT.md.
+
+## Status after the engine decision (04.12.2026)
+The JavaScript engine is the system's rules engine. Open before the presentation: merge #2 and #3 after team review (trial merge is conflict-free and all checks pass), pitch deck, rehearsal on the presentation laptop, independent pharmacist check of example cases, Infovac permission if the texts are published.

@@ -1,13 +1,31 @@
 # Architecture
-Status: provisional technical selection; privacy and event clearance pending.
+Status: working prototype (04.12.2026). The section "Current system" describes what runs; the sections after it record the earlier provisional design and the Python tooling.
+
+## Current system
+```mermaid
+flowchart TD
+  UI[Counter assistant: age, canton, date, vaccines, answers to questions] --> I[frontend/src/integration/engine.ts]
+  BK[Booklet: demo B1-B5 or photo read on the device] --> RV[Pharmacist confirms or corrects every photo row]
+  RV --> I
+  I --> E[engine/src/engine.js: explicit rules]
+  D[engine/data: rules.json, cantons.json, products.json] --> E
+  E --> R[Answer per vaccine: recommended, covered, canton, doctor + sources + calculation]
+  R --> UI
+  R --> EX[Patient explainer DE/FR/EN/IT + Infovac texts fetched at build time]
+  PY[Python: data-pack ingestion, evidence candidates, v1 schemas, privacy checks] -.checks, no decisions.-> D
+```
+- One decision source: the JavaScript engine in `engine/` (team decision 04.12.2026). The app loads it unchanged; components contain no decision logic.
+- Everything runs in the browser, offline. No server, database, storage or network call with patient data; photo reading uses a bundled local OCR engine.
+- Sources: every rule cites a passage of D01–D05 or a row of the cantonal table; `engine/scripts/check_quotes.py` checks the quotes against the PDFs (61/61).
+- Python (`backend/`, `scripts/`, `schemas/`) prepares and checks evidence and contracts offline. Its assessment engine stays without active rules so that the system never gives two different answers.
 
 React + TypeScript + Vite provides a browser-only foundation shell. Vitest tests presentation. Python 3.12, JSON Schema Draft 2020-12 and pytest validate contracts offline. No patient context is accepted or sent anywhere. No database, authentication, Docker, paid services, telemetry or autonomous agent infrastructure.
 
-## Boundaries
+## Original boundaries (Task 01 design)
 ```mermaid
 flowchart TD
   UI[German/French structured context] --> V[Input validation]
-  OCR[Local OCR candidate: not implemented] --> C[Pharmacist correction and confirmation]
+  OCR[Local OCR candidate] --> C[Pharmacist correction and confirmation]
   C --> V
   V --> CL[Deterministic clinical rules]
   V --> CA[Cantonal permission rules]

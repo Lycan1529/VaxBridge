@@ -1,3 +1,16 @@
+# Test evidence
+## Current system (04.12.2026)
+| Check | Result |
+|---|---|
+| `node engine/tests/run.js` | PASS: 512/512 accuracy checks, 427 guardrails (DE/FR/EN/IT complete, every citation resolves) |
+| `npm --prefix frontend test` | PASS: engine checks + 54 app tests (counter, booklet, photo review, explainer, privacy scan) |
+| `npm --prefix frontend run build` | PASS |
+| `python3 engine/scripts/check_quotes.py <D01–D05>` | PASS: 61/61 quotes found word for word on the cited page |
+| Python checks (`validate_contracts.py`, `pytest`, `check_privacy`) on the merged branches | PASS |
+| Photo reading on B1–B5 (`npm --prefix frontend run ocr-bench`) | product found 93 %, date + product right on one row 22 %, 5.3 s per photo, 0 external requests |
+
+Details and the rest of the evidence (accessibility, offline run, timings): [FRONTEND.md](FRONTEND.md). The Task 01 and Task 02 sections below describe the foundation at that time.
+
 # Test evidence — Task 01
 Executed locally on 2026-12-04 with Python 3.12.14, Node.js 24.22.3, npm 11.19.1.
 

@@ -6,6 +6,9 @@
 | 2026-12-04 | JSON Schema 2020-12 v1 with independent decision dimensions | Language-neutral contracts, explicit uncertainty and provenance | Foundation choice |
 | 2026-12-04 | No source retrieval, OCR, AI, clinical rules or deployment | Source and privacy/event permissions unresolved | Gate pending mentor/team |
 | 2026-12-04 | Preserve starter kit and point product docs at task-specific requirements | Avoid conflicting specifications and preserve templates | Foundation choice |
+| 2026-12-04 | **The JavaScript engine in `engine/` is the rules engine of the system** | It holds all rules, its 61 quotes match the official PDFs, 512 accuracy checks pass and it runs offline in the browser. A second rule set in Python could give a different answer; the Python tooling feeds and checks instead | **Decided by the team** |
+| 2026-12-04 | Local OCR (Tesseract, bundled) for booklet photos; every row needs pharmacist confirmation | No external AI/OCR service; measured on B1–B5 | Implemented (feature/frontend) |
+| 2026-12-04 | Patient explainer texts word for word from Infovac, fetched at build time, not committed | Nothing medical written by the team; Infovac requires consent for reproduction | Implemented; permission to request |
 
 Earlier generic decision template remains in DECISIONS.md as an entry point. No decision here certifies event compliance or clinical validation.
 
