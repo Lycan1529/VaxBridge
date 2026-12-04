@@ -68,3 +68,6 @@ frontend/*.tsbuildinfo
 *.pptx
 *.bmp
 *.gif
+
+# Read-only pinned reference checkout used by cross-language CI
+/runtime-reference/

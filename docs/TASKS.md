@@ -17,3 +17,6 @@ Knowledge infrastructure: implemented/tested on synthetic data, in review on fea
 
 ## Latest Task 02B status
 Source access and structural ingestion complete: 6/6 originals, 91 PDF page records, 208 unique canton/category rows. Prepared 240 disabled passage candidates with staged evidence; clinical semantics and primary-source verification remain incomplete (0 verified/activated rules). Next owner: independent team/GSK reviewers. Frontend, shared schemas and engine unchanged. See TASK_02B_REPORT.md.
+
+## Urgent Task03 alignment
+Pause new Python clinical runtime. Proposed sole JS runtime requires Claude/native fixes for safety/provenance/activation and approved v1 mapping. Quarantine adapter, offline native-evidence audit and cross-language CI are in review on feature/clinical-rules. React adoption and schema-extension decisions belong to team lead/Claude; no owner files changed. Clinical verification/activation remains zero. Original two-category clinical milestone is incomplete.

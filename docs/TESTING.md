@@ -65,3 +65,16 @@ Observed red/green regressions cover pack date uncertainty without verification,
 D04 is image-only in native extraction. An already-installed local renderer/Tesseract produced an unverified text/TSV sidecar; only English language data was available. OCR accuracy and PDF table/footnote/rotated text accuracy have NOT been verified. Clinical candidate semantics remain unparsed. Primary canton law, actual medical correctness, bilingual medical wording and response-time tests remain unfinished.
 
 Privacy and whitespace guards are run after staging. Frontend, engine and schemas have no diff from the preceding Task 02B checkpoint. Latest commit's remote CI result is reported in PR #2 after observation.
+
+## Urgent Task03 architecture alignment
+Native snapshot bf9a6460b809d4dce2b0b8776d5ab405884e01e6 inspected read-only. Final fetched Claude branch 8022bf6b8498a38769b3d1186c43ff80f3f633b8 has no differences under engine/, frontend/src/integration/ or schemas/ from that snapshot.
+
+- Native `node engine/tests/run.js`: **512/512 mechanical checks pass**. Synthetic independent probes nevertheless demonstrate missing-fact assumptions, actionable unverified/conflicting data, unconfirmed future history and invalid-date normalization. This is not clinical validation or safety equivalence.
+- Full local Python suite: **309 passed**, including two actual-pack checks. CI omits those restricted files and therefore skips the two pack checks (expected 307 passed / 2 skipped). Alignment tests: **15 passed**, including cross-language validation of v1 assessment/evidence/trace/safety/extraction, all eight unknown categories and protective quarantine of the pinned native defects.
+- Twelve existing schemas/reference checks pass. Existing frontend tests (2) and TypeScript/Vite build pass; no frontend source changed. No claim is made that Claude's actual React branch has adopted the adapter.
+- Observed red/green regressions: adapter absence, future-D02 citation exclusion, source hash mismatch, metadata/canonical T01 path mismatch, outside-pack symlink, unavailable-source integrity labeling and uncertain extraction preservation.
+- Independent software reviewer confirmed adapter/CI protections, identified and rechecked T01 provenance/integrity fixes, and independently reran all15 alignment tests. No remaining important implementation finding reported. No clinical/source qualification was performed by that review.
+- Offline native evidence reconciliation:269 references, including21 exact extracted-text quote matches,19 whitespace-only matches,21 unresolved quote matches and208 matching workbook keys. All unverified/inactive. Source/runtime hashes and raw records remain ignored.
+- Existing Python engine/safety, frontend, native engine and shared schemas are unchanged. New Python clinical/HTTP drafts were parked outside Git in response to the urgent direction. No new service, package or global skill was installed.
+
+CI now uses an ignored, pinned read-only reference checkout to run the native suite, alongside existing ingestion/schema/privacy/frontend/build checks and new adapter regressions. Restricted source datasets are not copied into this branch. Actual current-commit CI status is reported in the draft PR after observation. Clinical activation and migration remain blocked as documented in ARCHITECTURE_ALIGNMENT.md.

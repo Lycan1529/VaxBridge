@@ -16,3 +16,6 @@ Schema v1 currently supports page OR worksheet/cell locators, not a section-only
 
 ## Real-source staging
 240 candidate passages now have local staged evidence records with exact extracted text/page/offset and source checksum linkage. Publication/effective dates and clinical meaning remain unresolved; these are NOT active EvidenceCitation entries and are not loaded into the registry. Do not confuse locally extracted text with visually verified verbatim source wording, especially tables, rotated text or D04 OCR. Curate only after human review; leave the active registry/rule allowlist empty meanwhile.
+
+## Native-JS reconciliation
+`python -m scripts.audit_js_evidence --engine <pinned-engine-root> --pack <local-pack> --inventory <local-ingestion-report> --output data/processed/alignment/native-evidence-audit.json` preserves native IDs, original quotes/versions, page or worksheet cells, source/runtime hashes and comparison status locally. It never grants verification or activation. T01 inspection is bound to the contained metadata-resolved path whose checksum was checked; unavailable/mismatched sources cannot supply evidence. Current269 records remain unverified; incomplete exact dates cannot be made into valid active registry entries. Source text and derived records are not committed.
