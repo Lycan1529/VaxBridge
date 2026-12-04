@@ -1,0 +1,161 @@
+{
+  "ok": true,
+  "assessment": {
+    "schema_version": "1.0.0",
+    "assessment_id": "SYNTHETIC-INTEGRATION-ONLY:influenza:2026-12-05",
+    "context_id": "SYNTHETIC-INTEGRATION-ONLY",
+    "assessment_date": "2026-12-05",
+    "vaccine_category": "influenza",
+    "clinical": {
+      "status": "unknown",
+      "reason": "INFORMATION_MISSING",
+      "missing_information": [
+        "age_years",
+        "pregnancy",
+        "risk_factors",
+        "vaccination_history_status"
+      ],
+      "provenance": []
+    },
+    "cantonal_permission": {
+      "status": "unknown",
+      "reason": "INFORMATION_MISSING",
+      "missing_information": [
+        "age_years",
+        "canton",
+        "pregnancy",
+        "risk_factors",
+        "vaccination_history_status"
+      ],
+      "provenance": []
+    },
+    "medical_order": {
+      "status": "unknown",
+      "reason": "INFORMATION_MISSING",
+      "missing_information": [
+        "age_years",
+        "canton",
+        "pregnancy",
+        "risk_factors",
+        "vaccination_history_status"
+      ],
+      "provenance": []
+    },
+    "doctor_required": {
+      "status": "unknown",
+      "reason": "INFORMATION_MISSING",
+      "missing_information": [
+        "age_years",
+        "canton",
+        "pregnancy",
+        "risk_factors",
+        "vaccination_history_status"
+      ],
+      "provenance": []
+    },
+    "insurance": {
+      "status": "unknown",
+      "reason": "INFORMATION_MISSING",
+      "missing_information": [
+        "age_years",
+        "pregnancy",
+        "risk_factors",
+        "vaccination_history_status"
+      ],
+      "provenance": []
+    },
+    "safety": {
+      "schema_version": "1.0.0",
+      "decision": {
+        "status": "unknown",
+        "reason": "INFORMATION_MISSING",
+        "missing_information": [
+          "age_years",
+          "canton",
+          "pregnancy",
+          "risk_factors",
+          "vaccination_history_status"
+        ],
+        "provenance": []
+      },
+      "escalation_reasons": []
+    },
+    "follow_up_questions": [
+      "PROVIDE:age_years",
+      "PROVIDE:canton",
+      "PROVIDE:pregnancy",
+      "PROVIDE:risk_factors",
+      "PROVIDE:vaccination_history_status"
+    ],
+    "trace": {
+      "schema_version": "1.0.0",
+      "trace_id": "SYNTHETIC-INTEGRATION-ONLY:influenza:2026-12-05:trace",
+      "assessment_date": "2026-12-05",
+      "rule_set_version": "foundation-no-approved-rules",
+      "steps": [
+        {
+          "step_id": "clinical",
+          "dimension": "clinical",
+          "input_fields": [],
+          "evaluated_rule_ids": [],
+          "citation_ids": [],
+          "result": "unknown",
+          "reason": "INFORMATION_MISSING"
+        },
+        {
+          "step_id": "cantonal_permission",
+          "dimension": "cantonal",
+          "input_fields": [],
+          "evaluated_rule_ids": [],
+          "citation_ids": [],
+          "result": "unknown",
+          "reason": "INFORMATION_MISSING"
+        },
+        {
+          "step_id": "medical_order",
+          "dimension": "cantonal",
+          "input_fields": [],
+          "evaluated_rule_ids": [],
+          "citation_ids": [],
+          "result": "unknown",
+          "reason": "INFORMATION_MISSING"
+        },
+        {
+          "step_id": "doctor_required",
+          "dimension": "cantonal",
+          "input_fields": [],
+          "evaluated_rule_ids": [],
+          "citation_ids": [],
+          "result": "unknown",
+          "reason": "INFORMATION_MISSING"
+        },
+        {
+          "step_id": "insurance",
+          "dimension": "insurance",
+          "input_fields": [],
+          "evaluated_rule_ids": [],
+          "citation_ids": [],
+          "result": "unknown",
+          "reason": "INFORMATION_MISSING"
+        },
+        {
+          "step_id": "safety",
+          "dimension": "safety",
+          "input_fields": [
+            "age_years",
+            "canton",
+            "pregnancy",
+            "risk_factors",
+            "vaccinations",
+            "vaccination_history_status"
+          ],
+          "evaluated_rule_ids": [],
+          "citation_ids": [],
+          "result": "unknown",
+          "reason": "INFORMATION_MISSING"
+        }
+      ],
+      "citations": []
+    }
+  }
+}

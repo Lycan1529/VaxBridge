@@ -23,7 +23,7 @@ flowchart TD
   SA --> A
   A --> EX[German/French patient explanation]
 ```
-Diagram describes future boundaries; only schemas, tooling and an informational shell exist today. Explanations may restate validated outputs; language models must never infer authoritative decisions.
+Diagram describes future boundaries; Task 01 supplied schemas, tooling and an informational shell; the Task 02 implementation update below describes the new library boundaries. Explanations may restate validated outputs; language models must never infer authoritative decisions.
 
 ## Provisional choices
 | Component | Choice / gate |
@@ -39,3 +39,6 @@ Diagram describes future boundaries; only schemas, tooling and an informational 
 Evidence and rules are independently versioned, with inclusive effective_from and exclusive effective_until boundaries. Assessment date is explicit, never silently replaced by wall-clock date. Frontend builds do not include data/raw or data/processed. Generated types are deferred; consumers must validate against shared schemas at boundaries.
 
 Run and validation commands: [README](../README.md). See [API_CONTRACT.md](API_CONTRACT.md) for a proposed local interface, not a network authorization.
+
+## Task 02 implementation update
+The planned local Python boundaries now include explicit inventory/PDF/XLSX preparation, in-memory lexical evidence retrieval and fail-closed independent assessment functions. No HTTP service or patient processing approval is implied: all executed inputs are synthetic. The browser shell and shared schemas remain unchanged. pypdf was selected instead of provisional PyMuPDF for this preparation stage; table structure is layout text requiring review. See DATA_VALIDATION_REPORT.md for the real-source blocker.
