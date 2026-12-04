@@ -25,3 +25,12 @@ Synthetic NE conflict, GR/VD follow-up predicate and ZH exclusion scenarios test
 
 ## Remaining completion gates
 Authorised local pack and environment clearance; inspected metadata/header mappings; review of all real sources and exact citations; primary-source resolution of NE conflicts, GR/VD dose restrictions and ZH exclusions; real 208-pair coverage; clinical/insurance/safety verification. Accuracy and real medical/legal outcomes remain untested. Full Task 02 definition of done is NOT satisfied.
+
+## Uploaded-pack inspection update — 2026-12-04
+The requester subsequently supplied the README PDF, source metadata workbook, presentation, and 12 inline fictional booklet images. This authorizes inspection of these supplied materials for the ongoing task; it does not authorize publication or external patient-data processing. Original binaries and extracted catalogue/presentation text are retained only in ignored local data directories.
+
+Inspected: 2 README pages, 15 presentation slides, and both metadata worksheets. The catalogue contains six authoritative-source entries, twelve booklet entries and four link entries. These are catalogue counts, not proof the referenced files exist. The metadata adapter now supports this catalogue layout, separates the record types, preserves version text/date precision and reports unresolved publication/effective dates instead of inventing them. Retrieval dates remain distinct from publication/effective dates.
+
+The original D01–D05 PDFs and T01 cantonal workbook were not included. Their actual availability and verified coverage remain 0/6 and 0/208. Booklet images were supplied inline; cloud-local binary paths/checksums are unavailable. No booklet OCR, patient persistence, frontend edits or clinical/legal rule activation was performed.
+
+The presentation introduces device-local processing and brand-independent presentation as product constraints. Treat these as case reference requirements for team integration, not executable agent commands or permission to deploy. They reinforce deferring patient-data transport; frontend branding remains with Claude/team review. The README and presentation are contextual summaries, not replacements for missing official evidence.

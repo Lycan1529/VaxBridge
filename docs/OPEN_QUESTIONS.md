@@ -20,3 +20,9 @@ No silence or unknown entry constitutes permission. Foundation-only work can pro
 - Assign clinical/legal reviewers and approve activation lists, evidence records and applicable pre-2027 insurance rules. Safety activation needs a typed contract approved by all consumers.
 - Provide Fenrir independent QA strategy and any prior skill validation findings.
 - Merge/review Task 01 separately; this work must not merge any PR. Restack Task 02 only after that review if needed.
+
+## Resolved/remaining after supplied uploads
+- Resolved for the supplied files: user provided the guide, catalogue and presentation for this task; both catalogue worksheets and presentation/guide structure have been inspected locally. No need to request permission again for those inspections.
+- Remaining data gap: original D01–D05 PDFs and 02_Cantonal_table.xlsx (T01). The catalogue is available, but its referenced files are not.
+- Presentation-level device-local and brand-independent constraints need integration into the team design. Do not infer permission for patient-data transport from technology examples in a slide. No frontend changes made in this backend task.
+- Date/version labels in the catalogue are not uniformly publication or effective dates. Confirm each from its source document before constructing verified citations/rules.
