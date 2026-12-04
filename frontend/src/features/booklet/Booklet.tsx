@@ -5,7 +5,7 @@ import type { BookletEntry, BookletResult, Lang } from '../../integration/types'
 import { fill, UI_TEXT } from '../../i18n/ui';
 import type { BookletState, ReviewEntry, Settings } from '../../state';
 import { flagsFor, fromPhoto, fromReader, needsReview, newPharmacistEntry, recognised, toEngineEntries, type Flag } from './review';
-import { extractCandidates } from './extract';
+import { readBookletText } from './extract';
 import { readBookletPhoto } from './ocr';
 
 const FLAG_TEXT: Record<Flag, 'flagConfirmed' | 'flagUncertain' | 'flagUnreadable' | 'flagYearOnly' | 'flagNoDate' | 'flagDuplicate' | 'flagUnverified' | 'flagUnrecognised' | 'flagPharmacist' | 'flagPhoto' | 'flagTravel'> = {
@@ -42,8 +42,10 @@ export function Booklet({ lang, booklet, settings, onChange, onCanton, onUseInCo
     setOcr({ state: 'reading', progress: 0, found: 0 });
     try {
       const lines = await readBookletPhoto(booklet.photo, p => setOcr(o => ({ ...o, progress: p })));
-      const found = fromPhoto(extractCandidates(lines, +settings.date.slice(0, 4)));
-      onChange({ ...booklet, entries: [...booklet.entries, ...found] });
+      const reading = readBookletText(lines, +settings.date.slice(0, 4), booklet.birthDate || null);
+      const found = fromPhoto(reading.entries);
+      // a birth date read from the photo only fills an EMPTY field; the pharmacist sees and can change it
+      onChange({ ...booklet, birthDate: booklet.birthDate || reading.birthDate || '', entries: [...booklet.entries, ...found] });
       setOcr({ state: 'done', progress: 1, found: found.length });
     } catch {
       setOcr({ state: 'failed', progress: 0, found: 0 });

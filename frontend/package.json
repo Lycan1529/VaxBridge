@@ -13,7 +13,8 @@
     "test": "node ../engine/tests/run.js && vitest run",
     "test:engine": "node ../engine/tests/run.js",
     "test:all": "npm test && npm run build",
-    "ocr-assets": "node scripts/copy-ocr-assets.mjs"
+    "ocr-assets": "node scripts/copy-ocr-assets.mjs",
+    "ocr-bench": "node scripts/ocr-bench.mjs"
   },
   "dependencies": {
     "@tesseract.js-data/deu": "^1.0.0",

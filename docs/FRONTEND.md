@@ -47,6 +47,8 @@ Checks: `npm --prefix frontend test` (engine accuracy + frontend tests), `npm --
 | UI consumes the engine's native output, not schemas/v1 | Mapping is regulatory interpretation → backend owner (see PR #3 comment) |
 | Local OCR (Tesseract, deu+fra) instead of a vision model | Nothing leaves the device; no external AI approval needed; every result needs pharmacist review |
 | Photo rows default to "uncertain" and "no stamp" | A stamp cannot be verified from OCR text; conservative default, the pharmacist sets it when correcting |
+| Photo reading: split a two-page spread into pages, grey + contrast stretch, enlarge; skip headings/table headers/expiry dates; pair a sticker's brand with the dated line on the same row (by position), only if that line names nothing or part of the same vaccine; read birth date from its label, distrust dose dates before it | Measured on B1–B5: reading a spread whole mixes both pages; pairing by "next line" attached a dose date from the row below (Pneumovax got Shingrix's date) — pairing by row position does not |
+| Product names that differ only in capitals stay different (DTPa child dose ≠ dTpa adult dose) | Found while measuring: "DTPa-IPV-Hib-HBV" was read as adult dTpa-IPV |
 | Cantonal source-quality notes (older / general text, pharmaSuisse only) | Brief requires handling conflicting texts and saying where to check |
 
 ## Test evidence (2026-12-04, Node 22, headless Chromium)
@@ -57,12 +59,13 @@ Checks: `npm --prefix frontend test` (engine accuracy + frontend tests), `npm --
 | `vite build` (strict TS) | Pass |
 | axe-core 4, WCAG 2 A/AA, 5 screens | 0 violations |
 | OCR, synthetic booklet image (6 rows), served locally | 7 lines read in 1.3 s; 5 of 5 product names and 5 correct dates found; the faded "?.06.2013" was misread by OCR as "07.06.2013" (row stays blocked: no product), header line produced a no-date row (deletable) → shows why every photo row must be reviewed |
+| OCR on the 12 photos of booklets B1–B5 (`npm run ocr-bench`, real app in Chromium, served locally) | Compared with the hand transcription in engine/tests/fixtures/booklets.json (68 entries): product name found for 93 %, date read for 25 % (handwritten dates are the weak point), date + product right on the same row for 22 % (B5 printed stickers: 9 of 13; B4 old handwriting: 0 of 15). 64 candidate rows, 11 of them match nothing. 5.3 s per photo, 0 external requests. Before the page split / row pairing: 0 % right on one row, 77 junk rows |
 | file:// with all network blocked | Full journey OK except OCR (clear notice); 0 requests, 0 errors |
 
 Not yet tested: the real data-pack booklet scans (B1–B5), a screen reader, the presentation device. Quote check against the PDFs needs the D01–D05 files locally.
 
 ## Open items
-- Real booklet scans to measure OCR quality (do not commit images).
+- OCR is an assistant, not a reader: on real handwriting most dates must still be typed by the pharmacist. For the live demo use the B1–B5 demo booklets (instant) and show one photo of B5 (stickers) to demonstrate the review step.
 - D01–D05 PDFs to run `engine/scripts/check_quotes.py`; 04_Sources_metadata.xlsx for publication dates.
 - Patient-explainer texts on disease and side effects need reviewed sources.
 - Italian (bonus).

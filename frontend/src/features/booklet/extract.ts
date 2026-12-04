@@ -5,7 +5,7 @@
  * used until the pharmacist confirms or corrects it. Nothing is guessed: a line with a date but no
  * known product stays an unrecognised candidate; a line with neither is ignored.
  */
-import { KNOWN_PRODUCT_NAMES } from '../../integration/engine';
+import { KNOWN_PRODUCT_NAMES, PRODUCT_ANTIGENS } from '../../integration/engine';
 import type { BookletEntry } from '../../integration/types';
 
 const norm = (s: string) => s.toLowerCase().replace(/[®™]/g, '').replace(/[^a-z0-9äöüéèàç]+/g, ' ').trim();
@@ -25,7 +25,13 @@ const NAMES = [...new Set(KNOWN_PRODUCT_NAMES)].map(name => ({ name, key: norm(n
 /** Longest known product name found in the line (exact word match, or 1–2 OCR typos for long names). */
 export function findProduct(line: string): { name: string; exact: boolean } | null {
   const text = ` ${norm(line)} `;
-  for (const n of NAMES) if (text.includes(` ${n.key} `)) return { name: n.name, exact: true };
+  const hit = NAMES.find(n => text.includes(` ${n.key} `));
+  if (hit) {
+    // names that differ only in capitals are different vaccines (DTPa = child dose, dTpa = adult dose): keep the case written
+    const twins = NAMES.filter(n => n.key === hit.key);
+    const written = twins.find(n => line.includes(n.name)) ?? twins.find(n => line.toLowerCase().includes(n.name.toLowerCase()) && n.name === n.name.toLowerCase()) ?? hit;
+    return { name: written.name, exact: true };
+  }
   const words = norm(line).split(' ');
   for (const n of NAMES) {
     if (n.key.length < 6) continue; // short names (dT, MMR…) only on exact match
@@ -54,13 +60,119 @@ export function findDate(line: string, referenceYear: number): string | null {
   return null;
 }
 
-export function extractCandidates(lines: string[], referenceYear: number): BookletEntry[] {
-  return lines.flatMap(raw => {
-    const line = raw.trim();
-    if (!line) return [];
-    const date = findDate(line, referenceYear);
-    const product = findProduct(line);
-    if (!date && !product) return [];
-    return [{ date: date ?? '', product: product?.name ?? '', raw: line, legible: 'uncertain' as const, verified: 'none' as const }];
+/** Booklet page from a printed page heading (DE/FR/IT), or null if the line is not a heading. */
+export function pageHeading(line: string): BookletEntry['page'] | null {
+  const t = line.toLowerCase();
+  const dtpWords = ['diphth', 'dipht', 'tetanus', 'tétanos', 'tetanos', 'pertuss', 'coqueluche', 'poliomy'].filter(w => t.includes(w)).length;
+  if (dtpWords >= 2) return 'dtp';
+  if (/(masern|rougeole|morbillo).*(mumps|oreillons|orecchioni)|(mumps|oreillons).*(röteln|rubéole|rosolia)/.test(t)) return 'mmr';
+  if (/frühsommer|meningoenzeph|encéphalite à tiques|encefalite da zecche/.test(t)) return 'tbe';
+  if (/grippe\s*\(influenza\)|grippe saisonni|influenza stagionale/.test(t)) return 'influenza';
+  if (/andere impfungen|autres vaccinations|altre vaccinazioni/.test(t)) return 'other';
+  return null;
+}
+
+const BIRTH_LABEL = /geburtsdatum|date de naissance|data di nascita/i;
+const TABLE_HEADER = /\b(datum|date|data)\b.*\b(impfstoff|vaccin|vaccino)\b|stempel und unterschrift|timbre et signature/i;
+/** Expiry dates on vaccine stickers ("EXP: 08.2016") and other month.year tokens are not dose dates. */
+const stripExpiry = (line: string) => line.replace(/\bexp\b\W*\d{1,2}\s?[./]\s?\d{4}/gi, ' ').replace(/(?<![\d.])\d{1,2}[./]\d{4}(?![\d.])/g, ' ');
+/** OCR confuses a few letters with digits inside date-like tokens: l|I→1, O/o→0. Only tokens that are already mostly digits. */
+const fixDigits = (line: string) => line.replace(/(?<![A-Za-z])[\dlIoO|]{1,2}[.,][\dlIoO|]{1,2}[.,][\dlIoO|]{2,4}(?![A-Za-z])/g,
+  tok => tok.replace(/[lI|]/g, '1').replace(/[oO]/g, '0').replace(/,/g, '.'));
+const YEAR_ONLY_ZONE = 12; // a year alone counts only in the date column, at the start of the line
+
+export interface PhotoReading { entries: BookletEntry[]; birthDate: string | null }
+/** A text line, optionally with its position (see ocr.ts). Plain strings are joined only when clearly one sticker. */
+export type TextLine = string | { text: string; page: number; y: number };
+
+/** Half a table row on a booklet page (rows are ~8 % of the page height). Lines closer than this are on the same row. */
+const SAME_ROW = 0.035;
+
+interface Row extends BookletEntry { at?: { page: number; y: number }; seq: number; used?: boolean }
+
+const antigensOf = (r: Row) => PRODUCT_ANTIGENS[r.product] ?? [];
+/** Same vaccine family: one has no product, or one product's antigens include the other's (dTpa ⊂ Boostrix, ROR ⊂ Priorix). */
+function compatible(a: Row, b: Row) {
+  if (!a.product || !b.product) return true;
+  const x = antigensOf(a), y = antigensOf(b);
+  if (!x.length || !y.length) return a.product === b.product;
+  return x.every(g => y.includes(g)) || y.every(g => x.includes(g));
+}
+/** The dated line may only add a date to the brand line: its product, if any, must be part of the brand (dTpa ⊂ Boostrix). */
+function within(dated: Row, brand: Row) {
+  if (!dated.product) return true;
+  const x = antigensOf(dated), y = antigensOf(brand);
+  return x.length ? x.every(g => y.includes(g)) : dated.product === brand.product;
+}
+const richer = (a: Row, b: Row) => (antigensOf(b).length > antigensOf(a).length || (antigensOf(b).length === antigensOf(a).length && b.product.length > a.product.length)) ? b : a;
+function sameRow(a: Row, b: Row): number | null {
+  if (a.at && b.at) return a.at.page === b.at.page && Math.abs(a.at.y - b.at.y) <= SAME_ROW ? Math.abs(a.at.y - b.at.y) : null;
+  // without positions: only the very next line, and only if it is clearly the same sticker (lot number or a matching generic)
+  return b.seq === a.seq + 1 && (/\blot\b/i.test(b.raw ?? '') || (!!b.product && !!a.product)) ? 0 : null;
+}
+
+/**
+ * Turns the OCR lines of one or more booklet pages into candidates.
+ * - Page headings set the page of the following rows and produce no candidate; table headers are skipped.
+ * - A sticker prints the brand on one line while the handwritten date sits in the date column of the same row:
+ *   a product-only line is joined with the nearest dated line ON THE SAME ROW (by position), if that line names
+ *   nothing or only part of the same vaccine. The brand name wins over a generic like "dTpa". Leftover generic lines of that sticker go.
+ * - Birth date is read from its label; dose dates before it are not trusted and left empty for the pharmacist.
+ */
+export function readBookletText(lines: TextLine[], referenceYear: number, knownBirthDate?: string | null): PhotoReading {
+  let page: BookletEntry['page'] | undefined;
+  let birthDate: string | null = null;
+  const rows: Row[] = [];
+  lines.forEach((l, seq) => {
+    const line = (typeof l === 'string' ? l : l.text).trim();
+    if (!line) return;
+    const heading = pageHeading(line);
+    if (heading) { page = heading; return; }
+    if (TABLE_HEADER.test(line)) return;
+    if (BIRTH_LABEL.test(line)) {
+      const d = findDate(fixDigits(line), referenceYear);
+      if (d && d.length === 10) birthDate = d;
+      return;
+    }
+    const clean = fixDigits(stripExpiry(line));
+    let date = findDate(clean, referenceYear);
+    if (date && date.length === 4 && clean.indexOf(date) > YEAR_ONLY_ZONE) date = null;
+    const product = findProduct(clean);
+    if (!date && !product) return;
+    rows.push({ date: date ?? '', product: product?.name ?? '', raw: line, ...(page ? { page } : {}), legible: 'uncertain', verified: 'none',
+      seq, ...(typeof l === 'string' ? {} : { at: { page: l.page, y: l.y } }) });
   });
+
+  const out: Row[] = [];
+  for (const brand of rows) {
+    if (brand.used || !brand.product || brand.date) continue;
+    let best: Row | null = null, bestGap = Infinity;
+    for (const r of rows) {
+      if (r === brand || r.used || !r.date || !within(r, brand)) continue;
+      const gap = sameRow(brand, r);
+      if (gap !== null && gap < bestGap) { best = r; bestGap = gap; }
+    }
+    if (!best) continue;
+    const name = richer(brand, best);
+    out.push({ ...best, product: name.product, raw: [brand, best].sort((a, b) => a.seq - b.seq).map(r => r.raw).join(' / '),
+      seq: Math.min(brand.seq, best.seq), at: brand.at ?? best.at });
+    brand.used = best.used = true;
+  }
+  for (const r of rows) {
+    if (r.used) continue;
+    // a dateless generic line printed on a sticker already joined on this row adds nothing
+    if (!r.date && r.product && out.some(o => compatible(o, r) && sameRow(o, r) !== null)) continue;
+    out.push(r);
+  }
+  out.sort((a, b) => a.at && b.at ? (a.at.page - b.at.page) || (a.at.y - b.at.y) : a.seq - b.seq);
+
+  const birth = knownBirthDate || birthDate;
+  const entries = out.map(({ at: _at, seq: _seq, used: _used, ...e }) =>
+    (birth && e.date && e.date.length === 10 && e.date < birth) ? { ...e, date: '' } : e);
+  return { entries, birthDate };
+}
+
+/** Lines → candidates (kept for callers that only need the entries). */
+export function extractCandidates(lines: TextLine[], referenceYear: number): BookletEntry[] {
+  return readBookletText(lines, referenceYear).entries;
 }

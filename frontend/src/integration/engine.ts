@@ -58,6 +58,9 @@ export const DEMO_BOOKLETS = Object.fromEntries(
 
 /** Product names the booklet reader knows (reading aid for manual entry only, never shown as advice). */
 export const KNOWN_PRODUCT_NAMES: string[] = (products as { products: { names: string[] }[] }).products.flatMap(p => p.names);
+/** Antigens per known product name (from the engine's product list), e.g. Boostrix → d, T, ap. */
+export const PRODUCT_ANTIGENS: Record<string, string[]> = Object.fromEntries(
+  (products as { products: { names: string[]; antigens: string[] }[] }).products.flatMap(p => p.names.map(n => [n, p.antigens])));
 
 /**
  * Turns the pharmacist's answer to an engine question code into the fact the engine asked for.
