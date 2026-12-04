@@ -13,3 +13,5 @@ Three independent gates:
 JavaScript remains the proposed sole runtime. Python is ingestion/evidence validation/independent testing infrastructure. The legacy Python reference tests are not proof of JavaScript behavior. Existing native/React suites are mapped in [NATIVE_TEST_MAPPING.md](NATIVE_TEST_MAPPING.md) as limited evidence, never a qualified clinical oracle. No new engine or runtime implementation is introduced.
 
 Acceptance AC01–AC12 retain their matrix links. Original `T01` means a timing case in this framework; evidence source `T01` means the cantonal workbook. Keep namespaces explicit in receipts.
+
+Fenrir’s subsequent [runtime audit](TASK02_RUNTIME_SAFETY_AUDIT.md) is separately preserved unchanged. Its [RT01–RT13 reconciliation](RUNTIME_AUDIT_RECONCILIATION.md) and machine-readable map keep the independent ledger **0 PASS, 0 FAIL, 2 BLOCKED, 11 NOT RUN**; engineering checks do not alter it.

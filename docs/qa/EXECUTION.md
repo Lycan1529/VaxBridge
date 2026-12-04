@@ -49,3 +49,16 @@ Run C01 → C02 → J02 → J04 → F01 → F03 → B04 → L01 → P02; add S03
 ## Claude / team-lead dependency handoff
 
 Coordinate frontend adapter seam, exact birth date and explicit pharmacist confirmation mapping, correction sidecar, stale-result cancellation, browser observability and accessible status rendering. Request exact corrected commit plus safe launch instructions, not a branch-name-only claim. Native and React tests can be reused only within their proven scope; independently signed expectations remain required. Confirm rights for runtime derived data and approved visual fixtures before publishing or processing them outside the authorized local workflow.
+
+## RT01–RT13 corrected-build preparation
+
+The subsequent [runtime audit](TASK02_RUNTIME_SAFETY_AUDIT.md) and [crosswalk](RUNTIME_AUDIT_RECONCILIATION.md) are authoritative for its separate baseline: **0 PASS, 0 FAIL, 2 BLOCKED, 11 NOT RUN** (RT09/RT13 blocked). No RT case was executed during reconciliation. The preparation tool does not change that ledger:
+
+```
+.venv/bin/python -m scripts.prepare_runtime_review --check-map
+.venv/bin/python -m scripts.prepare_runtime_review --runtime-root /absolute/corrected-checkout --expected-revision FULL_40_CHARACTER_SHA --corrected-target --pack-root /absolute/authorized-pack --source-manifest /absolute/local-source-manifest.json --output data/processed/runtime-review/preflight.json
+```
+
+Local source manifest shape: an object with exactly D01–D05 and T01, each containing `path` relative to the authorized pack and `sha256` of the original file. Files must remain contained inside that pack; symlink escapes and mismatches block readiness. Do not commit the manifest or source-derived receipt. Runtime checkout must have exact clean Git identity; mandatory frontend/native/adapter/data/lock/config files must match Git HEAD bytes. Missing adapter blocks identity preflight. A `--corrected-target` declaration does not approve code or clinical rules.
+
+Identity preflight is not verification of a running bundle, all decision routes, publisher authenticity, source applicability, data permissions or qualified approval. Record browser/runtime versions, clock, locale, config, rule version, fixture and running-bundle-to-build binding separately before actual execution. Run RT10 first; missing route instrumentation cannot pass. The existing Counter-only harness is partial and must be coordinated with Claude for route-complete coverage. Keep RT09 and RT13 blocked until their stated prerequisites exist.

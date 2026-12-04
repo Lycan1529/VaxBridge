@@ -28,3 +28,7 @@ Independent synthetic runtime acceptance and real Chromium adapter-path checks p
 ## Task 04 QA framework integration
 
 Adopted Fenrir's unchanged originals in docs/qa with test traceability, supplementary cases, P0/P1/P2 register and independent execution instructions. QA-X02/QA-X03 engineering properties executed; no full Fenrir acceptance case approved. Claude/team-lead dependency handoff posted on PR #4. Native safety correction SHA, source/clinical approval, browser isolation, visual/correction/accessibility and demo timing remain outstanding. Follow docs/qa/ISSUE_REGISTER.md; no decision-output GO claimed.
+
+## Runtime audit reconciliation
+
+Fenrir RT01–RT13 mapped under docs/qa/RUNTIME_AUDIT_RECONCILIATION.md; original audit preserved. Separate independent ledger unchanged: 0 PASS, 0 FAIL, 2 BLOCKED (RT09/RT13), 11 NOT RUN. Corrected-build execution blocked awaiting Claude SHA/launch and resolved adapter/service-date/confirmation dependencies. Exact-revision and six-source manifest preflight added; identity checks are not RT execution or source/clinical approval.

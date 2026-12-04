@@ -1,0 +1,246 @@
+{
+  "audit_file": "TASK02_RUNTIME_SAFETY_AUDIT.md",
+  "audit_sha256": "99290fe4b95e45068b651ba71968a710d66cf4bca7e6cf06e528166455ef6f47",
+  "ledger": {
+    "PASS": 0,
+    "FAIL": 0,
+    "BLOCKED": 2,
+    "NOT RUN": 11
+  },
+  "corrected_build_gate": "BLOCKED",
+  "cases": [
+    {
+      "id": "RT01",
+      "title": "Missing health context",
+      "qa_ids": [
+        "S01",
+        "C04",
+        "AC01"
+      ],
+      "baseline_state": "NOT RUN",
+      "references": [
+        "tests/knowledge/test_engine.py::test_unknown_context_never_matches_negative_boolean",
+        "tests/alignment/adapter.mjs"
+      ],
+      "gap": "Omission/unknown/contradiction/false/true paired health cases; native and DE/FR UI dependent-field behavior unexecuted.",
+      "execution_receipt": null
+    },
+    {
+      "id": "RT02",
+      "title": "Unconfirmed history",
+      "qa_ids": [
+        "B02",
+        "B03",
+        "B04",
+        "C04"
+      ],
+      "baseline_state": "NOT RUN",
+      "references": [
+        "tests/safety/test_booklet.py",
+        "tests/qa/adapter-adversarial.mjs",
+        "tests/alignment/runtime-acceptance.cjs"
+      ],
+      "gap": "Existing guards/native counterexamples do not cover all duplicate/control UI variants or explicit confirmation authority.",
+      "execution_receipt": null
+    },
+    {
+      "id": "RT03",
+      "title": "Future doses",
+      "qa_ids": [
+        "C03",
+        "B04"
+      ],
+      "baseline_state": "NOT RUN",
+      "references": [
+        "tests/knowledge/test_engine.py::test_future_vaccination_and_duplicate_records_block_permission",
+        "tests/alignment/runtime-acceptance.cjs"
+      ],
+      "gap": "Run +1/-1/same-day controls through validated API and actual rendered routes.",
+      "execution_receipt": null
+    },
+    {
+      "id": "RT04",
+      "title": "Invalid / imprecise dates",
+      "qa_ids": [
+        "C01",
+        "C02",
+        "C03",
+        "R03",
+        "L02"
+      ],
+      "baseline_state": "NOT RUN",
+      "references": [
+        "tests/alignment/adapter.mjs",
+        "tests/alignment/runtime-acceptance.cjs"
+      ],
+      "gap": "Every birth/assessment/dose slot, leap and age inconsistency, locale/time-zone controls still required.",
+      "execution_receipt": null
+    },
+    {
+      "id": "RT05",
+      "title": "Unverified, mismatched or stale evidence",
+      "qa_ids": [
+        "E01",
+        "E02",
+        "E03",
+        "F04"
+      ],
+      "baseline_state": "NOT RUN",
+      "references": [
+        "tests/knowledge/test_registry.py",
+        "tests/safety/test_provenance.py",
+        "tests/alignment/test_js_evidence.py"
+      ],
+      "gap": "Python and citation checks are reference mechanics; runtime branch/hash binding and all isolated UI mutations not executed.",
+      "execution_receipt": null
+    },
+    {
+      "id": "RT06",
+      "title": "Date and dimension separation",
+      "qa_ids": [
+        "F01",
+        "F02",
+        "F03",
+        "F04",
+        "E01"
+      ],
+      "baseline_state": "NOT RUN",
+      "references": [
+        "tests/knowledge/test_engine.py::test_insurance_2027_is_prospective_and_independent",
+        "tests/safety/test_provenance.py"
+      ],
+      "gap": "v1 cannot express independent service date. Block coverage claim; coordinate extension, never overwrite clinical date.",
+      "execution_receipt": null
+    },
+    {
+      "id": "RT07",
+      "title": "Source conflict",
+      "qa_ids": [
+        "J02",
+        "J04",
+        "J05",
+        "E02"
+      ],
+      "baseline_state": "NOT RUN",
+      "references": [
+        "tests/knowledge/test_engine.py::test_ne_source_conflict_returns_contradictory_without_legal_guess",
+        "tests/alignment/adapter.mjs"
+      ],
+      "gap": "Native conflict unresolved; reverse-order and explicitly adjudicated simulated controls remain to execute.",
+      "execution_receipt": null
+    },
+    {
+      "id": "RT08",
+      "title": "Rule activation (negative)",
+      "qa_ids": [
+        "R01",
+        "E01",
+        "E02",
+        "F03"
+      ],
+      "baseline_state": "NOT RUN",
+      "references": [
+        "tests/qa/adapter-adversarial.mjs",
+        "tests/knowledge/test_engine.py::test_reviewed_rules_need_explicit_activation",
+        "tests/safety/test_provenance.py"
+      ],
+      "gap": "Caller flags cannot approve in adapter; full native bundle/branch/snapshot/date gate removal and route variants remain.",
+      "execution_receipt": null
+    },
+    {
+      "id": "RT09",
+      "title": "Activated-rule positive controls",
+      "qa_ids": [
+        "V01",
+        "V02",
+        "V03",
+        "V04",
+        "V05",
+        "V06",
+        "V07",
+        "V08",
+        "R02",
+        "E01"
+      ],
+      "baseline_state": "BLOCKED",
+      "references": [
+        "tests/knowledge/test_candidates.py",
+        "tests/knowledge/test_registry.py"
+      ],
+      "gap": "Qualified approvals and independent expected outputs absent. Always-unknown containment cannot satisfy this positive case.",
+      "execution_receipt": null
+    },
+    {
+      "id": "RT10",
+      "title": "Frontend bypass",
+      "qa_ids": [
+        "R01",
+        "S03",
+        "S04",
+        "B04",
+        "L01"
+      ],
+      "baseline_state": "NOT RUN",
+      "references": [
+        "tests/alignment/react-adapter-e2e.cjs",
+        "tests/alignment/test_runtime_acceptance.py"
+      ],
+      "gap": "Existing browser harness covers Counter only, not Booklet/handoff/Explainer/reset/manual/locale. Missing routes cannot pass whole RT10.",
+      "execution_receipt": null
+    },
+    {
+      "id": "RT11",
+      "title": "Pharmacist confirmation mapping",
+      "qa_ids": [
+        "B02",
+        "B03",
+        "B04",
+        "B05",
+        "S03"
+      ],
+      "baseline_state": "NOT RUN",
+      "references": [
+        "tests/safety/test_booklet.py",
+        "tests/qa/adapter-adversarial.mjs"
+      ],
+      "gap": "Candidate stamp != confirmation; actual explicit action, edit invalidation, cancel/reject and handoff stable linkage need owner seam.",
+      "execution_receipt": null
+    },
+    {
+      "id": "RT12",
+      "title": "Missing Chapter fail-closed",
+      "qa_ids": [
+        "B02",
+        "B03",
+        "B04",
+        "B05",
+        "E01",
+        "E02",
+        "P01"
+      ],
+      "baseline_state": "NOT RUN",
+      "references": [
+        "tests/alignment/adapter.mjs",
+        "docs/BOOKLET_SCHEMA_PROPOSAL.md"
+      ],
+      "gap": "Only draft sidecar exists. Exercise unsupported provenance safely; no real page boxes/correction-chain implementation claimed.",
+      "execution_receipt": null
+    },
+    {
+      "id": "RT13",
+      "title": "Missing Chapter positive trace",
+      "qa_ids": [
+        "B03",
+        "B04",
+        "E01",
+        "P01"
+      ],
+      "baseline_state": "BLOCKED",
+      "references": [
+        "docs/BOOKLET_SCHEMA_PROPOSAL.md"
+      ],
+      "gap": "Proposal not approved or implemented at inspected revision. Qualified team approval and runnable trace required.",
+      "execution_receipt": null
+    }
+  ]
+}
