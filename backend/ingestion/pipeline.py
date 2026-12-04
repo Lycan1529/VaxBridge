@@ -1,0 +1,28 @@
+"""Deterministic pipeline for an explicitly authorised local source pack."""
+from pathlib import Path
+from backend.ingestion.inventory import inventory_sources
+from backend.ingestion.documents import extract_pdf
+from backend.ingestion.cantonal import inspect_workbook, read_source_metadata
+
+BLOCKING=frozenset({'duplicate_source_id','duplicate_filename','duplicate_content','duplicate_metadata_id',
+    'invalid_source_id','missing_metadata_field','invalid_metadata_date','metadata_missing',
+    'metadata_mismatch','unsafe_path','missing_file','corrupt_file','checksum_mismatch','unsupported_file_type'})
+
+
+def run_ingestion(root, records, metadata_path, metadata_sheet, column_maps=None):
+    root=Path(root).resolve(); metadata_path=Path(metadata_path).resolve()
+    if not metadata_path.is_relative_to(root): raise ValueError('metadata_outside_pack')
+    metadata=read_source_metadata(metadata_path,metadata_sheet,(column_maps or {}).get('Sources'))
+    inventory=inventory_sources(root,records,metadata['records'])
+    documents=[]; cantonal=None
+    blocked={i['source_id'] for i in inventory['issues'] if i['code'] in BLOCKING}
+    for record in inventory['sources']:
+        if record['source_id'] in blocked or record['extraction_status']!='pending': continue
+        path=(root/record['local_filename']).resolve()
+        if path.suffix.lower()=='.pdf':
+            documents.append(extract_pdf(path,record))
+        elif record['source_id']=='T01':
+            cantonal=inspect_workbook(path,column_maps)
+        record['extraction_status']='extracted_unverified'
+    return {'status':'partial_unverified','inventory':inventory,'metadata_issues':metadata['issues'],
+            'documents':documents,'cantonal':cantonal}

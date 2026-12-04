@@ -139,3 +139,22 @@ def test_bad_input_adapter_does_not_echo_patient_values(capsys,caplog):
     result=assess_request(make_engine(),{'context_id':secret},'unsupported')
     assert result=={'ok':False,'error':{'code':'INVALID_INPUT','fields':[]}}
     assert secret not in str(result)+capsys.readouterr().out+caplog.text
+
+
+def test_boolean_condition_does_not_match_number_zero():
+    item,bundle=rule_bundle()
+    bundle['rule']['conditions']=[{'field':'pregnancy','operator':'equals','value':0}]
+    assert make_engine(item,bundle,True).assess(context(),'influenza')['cantonal_permission']['status']=='unknown'
+
+
+def test_future_vaccination_and_duplicate_records_block_permission():
+    item,bundle=rule_bundle(); c=context()
+    event={'schema_version':'1.0.0','event_id':'SYNTHETIC-ONLY',
+           'vaccine_category':{'state':'known','value':'influenza'},
+           'administered_on':{'state':'known','value':'2027-01-01'},
+           'product_name':{'state':'unknown','reason':'Not relevant'},
+           'confirmation_status':'pharmacist_confirmed','origin':'structured_input'}
+    c['vaccinations']=[event,deepcopy(event)]
+    a=make_engine(item,bundle,True).assess(c,'influenza')
+    assert {'vaccinations.future_date','vaccinations.duplicate_event_id'}<=set(a['safety']['decision']['missing_information'])
+    assert a['cantonal_permission']['status']=='unknown'

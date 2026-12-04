@@ -11,3 +11,6 @@ Event timebox and named owners: pending team assignment. Four workstreams are pr
 | W4 | Booklet correction and integration QA | Member 4 (unassigned) | G01 / shared rules | Confirmed synthetic entries; regression and performance evidence | Blocked |
 
 Coordinate shared contract edits with all consumers. Integration order: approve contracts → review sources → implement deterministic rules → wire structured context → bilingual output → corrected booklet input → accuracy/safety/performance/demo checks. Do not claim end-to-end clinical functionality from foundation tests.
+
+## Task 02 status
+Knowledge infrastructure: implemented/tested on synthetic data, in review on feature/knowledge-base. Actual source ingestion, metadata reconciliation, verified 208-pair coverage and clinical/legal/safety rule activation remain blocked by authorised pack access and review. Claude owns frontend/presentation; no frontend or shared schema edits in this task. Next: provide the local pack/clearance, map actual headers, review evidence and populate the real validation report.

@@ -49,6 +49,7 @@ class EvidenceRegistry:
             if rule['rule_id'] not in record['related_rule_ids']: continue
             if not all(citation.get(k)==rule.get(k) for k in PROVENANCE_FIELDS): continue
             if citation['verification_status']!='verified': continue
+            if day<date.fromisoformat(citation['document_date']): continue
             if day<date.fromisoformat(citation['effective_from']): continue
             if citation['effective_until'] and day>=date.fromisoformat(citation['effective_until']): continue
             if citation['source_id']=='D02' and day<date(2027,1,1): continue

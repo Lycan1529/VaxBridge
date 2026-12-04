@@ -17,3 +17,22 @@ Frontend checks confirm that all three modules are labeled planned, no patient t
 Use the README commands with the committed npm lockfile. A local virtualenv was created; the default npm cache was unavailable, so installation used `--cache /tmp/gsk-npm-cache`. CI is configured for Python 3.12 and Node 22; remote execution has not been observed yet. No claim is made about a CI run passing until GitHub reports it.
 
 Not run / not implemented: source-backed clinical accuracy, actual 208-combination cantonal coverage, OCR quality, full patient journey, bilingual medical semantic review, real-browser accessibility/responsive checks, presentation-device rehearsal, privacy/event approval, performance against the <30/60-second target, or deployment. The shell is an informational foundation only; no medical decision engine exists.
+
+## Task 02 verification — 2026-12-04
+Executed after backend, pipeline, CLI and privacy changes:
+
+| Command / check | Actual result |
+|---|---|
+| `.venv/bin/python scripts/validate_contracts.py` | PASS: all 12 unchanged schemas and references |
+| `.venv/bin/python -m pytest` | PASS: 274 tests, including 208 empty-engine lookup cases |
+| `npm --prefix frontend test` | PASS: 2 unchanged frontend tests |
+| `npm --prefix frontend run build` | PASS: TypeScript and Vite build |
+| `.venv/bin/python -m scripts.check_privacy` after staging | PASS: no tracked restricted-artifact or configured secret-pattern violations |
+| `git diff --cached --check` | PASS |
+| Diff from Task 01 under frontend/ and schemas/ | Empty; no shared-contract or frontend modifications |
+
+Observed test-first failures before adding ingestion, registry, engine and pipeline/privacy implementations. Regressions also reproduced future-publication evidence acceptance and the staged-secret guard gap before fixing them. Independent reviewer reproduced the staged-secret flaw, then confirmed both sanitized/deleted-working-copy regressions pass after the fix; no other critical/important issue was confirmed.
+
+New tests use generated non-clinical PDF/XLSX fixtures, no committed binary documents. The committed synthetic integration response contains only unknown outcomes. Network socket connections are blocked during a local extraction/assessment test. Error-envelope tests verify no echo/logging of the synthetic patient marker. Secret-pattern detection is a guardrail, not a proof that arbitrary text contains no confidential information; manual review is still required.
+
+Full source-backed accuracy, real 208-rule coverage, source metadata reconciliation, medical translation and real-device/performance checks remain NOT RUN. Task 02 is partial, as recorded in DATA_VALIDATION_REPORT.md. GitHub CI for the final feature commit has not yet been observed.

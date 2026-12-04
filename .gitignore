@@ -63,3 +63,8 @@ tmp/
 *.tiff
 *.heic
 frontend/*.tsbuildinfo
+
+# Restricted presentation and alternative image formats
+*.pptx
+*.bmp
+*.gif

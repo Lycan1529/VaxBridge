@@ -12,3 +12,11 @@
 | Assign four workstream owners and event timebox | Team lead | Scheduling and integration accountability |
 
 No silence or unknown entry constitutes permission. Foundation-only work can proceed without restricted data. Public deployment needs explicit team approval.
+
+## Task 02 unresolved dependencies
+- Supply the authorised local D01–D05/T01 pack and processing clearance for this environment. The source URL alone is not treated as permission to upload/process restricted content.
+- Inspect 04_Sources_metadata.xlsx headers/sheet and the five cantonal worksheets, then configure explicit adapters; no real-layout claim yet.
+- Verify NE source conflicts, GR/VD follow-up restrictions, ZH safety exclusions and cantons lacking complete primary evidence. Synthetic tests are not answers to these legal questions.
+- Assign clinical/legal reviewers and approve activation lists, evidence records and applicable pre-2027 insurance rules. Safety activation needs a typed contract approved by all consumers.
+- Provide Fenrir independent QA strategy and any prior skill validation findings.
+- Merge/review Task 01 separately; this work must not merge any PR. Restack Task 02 only after that review if needed.

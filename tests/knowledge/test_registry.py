@@ -56,3 +56,11 @@ def test_future_and_expired_evidence_not_active():
     assert registry.supports(rule,'2026-12-31')==[]
     assert registry.supports(rule,'2027-01-01')==['SYNTHETIC-E1']
     assert registry.supports(rule,'2028-01-01')==[]
+
+
+def test_evidence_published_after_assessment_is_not_available_yet():
+    from backend.evidence.registry import EvidenceRegistry
+    item=evidence_record(); item['citation']['document_date']='2026-12-06'
+    rule={k:v for k,v in item['citation'].items() if k not in ('schema_version','citation_id')}
+    rule['rule_id']='SYNTHETIC-R1'
+    assert EvidenceRegistry([item]).supports(rule,'2026-12-05')==[]
