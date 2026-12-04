@@ -20,3 +20,7 @@ Source access and structural ingestion complete: 6/6 originals, 91 PDF page reco
 
 ## Urgent Task03 alignment
 Pause new Python clinical runtime. Proposed sole JS runtime requires Claude/native fixes for safety/provenance/activation and approved v1 mapping. Quarantine adapter, offline native-evidence audit and cross-language CI are in review on feature/clinical-rules. React adoption and schema-extension decisions belong to team lead/Claude; no owner files changed. Clinical verification/activation remains zero. Original two-category clinical milestone is incomplete.
+
+## Task 04 handoff
+
+Independent synthetic runtime acceptance and real Chromium adapter-path checks prepared; both remain red against frontend 8022bf6. Citation location investigation completed locally for all 21 strict mismatches. Three private mentor packets ready, zero clinical approvals. Backward-compatible sidecar proposal sent through PR #4 for Claude/team-lead acknowledgement. Exact corrected-revision validation awaits Claude's commit; see TASK04_RUNTIME_SAFETY.md. No frontend changes, rule activation, merge or deployment.

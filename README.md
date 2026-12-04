@@ -56,3 +56,5 @@ All six originals are now accessible locally; 208 unique canton/category rows ar
 
 ## Urgent runtime alignment
 JavaScript is proposed as the sole decision runtime; Python remains offline ingestion/evidence/QA plus the preserved reference engine. The new `integration/js-v1-adapter.mjs` maps to unchanged contracts while keeping all unapproved decisions unknown. It is not wired into Claude's React branch yet. See [alignment review](docs/ARCHITECTURE_ALIGNMENT.md), [integration instructions](docs/JS_RUNTIME_INTEGRATION.md) and [Missing Chapter proposal](docs/BOOKLET_SCHEMA_PROPOSAL.md). Native reference tests are mechanical checks, not clinical validation. No clinical rules were activated.
+
+Task 04: see [independent runtime safety ledger](docs/TASK04_RUNTIME_SAFETY.md) for reproduction commands and unresolved release gates. Local mentor packets and citation investigations remain restricted and Git-ignored.

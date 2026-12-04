@@ -78,3 +78,7 @@ Native snapshot bf9a6460b809d4dce2b0b8776d5ab405884e01e6 inspected read-only. Fi
 - Existing Python engine/safety, frontend, native engine and shared schemas are unchanged. New Python clinical/HTTP drafts were parked outside Git in response to the urgent direction. No new service, package or global skill was installed.
 
 CI now uses an ignored, pinned read-only reference checkout to run the native suite, alongside existing ingestion/schema/privacy/frontend/build checks and new adapter regressions. Restricted source datasets are not copied into this branch. Actual current-commit CI status is reported in the draft PR after observation. Clinical activation and migration remain blocked as documented in ARCHITECTURE_ALIGNMENT.md.
+
+## Task 04 independent safety verification
+
+Local verification: 318 Python tests; 12 schemas; privacy checker; foundation frontend 2 tests and production build; native reference suite 512 mechanical checks. Native safety acceptance remains red (11 unresolved cases); Chromium E2E remains red (2 direct native calls, 0 adapter calls). These intentional acceptance failures are not counted as green regression tests. See [finding ledger](TASK04_RUNTIME_SAFETY.md) for exact revision, commands, privacy and clinical-review limits.
