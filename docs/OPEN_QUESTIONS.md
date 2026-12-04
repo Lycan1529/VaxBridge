@@ -26,3 +26,5 @@ No silence or unknown entry constitutes permission. Foundation-only work can pro
 - Remaining data gap: original D01–D05 PDFs and 02_Cantonal_table.xlsx (T01). The catalogue is available, but its referenced files are not.
 - Presentation-level device-local and brand-independent constraints need integration into the team design. Do not infer permission for patient-data transport from technology examples in a slide. No frontend changes made in this backend task.
 - Date/version labels in the catalogue are not uniformly publication or effective dates. Confirm each from its source document before constructing verified citations/rules.
+
+Task 02B: requester confirmed the previously sent uploads are the intended local pack. Reinspection finds no T01 or D01–D05 originals among those uploads. A Mac Downloads path is not accessible on this Cloud machine. Required next input is the original workbook plus official-document PDFs, preferably supplied together; the already-received metadata workbook is a catalogue, not the missing files.
