@@ -69,4 +69,3 @@ Not yet tested: a screen reader, the presentation device.
 ## Open items
 - OCR is an assistant, not a reader: on real handwriting most dates must still be typed by the pharmacist. For the live demo use the B1–B5 demo booklets (instant) and show one photo of B5 (stickers) to demonstrate the review step.
 - Patient-explainer texts on disease and side effects need reviewed sources.
-- Italian (bonus).
