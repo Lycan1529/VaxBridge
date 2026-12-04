@@ -13,3 +13,6 @@ The engine additionally requires an explicit activated_rule_ids allowlist. No re
 Primary sources prevail over secondary summaries, but ingestion never automatically reconciles them. Preserve conflicts and obtain reviewer resolution; unresolved conflicts stay unknown/contradictory. Verified primary rules with disagreeing outcomes produce contradictory; no priority is invented.
 
 Schema v1 currently supports page OR worksheet/cell locators, not a section-only locator. Use an actual page/cell; do not fabricate one. Section extensions and a typed safety-rule contract require team approval before schema changes. Empty related-rule lists and section-only records are not supported in the current registry interface.
+
+## Real-source staging
+240 candidate passages now have local staged evidence records with exact extracted text/page/offset and source checksum linkage. Publication/effective dates and clinical meaning remain unresolved; these are NOT active EvidenceCitation entries and are not loaded into the registry. Do not confuse locally extracted text with visually verified verbatim source wording, especially tables, rotated text or D04 OCR. Curate only after human review; leave the active registry/rule allowlist empty meanwhile.

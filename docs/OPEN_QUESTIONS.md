@@ -28,3 +28,6 @@ No silence or unknown entry constitutes permission. Foundation-only work can pro
 - Date/version labels in the catalogue are not uniformly publication or effective dates. Confirm each from its source document before constructing verified citations/rules.
 
 Task 02B: requester confirmed the previously sent uploads are the intended local pack. Reinspection finds no T01 or D01–D05 originals among those uploads. A Mac Downloads path is not accessible on this Cloud machine. Required next input is the original workbook plus official-document PDFs, preferably supplied together; the already-received metadata workbook is a catalogue, not the missing files.
+
+## Latest Task 02B update — supersedes source-access questions above
+D01–D05/T01 are now supplied and locally processed; no further file upload is needed for these six. Metadata/workbook profile inspection is complete. Remaining work is independent clinical/legal verification, exact dates and semantic candidate interpretation; NE disagreements, secondary-only/older canton checks, ZH conditions and GR/VD restrictions are not resolved by extraction. D04 is image-only; local English-model OCR requires visual verification. No rules are activated, no patient-data transport is authorized, and no contract changes are proposed.

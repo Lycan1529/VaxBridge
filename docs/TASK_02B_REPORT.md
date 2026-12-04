@@ -1,53 +1,67 @@
-# Task 02B — real-source access checkpoint
-Status: **blocked by missing authoritative source files; not completed**.
+# Task 02B — real ingestion report
+Latest state: **all six originals available; ingestion operational; independent clinical/legal verification pending**. This supersedes the earlier missing-file checkpoint. No real rule is activated.
 
-## Plan and execution
-Apply the existing planning/verification workflows without rebuilding ingestion or the engine. Recheck local source availability, run the existing catalogue inspector, hash available files, prepare a truthful candidate-review backlog, preserve tests and report missing prerequisites. No code change was justified without real source files or an observed workbook structure to regress; no additional skills/dependencies, frontend changes, merge or deployment.
+## 1. Actual source inventory
+| ID | Original available / parsed | Native PDF page records |
+|---|---|---:|
+| D01 | Yes; vaccination plan | 50 |
+| D02 | Yes; federal insurance reference | 21 |
+| D03 | Yes; federal commentary | 7 |
+| D04 | Yes; industry cantonal overview | 1 (image-only; native text empty) |
+| D05 | Yes; RSV bulletin | 12 |
+| T01 | Yes; original Excel workbook retrieved read-only through Drive | Not applicable |
 
-The user confirmed they meant the previously supplied uploads. Those supply three auxiliary binaries and twelve inline fictional booklet images. Their Mac path `/Users/lycan/Downloads` is not mounted in this Cloud workspace. Searches of the workspace attachment, shared, library and data directories found no D01–D05 or T01. The metadata catalogue contains references to these files; it does not embed them. No request is made for repeat authorization to inspect the already-supplied files. No restricted content was exposed to an external AI/OCR service by this work.
+Six source identifiers and filenames match the supplied metadata catalogue; six SHA-256 values are computed and stored locally. No upstream checksum manifest was supplied: these establish local byte identity, not publisher authenticity. The linked Drive file is an Office workbook, not a native Google Sheet; its original XLSX was downloaded without conversion or editing. Metadata/version labels are preserved; unresolved publication/effective dates remain null. Matching the catalogue is NOT independent verification of document content or legal applicability.
 
-## 1. Actual inventory
-| Record | Local original file | SHA-256 / extraction |
-|---|---|---|
-| D01 | Missing | No bytes available; no checksum or PDF extraction possible |
-| D02 | Missing | No bytes available; no checksum or PDF extraction possible |
-| D03 | Missing | No bytes available; no checksum or PDF extraction possible |
-| D04 | Missing | No bytes available; no checksum or PDF extraction possible |
-| D05 | Missing | No bytes available; no checksum or PDF extraction possible |
-| T01 | Missing | No bytes available; no checksum or workbook inspection possible |
-
-All six catalogue records are accounted for as **missing**, not reconciled against original file contents. The uploaded README, source-metadata workbook and presentation are available and hashed; receipts and raw catalogue inspection are in ignored `data/processed/task02b/`. Copies of the originals are under ignored `data/raw/uploaded-pack/`. No raw metadata, hashes/filenames identifying restricted document variants, quotations or source-derived rules are included in this tracked report.
+PDF extraction produces 91 page records, 90 with native text. D04 has an additional local Tesseract OCR sidecar with text/word confidence and source checksum. Only English OCR language data is installed; its German text and table layout require visual verification. OCR is not silently substituted for native text, registered as verified evidence or used to activate a rule. Rotated-text warnings and layout/table/footnote limitations require review even on nonempty pages.
 
 ## 2. Actual cantonal coverage
-0/208 extracted; 0/208 independently verified. All 208 pairs remain unaccounted for in actual data. The 208-case synthetic regression suite tests fail-closed lookup behavior only. Actual workbook headers, missing values, duplicates, references and cross-sheet conflicts cannot be tested until T01 is supplied. Existing mappings have not been changed on guesswork.
+All **208 unique pairs** are extracted (26 cantons × 8 categories, 26 rows per category), with no missing or duplicate pair and no invalid canton/category identifier. All 208 effective permission results remain unknown/unverified; verified coverage is **0/208**.
 
-## 3–4. Candidate and verification counts
-| Vaccine category | Source-backed candidates | Independently verified | Activated |
-|---|---:|---:|---:|
-| Influenza | 0 | 0 | 0 |
-| COVID-19 | 0 | 0 | 0 |
-| FSME/TBE | 0 | 0 | 0 |
-| Herpes zoster | 0 | 0 | 0 |
-| Diphtheria/tetanus/pertussis ± polio | 0 | 0 | 0 |
-| Pneumococcal | 0 | 0 | 0 |
-| Meningococcal | 0 | 0 | 0 |
-| RSV | 0 | 0 | 0 |
+The actual profile handles README (rather than Instructions), Overview, Rules, Cantons and National_2027. Original cells/formulas and cached values from every sheet are retained. Normalization preserves source references/URLs/dates, general conditions and checks, declared status, prescription wording, dose restrictions and conflicting evidence. Formula results are cached observations, never independently verified legal evidence. Numeric-only minimum-age strings are normalized without losing their original wording.
 
-An ignored machine-readable candidate-review inventory records these zero counts, the missing source IDs and required review fields. It contains no invented rule objects. Use CANDIDATE_RULE_REVIEW.md once passages become available. Category headings or templates are not candidate rules.
+Reported issues: 440 formula cells requiring review; 32 rows with no stated minimum age; 40 source-date labels not safely parsed as exact dates; 208 unverified general conditions. None of these values are silently converted to negatives, fabricated dates or verified permissions. Missing age may be expected on a row whose declared status excludes pharmacy vaccination; it still remains explicit.
 
-## 5–6. Conflicts and uncertainty
-No real source conflict has been inspected or resolved. NE conflicts, GR/VD dose restrictions and ZH safety exclusions remain unverified; earlier tests are synthetic. Clinical recommendations require BAG/EKIF evidence, insurance requires applicable federal evidence, and cantonal permission requires primary canton evidence. Metadata and contextual summaries cannot substitute for these.
+## 3. Candidate-rule review inventory
+These are deterministic **passage-review candidates, not interpreted/executable clinical rules**. Windows are selected locally from D01 and D05 (D05 only for RSV); each has exact extracted-text offsets, page, source ID, source checksum, raw version/date fields, a staged evidence ID and disabled activation status. TOC/index/reference hits may be present and must be discarded during review.
 
-Critical dates remain freeze 2026-12-02, assessment reference 2026-12-05 and federal reform 2027-01-01. Existing date-boundary/prospective tests are preserved; no future policy is applied to December 2026. Catalogue version strings are not fabricated publication/effective dates.
+| Category | Passage candidates |
+|---|---:|
+| Influenza | 16 |
+| COVID-19 | 14 |
+| FSME/TBE | 10 |
+| Herpes zoster | 17 |
+| Diphtheria/tetanus/pertussis ± polio | 51 |
+| Pneumococcal | 34 |
+| Meningococcal | 29 |
+| RSV | 69 |
+| **Total** | **240** |
 
-## 7. Tests
-Fresh full pytest run: **278 passed**. All twelve shared schemas and local references validate. These results establish infrastructure behavior, not actual clinical/legal accuracy. No actual-source regression tests can be added honestly while originals are unavailable. Privacy/staged-diff checks are required before commit.
+All 240 have corresponding staged evidence records and were checked against their exact extracted page offsets and source checksums. Patient conditions, age boundaries, intervals, doses and exceptions are explicitly marked requires_interpretation; numeric mentions are raw text cues, not thresholds or calculated schedules. Completing these semantic fields is unfinished clinical knowledge work. No LLM interpreted source text, and no fabricated condition or interval fills a gap. Candidate/evidence records stay in ignored local storage. They are not inserted into the active EvidenceRegistry: unresolved dates, context and meaning require human review first.
+
+## 4. Independently verified / activated rules
+**0 verified; 0 activated.** Extraction, catalogue matching, automated structural checks and code review do not confer clinical/legal verification. Use CANDIDATE_RULE_REVIEW.md with team/GSK mentors before curating executable rules and their exact valid-date citations.
+
+## 5. Source conflicts
+The workbook reports **two Rules-versus-pharmaSuisse disagreements in NE**, concerning pneumococcal and meningococcal entries. Both source wordings/references are retained locally; no legal outcome was selected. This is an observed workbook disagreement, not independent verification of current cantonal law.
+
+The workbook also declares five follow-up-only entries (GR: 3; VD: 2), which retain their dose restriction separately from permission. These are source assertions, not approved app decisions. Fifty-eight rows explicitly declare secondary-only confirmation; primary-source verification remains incomplete. ZH general conditions/exclusions are preserved but not interpreted into a medical safety policy. No external cantonal legal pages were fetched or treated as verified.
+
+## 6. Remaining uncertainties and dates
+Independently check primary canton texts, NE disagreements, GR/VD dose conditions, ZH exclusions, secondary-only rows, PDF tables/footnotes, OCR, exact dates and source versions. Confirm each candidate's conditions/age/interval/dose/exception semantics and suitable pre-2027 insurance evidence.
+
+Freeze remains **2026-12-02**, reference assessment **2026-12-05**, reform effective **2027-01-01**. Existing engine date tests and prospective D02 labeling are unchanged. Extracted federal National_2027/insurance text is not automatically a current clinical/coverage rule. No future insurance rule is applied to December 2026.
+
+## 7. Tests and review
+See TESTING.md for fresh command evidence. New synthetic regressions use the observed workbook structure with invented non-clinical cell contents; no restricted fixture is committed. Two local-pack tests validate actual six-file availability/hash shape and the complete unique 208-pair matrix, while asserting all effective permissions remain unknown. These tests skip in CI because the restricted pack is not bundled.
+
+Independent code review identified stale passage/checksum binding, overwritten duplicate Overview rows and discarded cached snapshots. Each received an observed failing regression, a fix and reviewer recheck. No clinical/legal correctness is claimed by this software review.
 
 ## 8. Privacy
-Restricted originals and derived local inspection/backlog files remain ignored. No real patient data, external source retrieval, external AI processing, patient persistence, booklet OCR or new rule activation. The automated tracked/indexed-file guard and human staged-path review are used before committing documentation only.
+Originals, catalogue data, PDF passages, normalized rows, OCR output and review candidates remain under ignored data/raw, data/metadata and data/processed. Processing is deterministic/local; no source-content AI API, external OCR, patient records, telemetry or source publication. Code/docs/tests only are committed. Tracked/indexed artifact and secret-pattern checks plus staged-path review are required before push.
 
-## 9. Integration
-Existing schemas, engine, API and frontend modules unchanged. Claude's remote feature/frontend branch is present and was not checked out or edited. No contract changes are proposed; no message sent to Claude or any external recipient. The existing unknown-assessment fixture remains the integration fallback.
+## 9. Frontend readiness
+No frontend, engine or shared v1 schema changed. The existing unknown-assessment fixture remains the integration fallback until verified rules are explicitly activated. New catalogue/report/candidate structures are internal preparation formats, not proposed API fields. No message to Claude was sent, and its branch was not edited. There is no contract change to route through the team lead.
 
 ## 10. Next task
-Make the original `02_Cantonal_table.xlsx` and five PDFs under `01_Official_documents/` available in the Cloud workspace (upload together as one ZIP if easier). Then run the existing pipeline, correct mappings from actual observed worksheets, and prepare exact-passage candidate rules for independent team/mentor review. PR #2 remains draft. Task 02B completion gates cannot be met from the existing three auxiliary files.
+Independent team/GSK clinical/legal review: discard irrelevant passage hits, fill the semantic candidate fields, verify primary passages/versions/dates, resolve NE and incomplete canton checks, then curate a small independently tested rule set. Activate only after this review. The source-access blocker is resolved; the remaining blocker is semantic and source verification. PR #2 stays draft; no merge or deployment.

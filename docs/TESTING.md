@@ -43,3 +43,25 @@ GitHub push run 47431671762 passed frontend tests/build but failed before Python
 Observed four failing tests before adding the mixed-catalogue adapter, then ran the complete suite: 278 passed. Twelve shared schemas still validate. Tests cover date-precision preservation, separation of sources/booklets/links, local file availability without verification claims, formulas, duplicate IDs and path traversal. Independent review found no important adapter regressions. Actual user-supplied catalogue inspection found six source references, twelve booklet references and four link references, with none of D01–D05/T01 present locally. Uploaded guide/catalogue/presentation binaries and extracted contents remain ignored; booklet image binaries are not available in this Cloud workspace. Privacy and staged-diff checks are run before commit. No frontend or shared schema files were modified.
 
 Task 02B checkpoint: reran complete pytest suite (278 passed) and twelve-schema validation after local source discovery/catalogue inspection. No production code/schema/frontend changes, no actual-source tests fabricated. Exact upload checksums and source availability report are kept only in ignored local storage. Source-backed accuracy and real 208-pair coverage remain blocked; see TASK_02B_REPORT.md.
+
+## Real Task 02B ingestion — latest verification
+Executed locally after all observed-profile, candidate-provenance and CLI fixes:
+
+| Check | Actual result |
+|---|---|
+| `.venv/bin/python -m pytest` | **294 passed**, including two actual-pack tests |
+| `.venv/bin/python scripts/validate_contracts.py` | 12 schemas / local references pass |
+| `npm --prefix frontend test` | 2 unchanged Vitest tests pass |
+| `npm --prefix frontend run build` | TypeScript / Vite production build pass |
+| Actual pack CLI with `--metadata-profile pack --prepare-candidates` | 6 sources extracted_unverified; 0 verified rules |
+| Local catalogue / source hashes | All 6 readable originals matched by catalogue ID/filename and hashed; rerun against a local checksum-pinned manifest |
+| Actual workbook coverage | 208 rows, 208 unique expected pairs, no missing pair; all effective permissions unknown |
+| Candidate cross-check | 240 exact extracted-text offset / page / source-checksum links checked locally; 0 interpreted/verified/activated rules |
+
+The actual-source tests skip in CI because original restricted files are not committed; expected CI count is 292 passed / 2 skipped. All other new regressions use invented non-clinical data with the observed workbook's structural shape. No source passages, legal expected answers or real workbook rows are embedded in tests.
+
+Observed red/green regressions cover pack date uncertainty without verification, actual header profile/README alias, missing cells/references, follow-up labels, duplicates/conflicts, digit-only age cells, empty sheet failure handling, missing formula caches, cached/formula snapshot preservation, stale page/checksum/version linkage and new CLI flags. Independent review confirmed the three important fixes and checked the final CLI/local-pack test code without reading restricted sources. No remaining important software finding was reported; this is not clinical/legal review.
+
+D04 is image-only in native extraction. An already-installed local renderer/Tesseract produced an unverified text/TSV sidecar; only English language data was available. OCR accuracy and PDF table/footnote/rotated text accuracy have NOT been verified. Clinical candidate semantics remain unparsed. Primary canton law, actual medical correctness, bilingual medical wording and response-time tests remain unfinished.
+
+Privacy and whitespace guards are run after staging. Frontend, engine and schemas have no diff from the preceding Task 02B checkpoint. Latest commit's remote CI result is reported in PR #2 after observation.

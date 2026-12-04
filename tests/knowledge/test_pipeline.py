@@ -51,3 +51,37 @@ def test_ingestion_cli_requires_clearance_before_reading_files(tmp_path):
     assert result.returncode==2
     assert 'requires explicit authorization' in result.stderr
     assert not (tmp_path/'out.json').exists()
+
+
+def test_pack_profile_extracts_with_unresolved_dates_without_verifying(tmp_path):
+    from backend.ingestion.pipeline import run_ingestion
+    from backend.ingestion.pack_metadata import inspect_pack_metadata
+    from tests.knowledge.test_pack_metadata import workbook
+    make_pdf(tmp_path/'source.pdf')
+    meta=tmp_path/'metadata.xlsx'
+    workbook(meta,[['D01','(root)','source.pdf','Synthetic','Synthetic','PDF','DE','Month-only version','Synthetic','https://example.invalid','02.12.2026']])
+    records=inspect_pack_metadata(meta,tmp_path)['source_records']
+    report=run_ingestion(tmp_path,records,meta,'Sources',metadata_profile='pack')
+    assert report['documents'][0]['passages'][0]['metadata']['publication_date'] is None
+    assert report['documents'][0]['passages'][0]['verification_status']=='unverified'
+    assert report['inventory']['sources'][0]['extraction_status']=='extracted_unverified'
+    assert report['metadata_reconciliation']=='catalogue_fields_only_unverified'
+
+
+def test_cli_reuses_pack_profile_and_prepares_disabled_review_records(tmp_path,monkeypatch,capsys):
+    import scripts.ingest_sources as cli
+    from backend.ingestion.pack_metadata import inspect_pack_metadata
+    from tests.knowledge.test_pack_metadata import workbook
+    root=tmp_path/'pack';root.mkdir();make_pdf(root/'source.pdf')
+    meta=root/'04_Sources_metadata.xlsx'
+    workbook(meta,[['D01','(root)','source.pdf','Synthetic','Synthetic','PDF','DE','Unknown month','Synthetic','https://example.invalid','02.12.2026']])
+    manifest=tmp_path/'manifest.json';manifest.write_text(json.dumps(inspect_pack_metadata(meta,root)['source_records']))
+    monkeypatch.setattr(cli,'ROOT',tmp_path)
+    output=tmp_path/'data'/'processed'/'report.json'
+    code=cli.main(['--pack',str(root),'--manifest',str(manifest),'--metadata-sheet','Sources',
+        '--metadata-profile','pack','--prepare-candidates','--output',str(output),'--authorized-local-processing'])
+    assert code==0
+    report=json.loads(output.read_text())
+    assert report['metadata_reconciliation']=='catalogue_fields_only_unverified'
+    assert report['candidate_review']['activated_rules']==0
+    assert json.loads(capsys.readouterr().out)['verified_rules']==0

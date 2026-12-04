@@ -46,3 +46,10 @@ After explicit local source/environment clearance, prepare ignored manifests/hea
 .venv/bin/python -m scripts.ingest_sources --pack data/raw/pack --manifest data/metadata/manifest.json --metadata-sheet Sources --output data/processed/ingestion.json --authorized-local-processing
 ```
 `Sources` is a synthetic adapter example, not an inspected official sheet name. Use `--column-maps` for canonical→actual header mappings. No CLI automatically marks evidence verified or activates rules. Outputs contain restricted source text and must stay ignored/internal. See [validation report](docs/DATA_VALIDATION_REPORT.md), [data dictionary](docs/DATA_DICTIONARY.md), [evidence registry](docs/EVIDENCE_REGISTRY.md) and [integration contract](docs/API_CONTRACT.md).
+
+## Real supplied pack: Task 02B
+All six originals are now accessible locally; 208 unique canton/category rows are normalized and 240 passage-review candidates prepared, with zero verified/activated rules. Restricted files and outputs are ignored and are not part of this clone. After restoring an authorised local pack and an ignored manifest from its catalogue, reproduce preparation with:
+```sh
+.venv/bin/python -m scripts.ingest_sources --pack data/raw/uploaded-pack --manifest data/metadata/pack-manifest.json --metadata-sheet Sources --metadata-profile pack --prepare-candidates --output data/processed/task02b/real-ingestion.json --authorized-local-processing
+```
+`pack` preserves unresolved dates and produces unverified raw extraction; it does not relax the evidence/engine gates. D04 native extraction is empty; its separate local OCR sidecar needs visual review. Candidate conditions/schedules remain unparsed. See [Task 02B report](docs/TASK_02B_REPORT.md) before clinical use. No source-backed clinical engine is released by this ingestion step.

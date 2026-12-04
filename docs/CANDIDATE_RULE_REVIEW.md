@@ -1,5 +1,5 @@
 # Candidate rule review worksheet
-Preparation format only; not a shared API/schema change or an activated rule set. No source-backed candidates are currently available. Keep completed records containing restricted passages in ignored local storage, not Git.
+Preparation format only; not a shared API/schema change or an activated rule set. 240 source-linked passage candidates are now available locally; no interpreted clinical rules are independently verified. Keep completed records containing restricted passages in ignored local storage, not Git.
 
 For each source-backed candidate record:
 
@@ -17,4 +17,4 @@ For each source-backed candidate record:
 
 Record missing information, conflicting evidence, source checksum, and rule/evidence linkage alongside every candidate. Clinical, cantonal, federal insurance, order and safety conclusions remain separate. Review a candidate against the applicable source hierarchy and assessment date; do not use the same candidate's output as its test oracle. An extracted passage is not independently verified evidence. Activation is a separate explicit allowlist step after review, not a side effect of ingestion.
 
-Current backlog: all eight categories blocked by missing originals. The ignored `data/processed/task02b/candidate-review-inventory.json` records zero candidates, zero independently verified rules and zero activated rules. Do not count this template or one empty slot per category as a clinical rule.
+Current backlog: the ignored `data/processed/task02b/candidate-review-inventory.json` contains 240 disabled passage candidates across all eight categories, with zero independently verified or activated rules. Conditions, age boundaries, intervals, dose requirements and exceptions are marked requires_interpretation. First discard contents/index/reference hits and complete the clinical fields against full pages, tables and footnotes. Do not count this template or one empty slot per category as a clinical rule.

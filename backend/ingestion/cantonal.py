@@ -19,9 +19,9 @@ def _cell_value(cell):
     return cell.value
 
 
-def read_worksheets(path):
+def read_worksheets(path, data_only=False):
     """Preserve every cell coordinate and formula without executing it."""
-    wb=load_workbook(Path(path),read_only=True,data_only=False,keep_links=False)
+    wb=load_workbook(Path(path),read_only=True,data_only=data_only,keep_links=False)
     try:
         return {ws.title:[[{ 'cell':f'{get_column_letter(col)}{row_num}', 'value':_cell_value(cell),
                             'formula':cell.data_type=='f'} for col,cell in enumerate(row,1)]
@@ -53,6 +53,10 @@ def inspect_workbook(path, column_maps=None):
     try: sheets=read_worksheets(path)
     except Exception:
         return {'sheets':[], 'rows':{}, 'normalized_rules':[], 'coverage':_coverage([]), 'issues':[{'code':'workbook_unreadable'}]}
+    headers=[cell['value'] for cell in (sheets.get('Rules') or [[]])[0]]
+    if 'Pharmacist may vaccinate' in headers and 'Key' in headers:
+        from backend.ingestion.gsk_workbook import normalize_gsk_workbook
+        return normalize_gsk_workbook(path,sheets)
     for name in EXPECTED_SHEETS:
         if name not in sheets: issues.append({'code':'missing_worksheet','worksheet':name})
     for name,grid in sheets.items():

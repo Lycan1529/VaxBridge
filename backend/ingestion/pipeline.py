@@ -9,13 +9,24 @@ BLOCKING=frozenset({'duplicate_source_id','duplicate_filename','duplicate_conten
     'metadata_mismatch','unsafe_path','missing_file','corrupt_file','checksum_mismatch','unsupported_file_type'})
 
 
-def run_ingestion(root, records, metadata_path, metadata_sheet, column_maps=None):
+def run_ingestion(root, records, metadata_path, metadata_sheet, column_maps=None, metadata_profile='canonical'):
     root=Path(root).resolve(); metadata_path=Path(metadata_path).resolve()
     if not metadata_path.is_relative_to(root): raise ValueError('metadata_outside_pack')
-    metadata=read_source_metadata(metadata_path,metadata_sheet,(column_maps or {}).get('Sources'))
+    if metadata_profile=='pack':
+        from backend.ingestion.pack_metadata import inspect_pack_metadata
+        catalogue=inspect_pack_metadata(metadata_path,root)
+        metadata={'records':catalogue['source_records'],'issues':catalogue['issues']}
+    elif metadata_profile=='canonical':
+        metadata=read_source_metadata(metadata_path,metadata_sheet,(column_maps or {}).get('Sources'))
+    else:
+        raise ValueError('unsupported_metadata_profile')
     inventory=inventory_sources(root,records,metadata['records'])
     documents=[]; cantonal=None
-    blocked={i['source_id'] for i in inventory['issues'] if i['code'] in BLOCKING}
+    def blocks(issue):
+        if metadata_profile=='pack' and issue['code'] in {'missing_metadata_field','invalid_metadata_date'} and issue.get('field') in {'publication_date','effective_from'}:
+            return False  # Raw extraction is permitted; the unresolved date remains reported.
+        return issue['code'] in BLOCKING
+    blocked={i['source_id'] for i in inventory['issues'] if blocks(i)}
     for record in inventory['sources']:
         if record['source_id'] in blocked or record['extraction_status']!='pending': continue
         path=(root/record['local_filename']).resolve()
@@ -24,5 +35,5 @@ def run_ingestion(root, records, metadata_path, metadata_sheet, column_maps=None
         elif record['source_id']=='T01':
             cantonal=inspect_workbook(path,column_maps)
         record['extraction_status']='extracted_unverified'
-    return {'status':'partial_unverified','inventory':inventory,'metadata_issues':metadata['issues'],
+    return {'status':'partial_unverified','metadata_reconciliation':('catalogue_fields_only_unverified' if metadata_profile=='pack' else 'canonical_manifest'),'inventory':inventory,'metadata_issues':metadata['issues'],
             'documents':documents,'cantonal':cantonal}

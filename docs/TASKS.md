@@ -14,3 +14,6 @@ Coordinate shared contract edits with all consumers. Integration order: approve 
 
 ## Task 02 status
 Knowledge infrastructure: implemented/tested on synthetic data, in review on feature/knowledge-base. Actual source ingestion, metadata reconciliation, verified 208-pair coverage and clinical/legal/safety rule activation remain blocked by authorised pack access and review. Claude owns frontend/presentation; no frontend or shared schema edits in this task. Next: provide the local pack/clearance, map actual headers, review evidence and populate the real validation report.
+
+## Latest Task 02B status
+Source access and structural ingestion complete: 6/6 originals, 91 PDF page records, 208 unique canton/category rows. Prepared 240 disabled passage candidates with staged evidence; clinical semantics and primary-source verification remain incomplete (0 verified/activated rules). Next owner: independent team/GSK reviewers. Frontend, shared schemas and engine unchanged. See TASK_02B_REPORT.md.
