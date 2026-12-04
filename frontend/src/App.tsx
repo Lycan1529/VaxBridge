@@ -38,7 +38,7 @@ export function App() {
   return <div className="app">
     <header className="top no-print">
       <div className="brand"><span className="logo" aria-hidden="true">✚</span>
-        <div><div className="title">{u.appName}</div><div className="subtitle">{u.tagline}</div></div>
+        <div><h1 className="title">{u.appName}</h1><div className="subtitle">{u.tagline}</div></div>
       </div>
       <div className="controls">
         <label className="ctl"><span>{u.canton}</span>
@@ -62,12 +62,12 @@ export function App() {
       </div>
       <span className="timer" title={u.timer}>⏱ {Math.max(0, Math.floor((now - patient.started) / 1000))} s</span>
     </nav>
-    <main id={`panel-${tab}`} role="tabpanel" aria-labelledby={`tab-${tab}`}>
+    <main><div id={`panel-${tab}`} role="tabpanel" aria-labelledby={`tab-${tab}`}>
       {tab === 'counter' && <Counter lang={lang} patient={patient} settings={settings} onChange={setPatient} />}
       {tab === 'booklet' && <Booklet lang={lang} booklet={booklet} settings={settings} onChange={setBooklet}
         onCanton={c => setSettings(s => ({ ...s, canton: c }))} onUseInCounter={useInCounter} />}
       {tab === 'explainer' && <Explainer key={lang} uiLang={lang} outcome={outcome} settings={settings} />}
-    </main>
+    </div></main>
     <footer className="foot no-print">{u.footer}</footer>
   </div>;
 }

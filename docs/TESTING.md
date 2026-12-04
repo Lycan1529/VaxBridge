@@ -29,4 +29,7 @@ Executed in a cloud container with Node.js 22.23.5 and Python 3.12.
 | `scripts/validate_contracts.py`, `pytest` | PASS: 12 schemas, 26 tests (unchanged) |
 | Headless Chromium, `frontend/dist/index.html` opened from file:// with all http(s) requests blocked | PASS: GSK example 55 flu + shingles asks 3 questions, then GIVE_SELFPAY / NOT_RECOMMENDED; FR shows identical verdicts; explainer renders; B4 review → engine statuses match tests/run.js; B4 in counter on 2027-01-15 → TBE and dT covered; 0 network requests, 0 console errors, localStorage/sessionStorage empty after "New patient" |
 
-Not yet done: OCR, mapping to schemas/v1, screen-reader and contrast audit, timing on the presentation device, quote check against the PDFs (needs the data pack locally).
+| axe-core 4 (WCAG 2 A/AA + best practice) on counter, results, explainer, booklet review and booklet assessment | PASS: 0 violations after adding the main landmark and page heading (no colour-contrast findings) |
+| Standard question in headless Chromium (age 70, pneumococcal, one answer) | Verdict rendered 84 ms after the last click; the 30-second target is set by the pharmacist's input, not the app |
+
+Not yet done: OCR, mapping to schemas/v1, manual screen-reader test, timing on the presentation device, quote check against the PDFs (needs the data pack locally).
