@@ -2,7 +2,7 @@
 
 ## Revision and scope
 
-Reference frontend: `8022bf6b8498a38769b3d1186c43ff80f3f633b8`. Native engine SHA-256: `945906f9fafe70139f6ec91ec2f0fdbbfe3ad4f24db03e7687cdaec4ca5eed28`. The documentation branch has no corrective engine/integration diff. Exact corrected-revision validation is **blocked pending Claude's commit SHA**. JavaScript remains the proposed runtime; Python is retained for ingestion, evidence validation and independent testing. No owner engine/frontend modules or shared schemas changed.
+Reference frontend: `8022bf6b8498a38769b3d1186c43ff80f3f633b8`. Native engine SHA-256: `945906f9fafe70139f6ec91ec2f0fdbbfe3ad4f24db03e7687cdaec4ca5eed28`. The documentation branch has no corrective engine/integration diff. A final fetch found frontend `0a0beb188ddc4d1976944e7bee0b581257970a39`: its changes are confined to booklet extraction/review, with no engine or integration change; it is not a native safety correction. Exact corrected-revision validation is **blocked pending Claude's commit SHA**. JavaScript remains the proposed runtime; Python is retained for ingestion, evidence validation and independent testing. No owner engine/frontend modules or shared schemas changed.
 
 ## Reproducible finding ledger
 
@@ -59,3 +59,7 @@ Restricted inputs/derived outputs remain Git-ignored; no external AI source proc
 ## Next handoff
 
 Claude supplies the native fixes and validated-adapter React seam, plus exact commit SHA. Team lead acknowledges the sidecar proposal and establishes derived-data publication permissions. GSK mentors independently verify the private priority packets. Then repeat strict acceptance against that exact revision and record each finding separately; mechanical test counts do not override any red safety gate.
+
+## Verification receipt
+
+Local suite: 318 Python tests passed; 12 schemas and privacy checks passed; foundation frontend 2 tests and build passed; native reference mechanical suite 512 checks passed. Independent review rechecked test-gate fixes with two malformed/unsafe stub regressions and reported no remaining important findings in this change. This is not clinical approval. GitHub Actions passed for implementation commit `4adc89cbc6557b79bb91b0bbb9f18e692ee60901`: https://github.com/Lycan1529/gsk-vaccine-navigator/actions/runs/47446410638. Strict native and browser acceptance remain unresolved as above.
