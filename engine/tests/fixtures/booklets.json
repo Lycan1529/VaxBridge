@@ -1,0 +1,96 @@
+{
+  "_note": "Fictional booklets B1-B5 from the GSK data pack, transcribed by hand as the booklet reader SHOULD output them. 'verified': stamp | signature | none | patient_report | copied. 'legible': true | 'uncertain' | false. 'page' = booklet page the entry was written on. Reference date per README: 2026-12-05.",
+  "B1": {
+    "patient": "Meier, Laura (fictional)", "birthDate": "1992-03-14", "canton": "ZH", "language": "de",
+    "entries": [
+      { "date": "1992-06-16", "product": "DiTePer + Polio", "raw": "DiTePer + Polio", "page": "dtp", "verified": "stamp" },
+      { "date": "1992-08-20", "product": "DiTePer + Polio", "raw": "DiTePer + Polio", "page": "dtp", "verified": "stamp" },
+      { "date": "1992-10-22", "product": "DiTePer + Polio", "raw": "DiTePer + Polio", "page": "dtp", "verified": "stamp" },
+      { "date": "1993-11-05", "product": "DTP-Polio", "raw": "DTP-Polio", "page": "dtp", "verified": "stamp" },
+      { "date": "1997-09-12", "product": "DTPa-IPV", "raw": "DTPa-IPV", "page": "dtp", "verified": "stamp" },
+      { "date": "2006-10-03", "product": "dT", "raw": "dT", "page": "dtp", "verified": "stamp" },
+      { "date": "2017-05-22", "product": "Boostrix", "raw": "Boostrix dTpa (sticker)", "page": "dtp", "verified": "stamp" },
+      { "date": "1993-05-28", "product": "MMR", "raw": "MMR-?? (2nd word unclear)", "page": "mmr", "verified": "stamp", "legible": "uncertain" },
+      { "date": "1997-09-12", "product": "MMR", "raw": "MMR", "page": "mmr", "verified": "stamp" },
+      { "date": "2015-04-03", "product": "FSME-Immun 0,5 ml", "raw": "FSME-Immun 0,5 ml (sticker), date 3.4.15", "page": "tbe", "verified": "stamp" },
+      { "date": "2015-05-08", "product": "FSME-Immun 0,5 ml", "raw": "FSME-Immun 0,5 ml (sticker)", "page": "tbe", "verified": "stamp" },
+      { "date": "2016-01-19", "product": "FSME Immun", "raw": "FSME Immun (handwritten), 19/1.16", "page": "tbe", "verified": "stamp" },
+      { "date": "2004-06-14", "product": "Engerix-B 20", "raw": "Engerix-B 20", "page": "other", "verified": "stamp" },
+      { "date": "2004-12-13", "product": "Engerix-B 20", "raw": "Engerix-B 20", "page": "other", "verified": "stamp" },
+      { "date": "2021-06-12", "product": "Comirnaty", "raw": "Comirnaty Ch. FE2083", "page": "other", "verified": "stamp" },
+      { "date": "2021-07-10", "product": "Comirnaty", "raw": "Comirnaty Ch. FF0680", "page": "other", "verified": "stamp" }
+    ]
+  },
+  "B2": {
+    "patient": "Rochat, Pierre-Alain (fictional)", "birthDate": "1959-08-02", "canton": "NE", "language": "fr",
+    "entries": [
+      { "date": "1977", "product": "rappel Tétanos", "raw": "1977 rappel Tétanos (recopié)", "page": "dtp", "verified": "copied" },
+      { "date": "1984-05-14", "product": "Td", "raw": "Td", "page": "dtp", "verified": "stamp" },
+      { "date": "2004-09-07", "product": "Td-pur", "raw": "Td-pur (sticker)", "page": "dtp", "verified": "stamp" },
+      { "date": "2024-10-21", "product": "Vaxigrip Tetra", "raw": "Vaxigrip Tetra Grippe 2024/25", "page": "influenza", "verified": "stamp" },
+      { "date": "2025-11-03", "product": "Vaxigrip", "raw": "Vaxigrip Grippe 2025/26", "page": "influenza", "verified": "stamp" },
+      { "date": "2025-11-03", "product": "Spikevax", "raw": "Spikevax LP.8.1 lot 3008471", "page": "influenza", "verified": "stamp" },
+      { "date": "2026-10-15", "product": "Shingrix", "raw": "Shingrix, 1re dose", "page": "other", "verified": "stamp", "note": "1re dose" }
+    ]
+  },
+  "B3": {
+    "patient": "Zbinden-Gerber, Margrit (fictional)", "birthDate": "1948-06-11", "canton": "BE", "language": "de", "allergies": "Penicillin?",
+    "entries": [
+      { "date": "1968", "product": "Tetanus", "raw": "1968 Tetanus lt. Pat", "page": "dtp", "verified": "patient_report" },
+      { "date": "1990-07-02", "product": "Td", "raw": "Td", "page": "dtp", "verified": "stamp" },
+      { "date": "2010-03-16", "product": "Revaxis", "raw": "Revaxis dT-IPV (sticker)", "page": "dtp", "verified": "stamp" },
+      { "date": "1999-04-12", "product": "Encepur N", "raw": "Encepur N (sticker)", "page": "tbe", "verified": "stamp" },
+      { "date": "1999-05-17", "product": "Encepur N", "raw": "Encepur N (sticker)", "page": "tbe", "verified": "stamp" },
+      { "date": "2000-03-06", "product": "Encepur", "raw": "Encepur (handwritten)", "page": "tbe", "verified": "stamp" },
+      { "date": "2008-05-20", "product": "FSME-Immun 0,5 ml", "raw": "FSME-Immun 0,5 ml Auffrischung", "page": "tbe", "verified": "stamp" },
+      { "date": "2023-10-24", "product": "Efluelda", "raw": "Efluelda Grippe Hochdosis", "page": "influenza", "verified": "stamp" },
+      { "date": "2024-10-29", "product": "Efluelda", "raw": "Efluelda Grippe Hochdosis", "page": "influenza", "verified": "stamp" },
+      { "date": "2025-10-21", "product": "Efluelda", "raw": "Efluelda Grippe Hochdosis", "page": "influenza", "verified": "stamp" },
+      { "date": "2025-10-20", "product": "Comirnaty", "raw": "Comirnaty LP.8.1 COVID", "page": "influenza", "verified": "stamp" },
+      { "date": "2013-10-09", "product": "Pneumovax 23", "raw": "Pneumovax 23 PPV23", "page": "other", "verified": "stamp" },
+      { "date": "2022-03-04", "product": "Shingrix", "raw": "Shingrix", "page": "other", "verified": "stamp" },
+      { "date": "2022-05-13", "product": "Shingrix", "raw": "Shingrix", "page": "other", "verified": "stamp" },
+      { "date": "2021-04-28", "product": "Comirnaty", "raw": "Covid Comirnaty 1.", "page": "other", "verified": "none" },
+      { "date": "2021-05-26", "product": "Comirnaty", "raw": "Covid Comirnaty 2.", "page": "other", "verified": "none" },
+      { "date": "2021-12-15", "product": "Comirnaty", "raw": "Covid Comirnaty Booster", "page": "other", "verified": "none" }
+    ]
+  },
+  "B4": {
+    "patient": "Furrer, Daniel (fictional)", "birthDate": "1981-01-23", "canton": "VS", "language": "de",
+    "entries": [
+      { "date": "1981-04-03", "product": "DiTe Per Polio", "raw": "DiTe Per Polio", "page": "dtp", "verified": "signature" },
+      { "date": "1981-06-08", "product": "DiTe Per Polio", "raw": "DiTe Per Polio", "page": "dtp", "verified": "signature" },
+      { "date": "1981-08-10", "product": "DiTe Per Polio", "raw": "DiTe Per Polio", "page": "dtp", "verified": "signature" },
+      { "date": "1986-05-02", "product": "DiTe Polio", "raw": "DiTe Polio", "page": "dtp", "verified": "signature" },
+      { "date": "1996", "product": "dT", "raw": "1996 dT", "page": "dtp", "verified": "stamp" },
+      { "date": "2006-09-14", "product": "Boostrix Polio", "raw": "Boostrix Polio dTpa-IPV (sticker)", "page": "dtp", "verified": "stamp" },
+      { "date": "2020-04-02", "product": "Encepur N", "raw": "Encepur N (sticker)", "page": "tbe", "verified": "stamp" },
+      { "date": "2020-05-04", "product": "Encepur N", "raw": "Encepur N (sticker)", "page": "tbe", "verified": "stamp" },
+      { "date": "2002-03-11", "product": "Twinrix 720/20", "raw": "Twinrix 720/20 (sticker)", "page": "other", "verified": "stamp" },
+      { "date": "2002-04-15", "product": "Twinrix", "raw": "Twinrix", "page": "other", "verified": "stamp" },
+      { "date": "2002-10-07", "product": "Twinrix", "raw": "Twinrix", "page": "other", "verified": "stamp" },
+      { "date": "2005-06-22", "product": "Mencevax ACWY", "raw": "Mencevax ACWY (Reise)", "page": "other", "verified": "stamp", "travel": true },
+      { "date": "2013", "product": "", "raw": "?.06.2013 Dukor.. 2x (faded)", "page": "other", "verified": "stamp", "legible": false },
+      { "date": "2021-05-29", "product": "Spikevax", "raw": "Spikevax", "page": "other", "verified": "signature" },
+      { "date": "2021-06-26", "product": "Spikevax", "raw": "Spikevax", "page": "other", "verified": "signature" }
+    ]
+  },
+  "B5": {
+    "patient": "Morand, Léa (fictional)", "birthDate": "2007-09-30", "canton": "VD", "language": "fr",
+    "entries": [
+      { "date": "2007-11-30", "product": "Infanrix hexa", "raw": "Infanrix hexa (sticker)", "page": "dtp", "verified": "stamp" },
+      { "date": "2008-01-31", "product": "Infanrix hexa", "raw": "Infanrix hexa (sticker)", "page": "dtp", "verified": "stamp" },
+      { "date": "2008-03-28", "product": "Infanrix hexa", "raw": "Infanrix hexa (sticker)", "page": "dtp", "verified": "stamp" },
+      { "date": "2008-10-15", "product": "Infanrix hexa", "raw": "Infanrix hexa (sticker)", "page": "dtp", "verified": "stamp" },
+      { "date": "2011-10-12", "product": "Infanrix DTPa-IPV", "raw": "Infanrix DTPa-IPV (sticker)", "page": "dtp", "verified": "stamp" },
+      { "date": "2019-06-04", "product": "Boostrix", "raw": "Boostrix dTpa (sticker)", "page": "dtp", "verified": "stamp" },
+      { "date": "2008-10-02", "product": "Priorix", "raw": "Priorix ROR", "page": "mmr", "verified": "stamp" },
+      { "date": "2009-01-08", "product": "Priorix", "raw": "Priorix ROR", "page": "mmr", "verified": "stamp" },
+      { "date": "2019-06-04", "product": "Menveo", "raw": "Menveo Méningocoques ACWY", "page": "other", "verified": "stamp" },
+      { "date": "2019-06-04", "product": "Gardasil 9", "raw": "Gardasil 9 HPV", "page": "other", "verified": "stamp" },
+      { "date": "2019-12-10", "product": "Gardasil 9", "raw": "Gardasil 9 HPV", "page": "other", "verified": "stamp" },
+      { "date": "2019-12-10", "product": "Engerix-B 20", "raw": "Engerix-B 20 Hépatite B", "page": "other", "verified": "stamp" },
+      { "date": "2026-09-12", "product": "Bexsero", "raw": "Bexsero Méningocoques B, 1/2", "page": "other", "verified": "stamp", "note": "1/2" }
+    ]
+  }
+}

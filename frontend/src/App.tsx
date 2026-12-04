@@ -1,61 +1,73 @@
 import { useEffect, useState } from 'react';
+import { CANTONS } from './integration/engine';
+import type { BookletEntry, Lang } from './integration/types';
+import { LANGS, UI_TEXT } from './i18n/ui';
+import { defaultSettings, emptyBooklet, emptyPatient, type BookletState, type Patient, type Settings } from './state';
+import { Counter, useCounterResult } from './features/counter/Counter';
+import { Booklet } from './features/booklet/Booklet';
+import { Explainer } from './features/explainer/Explainer';
 
-type Language = 'de' | 'fr';
-const copy = {
-  de: {
-    eyebrow: 'GSK × START Hack League Zurich 2026',
-    title: 'Impfentscheidungen. Nachvollziehbar.',
-    intro: 'Eine gemeinsame Grundlage für die Impfberatung in Schweizer Apotheken.',
-    warning: 'Entwicklungsstand: Grundlage. Keine medizinischen Empfehlungen oder geprüften Regeln verfügbar. Nicht für die Patientenversorgung verwenden.',
-    planned: 'Geplant',
-    modules: [
-      ['Beratungsassistent', 'Strukturierter Kontext, gezielte Rückfragen und getrennte Ergebnisse mit Quellen.'],
-      ['Patientenerklärung', 'Kurze, verständliche Erklärungen auf Deutsch und Französisch.'],
-      ['Impfausweis lesen', 'Einträge erkennen, Unsicherheiten prüfen und durch die Apothekerin oder den Apotheker bestätigen.'],
-    ],
-    footer: 'Referenzdatum: 05.12.2026 · Keine Patientendaten eingeben.',
-  },
-  fr: {
-    eyebrow: 'GSK × START Hack League Zurich 2026',
-    title: 'Des décisions vaccinales traçables.',
-    intro: 'Une base commune pour le conseil vaccinal dans les pharmacies suisses.',
-    warning: 'État : fondation technique. Aucune recommandation médicale ni règle vérifiée disponible. Ne pas utiliser pour les soins aux patients.',
-    planned: 'Prévu',
-    modules: [
-      ['Assistant au comptoir', 'Contexte structuré, questions ciblées et résultats distincts avec leurs sources.'],
-      ['Explication au patient', 'Des explications courtes et compréhensibles en allemand et en français.'],
-      ['Lecture du carnet vaccinal', 'Extraire les entrées, vérifier les incertitudes et obtenir la confirmation du pharmacien.'],
-    ],
-    footer: 'Date de référence : 05.12.2026 · Ne saisir aucune donnée patient.',
-  },
-};
+type Tab = 'counter' | 'booklet' | 'explainer';
 
 export function App() {
-  const [language, setLanguage] = useState<Language>('de');
-  const c = copy[language];
-  useEffect(() => { document.documentElement.lang = language; }, [language]);
-  return <main>
-    <header>
-      <a className="brand" href="#content">GSK <span>Vaccine Navigator</span></a>
-      <nav aria-label="Sprache / Langue">
-        {(['de', 'fr'] as const).map(lang => <button key={lang} type="button"
-          lang={lang} aria-pressed={language === lang} onClick={() => setLanguage(lang)}>
-          {lang === 'de' ? 'Deutsch' : 'Français'}
-        </button>)}
-      </nav>
+  const [lang, setLang] = useState<Lang>('de');
+  const [tab, setTab] = useState<Tab>('counter');
+  const [settings, setSettings] = useState<Settings>(defaultSettings);
+  const [patient, setPatient] = useState<Patient>(emptyPatient);
+  const [booklet, setBooklet] = useState<BookletState>(emptyBooklet);
+  const [now, setNow] = useState(Date.now());
+  const u = UI_TEXT[lang];
+  const outcome = useCounterResult(patient, settings);
+
+  useEffect(() => { document.documentElement.lang = lang; }, [lang]);
+  useEffect(() => { const id = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(id); }, []);
+
+  const newPatient = () => {
+    if (booklet.photoUrl) URL.revokeObjectURL(booklet.photoUrl);
+    setPatient(emptyPatient()); setBooklet(emptyBooklet()); setTab('counter');
+  };
+  const useInCounter = (entries: BookletEntry[]) => {
+    setPatient({ ...emptyPatient(), birthDate: booklet.birthDate, history: entries, historyName: booklet.label || u.bookletStart,
+      facts: { risk: {}, hasBooklet: true } });
+    setTab('counter');
+  };
+  const tabs: { id: Tab; label: string }[] = [
+    { id: 'counter', label: u.tabCounter }, { id: 'booklet', label: u.tabBooklet }, { id: 'explainer', label: u.tabExplainer },
+  ];
+
+  return <div className="app">
+    <header className="top no-print">
+      <div className="brand"><span className="logo" aria-hidden="true">✚</span>
+        <div><h1 className="title">{u.appName}</h1><div className="subtitle">{u.tagline}</div></div>
+      </div>
+      <div className="controls">
+        <label className="ctl"><span>{u.canton}</span>
+          <select value={settings.canton} onChange={e => setSettings({ ...settings, canton: e.target.value })}>
+            {CANTONS.map(c => <option key={c.code} value={c.code}>{c.code} – {c.name}</option>)}
+          </select>
+        </label>
+        <label className="ctl"><span>{u.date}</span>
+          <input type="date" value={settings.date} required onChange={e => e.target.value && setSettings({ ...settings, date: e.target.value })} />
+        </label>
+        <div className="lang" role="group" aria-label={u.language}>
+          {LANGS.map(l => <button key={l.code} type="button" lang={l.code} aria-pressed={lang === l.code} onClick={() => setLang(l.code)}>{l.label}</button>)}
+        </div>
+        <button type="button" className="ghost" onClick={newPatient}>{u.newPatient}</button>
+      </div>
     </header>
-    <section id="content" className="intro" aria-labelledby="title">
-      <p className="eyebrow">{c.eyebrow}</p>
-      <h1 id="title">{c.title}</h1>
-      <p className="lead">{c.intro}</p>
-      <p className="notice" role="status">{c.warning}</p>
-    </section>
-    <section className="modules" aria-label={language === 'de' ? 'Geplante Module' : 'Modules prévus'}>
-      {c.modules.map(([title, description], i) => <article key={i}>
-        <div className="module-top"><span className="number">0{i + 1}</span><span className="badge">{c.planned}</span></div>
-        <h2>{title}</h2><p>{description}</p>
-      </article>)}
-    </section>
-    <footer>{c.footer}</footer>
-  </main>;
+    <nav className="tabs no-print" aria-label="Module">
+      <div role="tablist">
+        {tabs.map(x => <button key={x.id} type="button" role="tab" aria-selected={tab === x.id} id={`tab-${x.id}`}
+          aria-controls={`panel-${x.id}`} onClick={() => setTab(x.id)}>{x.label}</button>)}
+      </div>
+      <span className="timer" title={u.timer}>⏱ {Math.max(0, Math.floor((now - patient.started) / 1000))} s</span>
+    </nav>
+    <main><div id={`panel-${tab}`} role="tabpanel" aria-labelledby={`tab-${tab}`}>
+      {tab === 'counter' && <Counter lang={lang} patient={patient} settings={settings} outcome={outcome} onChange={setPatient} onSettings={setSettings} />}
+      {tab === 'booklet' && <Booklet lang={lang} booklet={booklet} settings={settings} onChange={setBooklet}
+        onCanton={c => setSettings(s => ({ ...s, canton: c }))} onUseInCounter={useInCounter} />}
+      {tab === 'explainer' && <Explainer key={lang} uiLang={lang} outcome={outcome} settings={settings} />}
+    </div></main>
+    <footer className="foot no-print">{u.footer}</footer>
+  </div>;
 }

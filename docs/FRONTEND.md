@@ -1,0 +1,72 @@
+# Frontend, booklet reader and engine integration (feature/frontend)
+Owner: frontend (Claude). Backend (rules registry, ingestion, schemas) is owned by Codex; this branch does not edit Codex's files.
+Kept in this separate file so it never conflicts with README, DECISION_LOG, TASKS or TESTING on the backend branches.
+
+## Run it
+```sh
+npm --prefix frontend ci
+npm --prefix frontend run build
+npx --prefix frontend vite preview --port 4173   # http://127.0.0.1:4173 – full app incl. photo reading, still 100 % on this device
+```
+Without any server: open `frontend/dist/index.html` directly (works with Wi-Fi off). Everything works except photo reading,
+because browsers block the OCR worker on `file://`; the app says so and manual entry stays available.
+Checks: `npm --prefix frontend test` (engine accuracy + frontend tests), `npm --prefix frontend run build`.
+
+## Coverage of the case brief
+| Requirement | How it is met | Evidence |
+|---|---|---|
+| Counter assistant: situation in, follow-up questions, answer due / which vaccine / pharmacy or doctor / why | Age + canton + vaccines (form or quick entry "55, Grippe + Zoster, NE"), safety check, engine questions only when they change the answer, per-vaccine verdict with four sourced layers | App tests "asks instead of guessing", "gives the engine verdicts"; engine counter checks 35/35 |
+| Part A patient explainer, plain, neutral | Same result restated in plain DE/FR/EN, only when no question is open; printable | App test "stays closed while… open questions" |
+| Part B booklet reader: photo → list → status per vaccine | Photo read on the device (local OCR) → candidate rows → pharmacist review → status per vaccine (up to date / booster due / catch-up / information missing / series in progress / done / not routine) with "Show calculation" | Extraction tests 15/15, photo review test; engine booklet checks 50/50 |
+| 6 core vaccines (+ meningococcal, RSV from the GSK slides) | All 8 in engine, UI and cantonal table | engine/tests/run.js |
+| Sources for every answer: passage, document, version, date | Every layer, note and calculation step has chips → document title, version, section, page, exact original quote, link; cantonal rows show source, date and row | App test "opens a citation" |
+| "I don't know" / where to check | Open questions instead of guesses; "no safe answer" state on engine error; booklet rows blocked until reviewed; notes when the cantonal basis is weaker (pharmaSuisse only, older or general cantonal text) with the cantonal source to check | Engine checks CANTON_*; app tests |
+| Show calculation for ≥ 2 vaccines | dT/dTpa, TBE, shingles, COVID interval, MenB | Engine calc steps, booklet screen |
+| Explicit rules, not a language model | All decisions in engine/src/engine.js + engine/data; OCR only transcribes; quick entry is keyword matching | Integration module is the only engine caller |
+| Conflicting cantonal texts | Cantonal text prevails over pharmaSuisse (NE pneumococcal / meningococcal) and is flagged; rebuild from 02_Cantonal_table.xlsx is identical to engine/data/cantons.json (208 rows) | Engine checks; rebuild 2026-12-04 |
+| Speed ≤ 30 s | Verdict renders < 100 ms after the last click; quick entry + one answer ≈ 3 taps | Headless timing 84–109 ms |
+| Same answer in DE and FR (EN, IT bonus) | Engine returns language-free codes; language switch never recalculates | App test "same decisions in German, French and English" |
+| Neutral, no brands | Answers name diseases and vaccine types only; brands appear only where read from the booklet | Review of engine i18n |
+| No diagnosis | Only "a doctor is needed for this case" with the reason from D03 | Engine reason codes |
+| Privacy | Memory only; "New patient" wipes; no storage, network, analytics, CDN; OCR data not cached | Privacy source scan; e2e: 0 requests, empty storage and IndexedDB |
+| Live jury test: change one fact / switch language | Changed cards and rows are highlighted; language switch marks nothing | App test "highlights exactly what changed" |
+
+## Live demo script (about 2 minutes)
+1. Date 15.01.2027, quick entry `55, Grippe + Zoster, ZH` → both cards "one more answer needed"; answer *No* to the flu risk question and to immunodeficiency → flu self-pay (voluntary), shingles not recommended. Open a source chip.
+2. Change age to 66 → both cards marked "Geändert": flu covered; shingles now asks for the booklet → *Yes* → covered. Switch to FR → identical.
+3. Canton NE + pneumococcal at 70 → doctor needed: cantonal text prevails over pharmaSuisse (note shown).
+4. Booklet tab → B4 → confirm the unreadable entry → TBE catch-up, dT booster due, with "Show calculation" → "Use in counter".
+5. Upload a booklet photo → "Read photo" → every row arrives uncertain/unstamped → confirm, correct, mark unreadable.
+6. Patient info → FR → print.
+
+## Decisions (proposed unless stated)
+| Decision | Why |
+|---|---|
+| **Decided by the team (04.12.2026): the JavaScript engine in engine/ is the rules engine of the system** | It holds all rules, every quote is verified against D01–D05 (61/61), 512 accuracy checks pass, it runs offline in the browser. Other parts (Python tools, contracts, CI) should feed or check it, not repeat its rules |
+| Frontend on the React/Vite foundation (approved by user) | Shared stack and review flow |
+| Team engine kept in engine/ as the single decision source; frontend loads it unchanged from source | One source of truth; no decision logic in components |
+| UI consumes the engine's native output, not schemas/v1 | Mapping is regulatory interpretation → backend owner (see PR #3 comment) |
+| Local OCR (Tesseract, deu+fra) instead of a vision model | Nothing leaves the device; no external AI approval needed; every result needs pharmacist review |
+| Photo rows default to "uncertain" and "no stamp" | A stamp cannot be verified from OCR text; conservative default, the pharmacist sets it when correcting |
+| Photo reading: split a two-page spread into pages, grey + contrast stretch, enlarge; skip headings/table headers/expiry dates; pair a sticker's brand with the dated line on the same row (by position), only if that line names nothing or part of the same vaccine; read birth date from its label, distrust dose dates before it | Measured on B1–B5: reading a spread whole mixes both pages; pairing by "next line" attached a dose date from the row below (Pneumovax got Shingrix's date) — pairing by row position does not |
+| Product names that differ only in capitals stay different (DTPa child dose ≠ dTpa adult dose) | Found while measuring: "DTPa-IPV-Hib-HBV" was read as adult dTpa-IPV |
+| Cantonal source-quality notes (older / general text, pharmaSuisse only) | Brief requires handling conflicting texts and saying where to check |
+
+## Test evidence (2026-12-04, Node 22, headless Chromium)
+| Check | Result |
+|---|---|
+| `node engine/tests/run.js` | 422/422 (booklets 50, counter 35, guardrails 337) |
+| `vitest` | 46/46 (app flows, quick entry 14, extraction 15, privacy scan) |
+| `vite build` (strict TS) | Pass |
+| axe-core 4, WCAG 2 A/AA, 5 screens | 0 violations |
+| OCR, synthetic booklet image (6 rows), served locally | 7 lines read in 1.3 s; 5 of 5 product names and 5 correct dates found; the faded "?.06.2013" was misread by OCR as "07.06.2013" (row stays blocked: no product), header line produced a no-date row (deletable) → shows why every photo row must be reviewed |
+| OCR on the 12 photos of booklets B1–B5 (`npm run ocr-bench`, real app in Chromium, served locally) | Compared with the hand transcription in engine/tests/fixtures/booklets.json (68 entries): product name found for 93 %, date read for 25 % (handwritten dates are the weak point), date + product right on the same row for 22 % (B5 printed stickers: 9 of 13; B4 old handwriting: 0 of 15). 64 candidate rows, 11 of them match nothing. 5.3 s per photo, 0 external requests. Before the page split / row pairing: 0 % right on one row, 77 junk rows |
+| Every source quote against the official PDFs (`python3 engine/scripts/check_quotes.py <folder with D01–D05>`, run 04.12.2026 on the data-pack copies) | 61/61 quotes found word for word on the cited page (D01 16, D02 29, D03 11, D05 5). D04 (pharmaSuisse) is not quoted by any rule; cantonal answers cite the cantonal table T01 row instead |
+| Source list in engine/data/rules.json against 04_Sources_metadata.xlsx | Title, publisher, version/date and URL agree for D01–D05 and T01; all retrieved 02.12.2026 (data freeze) |
+| file:// with all network blocked | Full journey OK except OCR (clear notice); 0 requests, 0 errors |
+
+Not yet tested: a screen reader, the presentation device.
+
+## Open items
+- OCR is an assistant, not a reader: on real handwriting most dates must still be typed by the pharmacist. For the live demo use the B1–B5 demo booklets (instant) and show one photo of B5 (stickers) to demonstrate the review step.
+- Patient-explainer texts on disease and side effects need reviewed sources.
