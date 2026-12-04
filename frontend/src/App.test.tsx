@@ -89,7 +89,7 @@ describe('booklet review', () => {
       const confirm = within(row).queryByRole('button', { name: 'Bestätigen' });
       fireEvent.click(confirm ?? within(row).getByRole('button', { name: 'Zählt nicht' }));
     }
-    expect(screen.getByText('Alle unsicheren Einträge sind geprüft.')).toBeInTheDocument();
+    expect(screen.getByText('Alle Einträge sind geprüft.')).toBeInTheDocument();
     expect(document.querySelector('[data-status]')).toBeNull();          // no native status table
     expect(rows().every(r => r.dataset.review !== 'pending')).toBe(true);
     fireEvent.click(screen.getByRole('button', { name: /Schalter-Assistenten verwenden/ }));

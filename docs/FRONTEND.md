@@ -59,13 +59,46 @@ Follows Codex's independent review (PR #4) and the team lead's P0 instruction. O
 | Privacy | Memory only; "New patient" wipes; no storage, network, analytics, CDN; OCR data not cached | Privacy source scan; e2e: 0 requests, empty storage and IndexedDB |
 | Live jury test: change one fact / switch language | Changed cards and rows are highlighted; language switch marks nothing | App test "highlights exactly what changed" |
 
-## Live demo script (about 2 minutes)
-1. Date 15.01.2027, quick entry `55, Grippe + Zoster, ZH` → both cards "one more answer needed"; answer *No* to the flu risk question and to immunodeficiency → flu self-pay (voluntary), shingles not recommended. Open a source chip.
-2. Change age to 66 → both cards marked "Geändert": flu covered; shingles now asks for the booklet → *Yes* → covered. Switch to FR → identical.
-3. Canton NE + pneumococcal at 70 → doctor needed: cantonal text prevails over pharmaSuisse (note shown).
-4. Booklet tab → B4 → confirm the unreadable entry → TBE catch-up, dT booster due, with "Show calculation" → "Use in counter".
-5. Upload a booklet photo → "Read photo" → every row arrives uncertain/unstamped → confirm, correct, mark unreadable.
-6. Patient info → FR → print.
+## Live demo script — honest version (about 3 minutes, after the P0 safety correction)
+**Before going on stage:** run from `feature/frontend` (main does not contain this app). `npm ci --prefix frontend`, then `npm run patient-info --prefix frontend` (fetches the Infovac texts; without it the patient sheet shows links only), then `npm run build --prefix frontend && npx --prefix frontend vite preview`. Have the B5 photo on the laptop. Date stays 05.12.2026, canton ZH.
+
+The app shows **no vaccination decision** for any vaccine, on purpose: no rule has been approved by a qualified reviewer yet. The demo shows that the tool asks instead of guessing, refuses to answer without approved sources, and makes the pharmacist check every booklet line. Dry-run on 04.12.2026 in Chromium: every step behaves as written. Do not say or show "covered", "self-pay" or "refer": the app no longer displays them.
+
+| # | Do | The screen shows | Say |
+|---|---|---|---|
+| 1 | Quick entry `55, Grippe + Zoster, ZH` → Übernehmen | Two cards "Keine Entscheidung (offen)", six lines each "Unbekannt", list "Was fehlt": pregnancy, risk factors and immunodeficiency, booklet | "GSK's own example. A 55-year-old: the tool does not guess. It lists exactly what it needs to know." |
+| 2 | Sicherheitscheck: Schwanger *Nein*, Immunschwäche *Nein*; Risikofaktoren *Keine bekannt* | "Was fehlt" shrinks; the lines stay "Unbekannt" | "Every answer is recorded as given. An unanswered question stays unknown. It is never treated as 'no'." |
+| 3 | Switch to FR, then back to DE | Same cards, same statuses | "Same assessment in every language. Only the words change." |
+| 4 | Tab Impfausweis → demo booklet B3 → type initials `AB` in "Prüfende Person" | 17 lines, all pending; banner "17 Einträge müssen geprüft werden, bevor sie als Impfung zählen" | "A transcribed booklet is only a draft. Nothing in it counts until the pharmacist checks it." |
+| 5 | Line "1968 Tetanus lt. Pat" → Korrigieren → enter a date → Übernehmen → open "Herkunft" | Original reading kept, correction "1968 · Tetanus → … · Tetanus" with AB and time | "Every correction is traceable: what was read, what was changed, by whom, when. Nothing is overwritten." |
+| 6 | The three "Covid Comirnaty" lines (no stamp) → *Zählt nicht*; confirm the rest → "Im Schalter-Assistenten verwenden" | Counter with "Impfausweis geladen"; age taken from the booklet's birth date (age field locked); flu and shingles still selected; "Was fehlt" now asks again for pregnancy and risk factors (new person record) | "Lines without proof are kept on record but do not count as vaccinations. A stamp alone is not a confirmation; only the pharmacist's click is." |
+| 6b | Schwanger *Nein*, Immunschwäche *Nein*, Risikofaktoren *Keine bekannt* | "Was fehlt" is gone. The reasons left are "Regeln noch nicht von einer qualifizierten Fachperson freigegeben" and "Keine geprüfte Sicherheitsprüfung (Kontraindikationen) vorhanden" | "Everything is known now. What is missing is exactly what a machine must not supply: a qualified approval and a safety screen." |
+| 7 | Tab Impfausweis → Leeres Formular → upload the B5 photo → "Foto lesen (auf dem Gerät)" | Rows read in about 5 s, all "Aus Foto gelesen", pending | "The photo is read on this laptop. Nothing leaves the device. Every row still needs the pharmacist: OCR is a typing aid, not a decision." |
+| 8 | Tab Patienten-Info → FR → (Drucken) | "Pas encore de décision vaccinale", then per vaccine the disease and side effects word for word from Infovac, with page date and link | "For the patient: information in their language, quoted word for word from Infovac, with the source. No recommendation until there is a decision." |
+| 9 | Neue Person | Everything cleared | "Nothing is stored. A new person starts empty." |
+
+Closing line: "The rules engine computes every answer already. What stands between it and the pharmacist is the approval gate: as soon as a qualified reviewer signs off a rule and its sources, that answer can be shown. Nothing reaches the counter that nobody has checked."
+
+Fallbacks: if the photo reading is slow, skip step 7. If the patient texts were not fetched, step 8 shows links only; say "texts are fetched from Infovac when the demo is built, because we may not redistribute them."
+
+## Pitch notes (honest version)
+**Message:** a vaccination assistant that is safe to be wrong in front of. It asks instead of guessing, shows its sources, refuses to answer without approval, and the pharmacist decides.
+
+**Numbers you can say (all measured 04.12.2026):**
+- Rules engine: 1021 of 1021 automated checks pass. That includes 289 safety checks: unknown stays unknown, unconfirmed entries never count, invalid dates are rejected, no answer without approval.
+- 61 of 61 source quotes found word for word in the official documents (D01–D05). The cantonal table rebuilt from the xlsx is identical (208 rows).
+- Independent review by our second agent (Codex): 11 of 11 safety findings fixed; the browser check shows 0 direct engine calls.
+- Privacy: 0 network requests during use, nothing stored, works offline from a single file.
+- Photo reading on 68 real booklet entries: the product is found for 87 %, but date and product are both right for only 24 %. On printed stickers (B5) 9 of 13 are fully right; on old handwriting (B4) 0 of 15.
+
+**Do not claim:** that it gives vaccination advice today, that it is clinically validated, that the OCR reads handwriting, or that the 1021 checks prove medical correctness (they test the logic against our reading of the documents).
+
+**Likely questions:**
+- *"Why does it never give an answer?"* No rule has been approved by a qualified person yet, and the shared contract requires verified sources for any definite answer. The answer is computed. It is held back by design. Approval is one record per source (reviewer, role, date).
+- *"What would it take to switch answers on?"* A qualified reviewer approves the rules and sources for a vaccine. Codex's adapter then lets those answers through. Everything else stays held back.
+- *"Why not use an AI to read the booklet?"* Booklet photos are health data. The rules forbid unapproved external AI or OCR services, so the reading happens on the device. With approval, a vision model could read better, but every row would still need the pharmacist.
+- *"What if the booklet is wrong or unreadable?"* The line stays open. The pharmacist confirms, corrects (traceable) or marks it "does not count". A year without a day stays a year, never 1 January.
+- *"Same in German and French?"* Yes: the assessment is language-free codes. DE/FR/IT/EN only change the words. The medical meaning of our FR/IT wording still needs a native-speaker review.
 
 ## Decisions (proposed unless stated)
 | Decision | Why |

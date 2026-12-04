@@ -27,8 +27,8 @@ export function App() {
     setPatient(emptyPatient()); setBooklet(emptyBooklet()); setTab('counter');
   };
   const useInCounter = (entries: ReviewEntry[]) => {
-    // the birth date is passed on only as entered or read and reviewed; an empty field stays empty (age then from the age field)
-    setPatient({ ...emptyPatient(), started: patient.started, birthDate: booklet.birthDate || null, history: entries,
+    // the vaccines already chosen stay selected; the birth date is passed on only as entered or read and reviewed; an empty field stays empty (age then from the age field)
+    setPatient({ ...emptyPatient(), started: patient.started, vaccines: patient.vaccines, birthDate: booklet.birthDate || null, history: entries,
       historyName: booklet.label || u.bookletStart, hasBooklet: true });
     setTab('counter');
   };
