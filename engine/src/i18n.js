@@ -190,6 +190,96 @@
       together: { TOGETHER_OK: 'Possible en même temps : vaccins non vivants, aucun intervalle nécessaire (sites différents).' }
     },
 
+    it: {
+      vaccine: { influenza: 'Influenza', covid19: 'COVID-19', tbe: 'Encefalite da zecche (FSME/TBE)', zoster: 'Herpes zoster (fuoco di Sant’Antonio)', dtp: 'Difterite/tetano (± pertosse, polio)', pneumo: 'Pneumococchi', meningo: 'Meningococchi', rsv: 'RSV' },
+      verdict: {
+        GIVE_COVERED: 'Vaccinare oggi – a carico dell’assicurazione di base',
+        GIVE_SELFPAY: 'Vaccinare oggi – a carico del paziente',
+        REFER_DOCTOR: 'Indirizzare al medico',
+        NOT_RECOMMENDED: 'Non raccomandato di routine',
+        NOT_DUE: 'Attualmente non dovuto',
+        NEED_INFO: 'Manca ancora un’informazione'
+      },
+      reason: {
+        UNDER_16: 'Sotto i 16 anni: vaccinazione in farmacia non prevista.',
+        OPTIONAL: 'Nessuna indicazione di rischio: vaccinazione volontaria, a carico del paziente.',
+        UP_TO_DATE: 'Aggiornato secondo il libretto.', DONE: 'Completato secondo il libretto.', SERIES_IN_PROGRESS: 'Serie in corso, dose successiva non ancora dovuta.',
+        MO_IMMUNO: 'Immunodeficienza: necessaria prescrizione medica.', MO_PREGNANCY: 'Gravidanza: necessaria prescrizione medica.', MO_POSTEXP: 'Vaccinazione post-esposizione: necessaria prescrizione medica.',
+        MO_NO_BOOKLET: 'Nessun libretto (stato vaccinale sconosciuto): necessaria prescrizione medica.', MO_CATCHUP_DTP: 'Recupero della vaccinazione di base (difterite/tetano/polio): necessaria prescrizione medica.',
+        CANTON_NOT_ALLOWED: 'Non autorizzato in farmacia in questo cantone.', CANTON_NOT_ALLOWED_FIRST_DOSE: 'In questo cantone solo dosi successive in farmacia – prima dose dal medico.', CANTON_BELOW_MIN_AGE: 'Sotto l’età minima cantonale per la farmacia.', CANTON_UNKNOWN: 'Cantone sconosciuto.'
+      },
+      layer: { recommended: 'Raccomandato?', covered: 'A carico (AOMS)?', canton: 'Autorizzato in farmacia nel cantone?', doctor: 'Prescrizione medica necessaria?' },
+      value: { yes: 'Sì', no: 'No', optional: 'Volontario', ask: 'Domanda aperta', not_in_pharmacy_yet: 'In farmacia dal 01.01.2027', allowed: 'Sì', not_allowed: 'No', followup_only: 'Solo dosi successive', ask_followup: 'Dose successiva?', not_allowed_first_dose: 'No (prima dose)', below_min_age: 'No (età minima)', unknown: 'Sconosciuto' },
+      question: {
+        RISK_FLU: 'La persona ha una malattia a rischio per l’influenza (p. es. malattia cronica del cuore, dei polmoni, del fegato, dei reni, diabete con danni d’organo, IMC ≥ 40, casa di cura)?',
+        RISK_COVID: 'La persona ha una malattia a rischio COVID-19 secondo il documento di riferimento (p. es. BPCO, cirrosi, insufficienza renale, diabete con complicanze, IMC ≥ 35)?',
+        RISK_PNEUMO: 'La persona ha una malattia a rischio per i pneumococchi (p. es. insufficienza cardiaca, BPCO grave, asplenia, insufficienza renale, celiachia, impianto cocleare)?',
+        RISK_RSV_HIGH: 'Rischio elevato di forma grave di RSV (Bollettino UFSP, tabella 3, colonna destra)?',
+        RISK_RSV_VERY_HIGH: 'Rischio molto elevato di forma grave di RSV (Bollettino UFSP, tabella 3, colonna sinistra)?',
+        RISK_MENINGO: 'Indicazione a rischio meningococchi (p. es. deficit del complemento, asplenia, precedente malattia invasiva)?',
+        IMMUNODEFICIENT: 'C’è un’immunodeficienza o è prevista una terapia immunosoppressiva?',
+        HAS_BOOKLET: 'È disponibile un libretto delle vaccinazioni?',
+        TBE_AREA: 'La persona (Cantone Ticino) soggiorna talvolta in una zona a rischio FSME?',
+        FOLLOWUP_DTP: 'Si tratta di una dose successiva (dose precedente documentata)?', FOLLOWUP_ZOSTER: 'Si tratta della 2a dose (1a dose documentata)?', FOLLOWUP_PNEUMO: 'Si tratta di una dose successiva?', FOLLOWUP_MENINGO: 'Si tratta di una dose successiva?', FOLLOWUP_TBE: 'Si tratta di una dose successiva?'
+      },
+      assumption: { ASSUME_NOT_PREGNANT: 'Ipotesi: non incinta.', ASSUME_NO_IMMUNODEFICIENCY: 'Ipotesi: nessuna immunodeficienza.' },
+      status: { UP_TO_DATE: 'Aggiornato', BOOSTER_DUE: 'Richiamo dovuto', CATCH_UP: 'Recupero necessario', SERIES_IN_PROGRESS: 'Serie in corso', DUE: 'Dovuto', NOT_ROUTINE: 'Non di routine', INFO_MISSING: 'Informazioni mancanti', DONE: 'Completato' },
+      note: {
+        CHECK_BOOKLET_DUE: 'Se una dose è dovuta dipende dal libretto – per favore scansionarlo.',
+        FLU_HIGHDOSE: 'Dai 75 anni, o dai 65 con fattore di rischio: da preferire il vaccino ad alto dosaggio.',
+        ZOSTER_PRODUCT_TYPE: 'A carico solo con il vaccino a subunità adiuvato (2 dosi).',
+        PNEUMO_PCV_ONLY: 'A carico solo con un vaccino coniugato (PCV).',
+        PNEUMO_PPV23_NOT_PCV: 'La dose del {date} era un vaccino polisaccaridico (PPV23) – non conta come PCV.',
+        PNEUMO_EXTRA_DOSE: 'PCV13/15 ricevuto tra il 2023 e il 2025: prevista una dose supplementare unica.',
+        RSV_NOT_COVERED: 'La vaccinazione RSV non è rimborsata per gli adulti non in gravidanza.',
+        REFORM_NOT_YET: 'Rimborso AOMS delle vaccinazioni in farmacia solo dal {reform}.',
+        DUE_BEFORE_REFORM: 'Dovuta dal {date}, quindi prima del {reform}: in farmacia non ancora fatturabile all’AOMS.',
+        FRANCHISE_EXEMPT: 'Esente dalla franchigia; si applica l’aliquota percentuale.',
+        CANTON_DIFFERS: 'La panoramica pharmaSuisse differisce – prevale il testo cantonale ({canton}).',
+        CANTON_PS_ONLY: 'Per {canton} è stata verificata solo la panoramica pharmaSuisse, nessun testo cantonale trovato.',
+        CANTON_OLDER_TEXT: 'Il testo cantonale per {canton} è più vecchio (stato {date}) e potrebbe essere stato esteso – verificare la regola cantonale attuale prima di vaccinare (fonte T01).',
+        CANTON_GENERAL_TEXT: 'Il testo cantonale per {canton} rinvia solo al piano vaccinale e non nomina questo vaccino – conferma tramite la panoramica pharmaSuisse; in caso di dubbio chiedere al farmacista cantonale.',
+        DTP_NONE_DOCUMENTED: 'Nessuna vaccinazione antitetanica documentata.',
+        DTP_BASIC_INCOMPLETE: 'Solo {count} dosi di tetano documentate: vaccinazione di base incompleta.',
+        DTP_BASIC_UNVERIFIED: '{total} dosi di tetano, di cui solo {verified} con timbro/firma: verificare la vaccinazione di base.',
+        POLIO_NOT_DOCUMENTED: 'Polio: solo {count} dosi documentate.',
+        PERT_DUE_AT_25: 'A 25 anni è raccomandata e rimborsata una dose unica di dTpa (con pertosse).',
+        PERT_INFANT_CONTACT: 'Contatto con lattanti < 6 mesi? Allora verificare la dTpa (non rimborsata).',
+        DT_ONE_DOSE_ENOUGH: 'I richiami mancati non devono essere recuperati: basta una dose.',
+        TBE_TICINO: 'Il Cantone Ticino non è considerato zona a rischio FSME.',
+        CHECK_PRODUCT_INFO: 'Verificare l’intervallo esatto nell’informazione professionale del vaccino utilizzato.',
+        ZOSTER_LIVE_BEFORE: 'Precedente vaccino vivo: intervallo minimo di 2 mesi prima della 1a dose.',
+        MENINGO_RISK_ONLY: 'Dai 20 anni rimborsato solo con indicazione di rischio.'
+      },
+      problem: {
+        ENTRY_ILLEGIBLE: 'Voce non leggibile con certezza ({raw}) – confermare, non indovinare.',
+        ENTRY_UNRECOGNISED: 'Vaccino non riconosciuto: {raw}',
+        ENTRY_UNVERIFIED: 'Senza timbro/conferma: {raw} ({how})',
+        ENTRY_UNCERTAIN: 'Lettura incerta: {raw} – confermare.',
+        ENTRY_WRONG_PAGE: '{raw} si trova sulla pagina sbagliata – conta per {vaccine}.',
+        ENTRY_TRAVEL: 'Vaccino di viaggio: {raw} (non a carico dell’AOMS).'
+      },
+      calc: {
+        CALC_LAST_DOSE: 'Ultima dose: {date} ({product}), età {age}',
+        CALC_DOSE_N: 'Dose {n}: {date} ({product})',
+        CALC_RULE_DT_UNDER25: 'Regola: sotto i 25 anni ogni 10 anni, al più tardi a 25 anni (dTpa).',
+        CALC_RULE_DT_25_64: 'Regola: 25–64 anni ogni 20 anni.',
+        CALC_RULE_DT_25_64_IMMUNO: 'Regola: 25–64 anni con immunodeficienza ogni 10 anni.',
+        CALC_RULE_DT_SWITCH65: 'Regola: +20 anni cade dopo il 65° compleanno – dai 65 anni ogni 10 anni.',
+        CALC_RULE_DT_65: 'Regola: dai 65 anni ogni 10 anni.',
+        CALC_DUE: '→ Prossima dose dovuta dal {date}',
+        CALC_TBE_DOSE2: 'Dose 2: {months} mese dopo la dose 1 → {date}',
+        CALC_TBE_DOSE3: 'Dose 3: {months} mesi dopo la dose 2 ({family}) → {date}',
+        CALC_TBE_BOOSTER: 'Richiamo ogni {years} anni → {date}',
+        CALC_SEASON: 'Stagione attuale dal {start}: nessuna dose documentata in questa stagione.',
+        CALC_COVID_INTERVAL: 'Al più presto {months} mesi dopo l’ultima dose → {date}',
+        CALC_ZOSTER_DOSE2: 'Dose 2: {months} mesi dopo la dose 1 → {date}',
+        CALC_MENB_DOSE2: 'Dose 2: almeno {months} mese dopo la dose 1 → {date}'
+      },
+      how: { none: 'senza timbro', patient_report: 'secondo il/la paziente', copied: 'ricopiato' },
+      together: { TOGETHER_OK: 'Possibili contemporaneamente: vaccini non vivi, nessun intervallo necessario (siti diversi).' }
+    },
+
     en: {
       vaccine: { influenza: 'Influenza', covid19: 'COVID-19', tbe: 'Tick-borne encephalitis (TBE/FSME)', zoster: 'Shingles (herpes zoster)', dtp: 'Diphtheria/tetanus (± pertussis, polio)', pneumo: 'Pneumococcal', meningo: 'Meningococcal', rsv: 'RSV' },
       verdict: {
@@ -299,5 +389,5 @@
     });
   }
 
-  return { T: T, t: t, swissDate: swissDate, languages: ['de', 'fr', 'en'] };
+  return { T: T, t: t, swissDate: swissDate, languages: ['de', 'fr', 'en', 'it'] };
 });

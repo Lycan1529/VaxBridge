@@ -3,7 +3,7 @@
  * These types describe the engine as it is; they do not add decisions.
  * Mapping to schemas/v1 (VaccinationAssessment etc.) is pending with the backend owner.
  */
-export type Lang = 'de' | 'fr' | 'en';
+export type Lang = 'de' | 'fr' | 'en' | 'it';
 export type VaccineId = 'influenza' | 'covid19' | 'tbe' | 'zoster' | 'dtp' | 'pneumo' | 'meningo' | 'rsv';
 export type Verdict = 'GIVE_COVERED' | 'GIVE_SELFPAY' | 'REFER_DOCTOR' | 'NOT_RECOMMENDED' | 'NOT_DUE' | 'NEED_INFO';
 export type HistoryStatus = 'UP_TO_DATE' | 'BOOSTER_DUE' | 'CATCH_UP' | 'SERIES_IN_PROGRESS' | 'DUE' | 'NOT_ROUTINE' | 'INFO_MISSING' | 'DONE';

@@ -33,7 +33,7 @@ describe('counter assistant', () => {
     expect(verdicts()).toEqual(['GIVE_SELFPAY', 'NOT_RECOMMENDED']);
   });
 
-  it('shows the same decisions in German, French and English', () => {
+  it('shows the same decisions in German, French, English and Italian', () => {
     gskExample();
     const de = verdicts();
     const deCites = Array.from(document.querySelectorAll('.cite summary')).length;
@@ -42,6 +42,9 @@ describe('counter assistant', () => {
     expect(verdicts()).toEqual(de);
     expect(document.querySelectorAll('.cite summary').length).toBe(deCites);
     fireEvent.click(screen.getByRole('button', { name: 'EN' }));
+    expect(verdicts()).toEqual(de);
+    fireEvent.click(screen.getByRole('button', { name: 'IT' }));
+    expect(document.documentElement.lang).toBe('it');
     expect(verdicts()).toEqual(de);
   });
 

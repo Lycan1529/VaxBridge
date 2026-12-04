@@ -122,8 +122,46 @@ const en: UI = {
   footer: 'Prototype · fictional data · nothing is stored, nothing leaves the device · the pharmacist decides',
 };
 
-export const UI_TEXT: Record<Lang, UI> = { de, fr, en };
-export const LANGS: { code: Lang; label: string }[] = [{ code: 'de', label: 'DE' }, { code: 'fr', label: 'FR' }, { code: 'en', label: 'EN' }];
+const it: UI = {
+  quickLabel: 'Inserimento rapido', quickPlaceholder: 'p. es. 70 anni, influenza e zoster, TI', quickApply: 'Applica', quickRecognised: 'Riconosciuto', quickUnknown: 'non riconosciuto: {words}', changed: 'Modificato',
+  appName: 'Impf-Kompass', tagline: 'Informazioni vaccinali affidabili per la farmacia',
+  canton: 'Cantone', date: 'Data', language: 'Lingua', newPatient: 'Nuova persona',
+  tabCounter: 'Assistente al banco', tabBooklet: 'Libretto delle vaccinazioni', tabExplainer: 'Info paziente',
+  timer: 'Tempo dalla nuova persona',
+  age: 'Età', vaccines: 'Vaccini', emptyHint: 'Inserire l’età e toccare i vaccini.',
+  safety: 'Controllo di sicurezza', pregnant: 'Incinta', immuno: 'Immunodeficienza', booklet: 'Libretto disponibile',
+  yes: 'Sì', no: 'No', unknown: 'Sconosciuto', openQuestions: 'Domande aperte – cambiano il risultato',
+  together: 'Insieme oggi?', historyLoaded: 'Libretto caricato', remove: 'rimuovi',
+  sources: 'Fonti', source: 'Fonte', openDocument: 'Apri il documento', version: 'Versione', section: 'Sezione', page: 'Pagina', row: 'Riga',
+  showCalc: 'Mostra il calcolo', due: 'dovuto dal', notes: 'Note', cantonConditions: 'Condizioni cantonali',
+  engineError: 'Nessuna risposta sicura possibile. Verificare i dati o consultare uno specialista.',
+  originalQuote: 'Citazione originale (documento fonte)',
+  bookletStart: 'Libretto delle vaccinazioni', demoBooklet: 'Libretto di esempio (fittizio)', emptyBooklet: 'Vuoto – inserimento manuale',
+  birthDate: 'Data di nascita', photo: 'Foto del libretto', photoHint: 'La foto viene letta solo su questo dispositivo e non viene salvata. Ogni riga riconosciuta è considerata incerta e senza timbro finché non è confermata o corretta.',
+  readPhoto: 'Leggi la foto (sul dispositivo)', readingPhoto: 'Lettura della foto …', photoRead: '{n} riga/righe riconosciute – verificare ciascuna.', photoFailed: 'Riconoscimento del testo non disponibile qui (p. es. file aperto direttamente). Avviare l’app con «npm run preview» o inserire le voci a mano.', flagPhoto: 'Letto dalla foto', flagNoDate: 'Nessuna data',
+  photoRemove: 'Rimuovi la foto', entries: 'Voci riconosciute', entryDate: 'Data', entryProduct: 'Vaccino (come nel libretto)', entryRaw: 'Testo originale', entryPage: 'Pagina del libretto', entryVerified: 'Conferma', entryState: 'Stato', entryActions: 'Verifica',
+  confirm: 'Conferma', correct: 'Correggi', cantRead: 'Illeggibile', save: 'Applica', cancel: 'Annulla', delete: 'Elimina',
+  addEntry: 'Aggiungi voce', add: 'Aggiungi',
+  flagConfirmed: 'Confermato', flagUncertain: 'Incerto', flagUnreadable: 'Illeggibile', flagYearOnly: 'Solo anno', flagDuplicate: 'Possibile doppione', flagUnverified: 'Senza timbro', flagUnrecognised: 'Non riconosciuto', flagPharmacist: 'Inserito dalla farmacia', flagTravel: 'Vaccino di viaggio',
+  reviewGate: '{n} voce/i devono essere verificate prima del calcolo dello stato vaccinale.',
+  reviewDone: 'Tutte le voci incerte sono state verificate.',
+  needBirthDate: 'Inserire la data di nascita per calcolare lo stato vaccinale.',
+  statusTitle: 'Stato vaccinale (8 vaccini)', problems: 'Da verificare', other: 'Altri vaccini (fuori dal perimetro del caso)',
+  useInCounter: 'Usa nell’assistente al banco', recognisedAs: 'riconosciuto come',
+  verifiedOpt: { stamp: 'Timbro', signature: 'Firma', none: 'senza timbro', patient_report: 'secondo il/la paziente', copied: 'ricopiato' },
+  pageOpt: { dtp: 'Dif/Tet/Per/Polio', influenza: 'Influenza', tbe: 'FSME', mmr: 'MPR', other: 'Altri' },
+  explainerTitle: 'Informazioni per la paziente / il paziente', explainerLang: 'Lingua delle informazioni',
+  explainerEmpty: 'Inserire prima età e vaccini nell’assistente al banco.',
+  explainerIncomplete: 'La valutazione non è ancora completa. Rispondere prima alle domande aperte nell’assistente al banco.',
+  print: 'Stampa', nextDose: 'Prossima dose dal', checkedSources: 'Fonti verificate',
+  explainerDisclaimer: 'Informazione generale, nessuna diagnosi. Decide la farmacista / il farmacista. Per domande sulla sua salute si rivolga al suo medico.',
+  explainerFor: 'Stato al {date} · Cantone {canton}',
+  explainerPending: 'I testi sulla malattia e sugli effetti collaterali seguiranno appena saranno disponibili fonti verificate.',
+  footer: 'Prototipo · dati fittizi · nulla viene salvato, nulla lascia il dispositivo · decide la farmacista / il farmacista',
+};
+
+export const UI_TEXT: Record<Lang, UI> = { de, fr, en, it };
+export const LANGS: { code: Lang; label: string }[] = [{ code: 'de', label: 'DE' }, { code: 'fr', label: 'FR' }, { code: 'en', label: 'EN' }, { code: 'it', label: 'IT' }];
 
 /** Patient-facing wording of each engine verdict (plain-language restatement, no new claims). */
 export const PATIENT_VERDICT: Record<Lang, Record<Exclude<Verdict, 'NEED_INFO'>, string>> = {
@@ -147,6 +185,13 @@ export const PATIENT_VERDICT: Record<Lang, Record<Exclude<Verdict, 'NEED_INFO'>,
     REFER_DOCTOR: 'Please discuss this vaccination with your doctor.',
     NOT_RECOMMENDED: 'Not routinely recommended for you at the moment.',
     NOT_DUE: 'Not due at the moment.',
+  },
+  it: {
+    GIVE_COVERED: 'Può essere fatta oggi in farmacia – paga l’assicurazione di base.',
+    GIVE_SELFPAY: 'Può essere fatta oggi in farmacia – a sue spese.',
+    REFER_DOCTOR: 'Per favore parli di questa vaccinazione con il suo medico.',
+    NOT_RECOMMENDED: 'Al momento non raccomandata di routine per lei.',
+    NOT_DUE: 'Attualmente non dovuta.',
   },
 };
 

@@ -143,7 +143,7 @@ check('Flu + COVID + RSV together allowed with RSV citation', [tog.value, tog.ci
 
 // ---------------- Guardrails ----------------
 // 5: identical results in every language -> codes are language-free; check every code has text in de/fr/en
-group = 'Guardrails (DE/FR/EN completeness, every citation resolves)';
+group = 'Guardrails (DE/FR/EN/IT completeness, every citation resolves)';
 const groups = ['verdict', 'reason', 'question', 'status', 'note', 'problem', 'calc', 'assumption'];
 for (const g of groups) {
   const keys = new Set([...Object.keys(I.T.de[g]), ...Object.keys(I.T.fr[g]), ...Object.keys(I.T.en[g])]);
