@@ -63,3 +63,6 @@ tmp/
 *.tiff
 *.heic
 frontend/*.tsbuildinfo
+
+# GSK data pack (internal, never commit)
+datapack/
