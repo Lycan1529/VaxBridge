@@ -1,0 +1,243 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gsk-vaccine-navigator.invalid/schemas/v1/CantonalRule.schema.json",
+  "title": "CantonalRule",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "rule_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_id": {
+      "type": "string",
+      "enum": [
+        "D01",
+        "D02",
+        "D03",
+        "D04",
+        "D05",
+        "T01"
+      ]
+    },
+    "supporting_passage": {
+      "type": "string",
+      "minLength": 1
+    },
+    "document_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "document_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "locator": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "page": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "required": [
+            "page"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "worksheet": {
+              "type": "string",
+              "minLength": 1
+            },
+            "cell_range": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "worksheet",
+            "cell_range"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "effective_from": {
+      "type": "string",
+      "format": "date"
+    },
+    "effective_until": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "verification_status": {
+      "type": "string",
+      "enum": [
+        "unverified",
+        "verified",
+        "rejected"
+      ]
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1
+    },
+    "missing_information": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "vaccine_category": {
+      "$ref": "https://gsk-vaccine-navigator.invalid/schemas/v1/VaccineCategory.schema.json"
+    },
+    "conditions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "field": {
+            "type": "string",
+            "minLength": 1
+          },
+          "operator": {
+            "type": "string",
+            "enum": [
+              "equals",
+              "in",
+              "greater_than_or_equal",
+              "less_than",
+              "contains"
+            ]
+          },
+          "value": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": [
+                    "string",
+                    "number",
+                    "boolean"
+                  ]
+                },
+                "minItems": 1
+              }
+            ]
+          }
+        },
+        "required": [
+          "field",
+          "operator",
+          "value"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "outcome": {
+      "type": "string",
+      "enum": [
+        "permitted",
+        "not_permitted",
+        "unknown",
+        "contradictory"
+      ]
+    },
+    "canton": {
+      "type": "string",
+      "enum": [
+        "AG",
+        "AI",
+        "AR",
+        "BE",
+        "BL",
+        "BS",
+        "FR",
+        "GE",
+        "GL",
+        "GR",
+        "JU",
+        "LU",
+        "NE",
+        "NW",
+        "OW",
+        "SG",
+        "SH",
+        "SO",
+        "SZ",
+        "TG",
+        "TI",
+        "UR",
+        "VD",
+        "VS",
+        "ZG",
+        "ZH"
+      ]
+    },
+    "medical_order": {
+      "type": "string",
+      "enum": [
+        "required",
+        "not_required",
+        "unknown",
+        "contradictory"
+      ]
+    },
+    "doctor_required": {
+      "type": "string",
+      "enum": [
+        "required",
+        "not_required",
+        "unknown",
+        "contradictory"
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "rule_id",
+    "source_id",
+    "supporting_passage",
+    "document_version",
+    "document_date",
+    "locator",
+    "effective_from",
+    "effective_until",
+    "verification_status",
+    "reason",
+    "missing_information",
+    "vaccine_category",
+    "conditions",
+    "outcome",
+    "canton",
+    "medical_order",
+    "doctor_required"
+  ],
+  "additionalProperties": false
+}

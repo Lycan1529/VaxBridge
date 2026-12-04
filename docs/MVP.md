@@ -1,25 +1,6 @@
 # MVP scope
-Status: Draft | Owner: TBD
+All three modules and eight vaccine categories in [REQUIREMENTS.md](REQUIREMENTS.md) are mandatory. Task 01 establishes their interfaces and placeholders, not their clinical implementation.
 
-- Single demo objective:
-- Primary user:
-- Start state:
-- End state / visible value:
-- Maximum build time:
+Foundation deliverables: React/TypeScript/Vite shell, versioned JSON schemas, offline Python validation, safety tests, CI, team documentation. No backend server or OCR yet. Use synthetic contract examples only; no source pack contents or booklet images.
 
-| Feature | Must/Should/Could/Won't | Real or mock | Owner | Acceptance test |
-|---|---|---|---|---|
-| Core journey | Must | TBD | TBD | TBD |
-
-## Scope gate
-A feature is Must only if its absence prevents demonstrating the core value. Freeze must-haves before coding; changes require team agreement.
-
-## User stories
-- As a [user], I want [action] so that [benefit].
-  - Given [context], when [action], then [observable result].
-
-## Success criteria
-- Core journey works from start to finish.
-- Team can explain what is real vs simulated.
-- Demo works on the presentation device.
-- Evidence of user feedback or clearly labeled unvalidated assumptions.
+Future acceptance: complete counter-assistant journey with independently sourced clinical, cantonal, insurance and safety outputs; same assessment explained in German/French; corrected booklet history assessed by the same engine. Do not reduce these requirements without team agreement.

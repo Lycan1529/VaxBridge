@@ -1,30 +1,6 @@
-# Product requirements (PRD)
-Status: Draft | Owner: TBD
+# Product requirements
+The task-specific source of truth is [REQUIREMENTS.md](REQUIREMENTS.md). The target user is a Swiss pharmacist assessing vaccination recommendations, administration permission, insurance and safety separately. The intended outcome is a traceable decision within 30 seconds (maximum 60), with German/French explanations.
 
-## Problem and user
-- Target user / buyer:
-- Problem and current workaround:
-- Evidence or assumptions:
-- Value proposition (one sentence):
-- Desired measurable outcome:
+Core journey: enter structured context → resolve missing information → inspect evidence-backed independent outputs → explain to the patient. Booklet extraction is an alternative input path requiring pharmacist confirmation.
 
-## Core journey
-As a [user], I want [action], so that [benefit].
-1. Entry:
-2. Main action:
-3. Result / value moment:
-
-## Requirements
-| ID | Requirement | Priority (Must/Should/Could/Won't) | Acceptance criterion |
-|---|---|---|---|
-| R1 | TBD | Must | Given ..., when ..., then ... |
-| R2 | TBD | TBD | TBD |
-
-## Constraints
-Time, event rules, data, accessibility, privacy, dependencies, assumptions:
-
-## Non-goals
-TBD (explicitly exclude anything not needed for the demo).
-
-## Approval
-Team agreement / date:
+Foundation status: informational shell and contracts only. No functioning clinical journey or validated medical content yet. Competition and privacy approvals remain open in [OPEN_QUESTIONS.md](OPEN_QUESTIONS.md).

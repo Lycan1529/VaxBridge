@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gsk-vaccine-navigator.invalid/schemas/v1/BookletExtractionResult.schema.json",
+  "title": "BookletExtractionResult",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "extraction_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "extracted",
+        "needs_review",
+        "failed"
+      ]
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "entry_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "candidate": {
+            "$ref": "https://gsk-vaccine-navigator.invalid/schemas/v1/VaccinationEvent.schema.json"
+          },
+          "confidence": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 1
+          },
+          "uncertain_fields": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true
+          },
+          "requires_pharmacist_review": {
+            "const": true
+          }
+        },
+        "required": [
+          "entry_id",
+          "candidate",
+          "confidence",
+          "uncertain_fields",
+          "requires_pharmacist_review"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "correction_required": {
+      "const": true
+    }
+  },
+  "required": [
+    "schema_version",
+    "extraction_id",
+    "status",
+    "entries",
+    "warnings",
+    "correction_required"
+  ],
+  "additionalProperties": false
+}

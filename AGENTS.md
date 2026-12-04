@@ -24,3 +24,11 @@ Deliver a small, demonstrable product that satisfies the team's approved MVP wit
 
 ## Definition of done
 A reproducible local run, working core journey, clear mock labels, no exposed secrets, basic error handling, tested acceptance criteria and documented limitations. Public deployment is optional.
+
+## Vaccine Navigator foundation constraints
+- Task 01 requirements live in docs/REQUIREMENTS.md. Read docs/SAFETY.md and docs/OPEN_QUESTIONS.md before implementing clinical or data-processing features.
+- Keep clinical recommendation, cantonal permission, insurance and safety outputs separate. Unknown/missing/contradictory values are never false.
+- Every authoritative conclusion requires verified, versioned evidence and a traceable deterministic rule. LLMs cannot make eligibility, interval, permission or coverage decisions.
+- Do not retrieve or process the restricted source pack, use external AI, real patient data or booklet images until explicitly authorized. Never commit source files or fictional booklet images.
+- Reference date is 2026-12-05; data freeze is 2026-12-02; the federal reform starts 2027-01-01. Do not apply future rules early.
+- No autonomous multi-agent system, database, authentication, Docker or paid service in this foundation.

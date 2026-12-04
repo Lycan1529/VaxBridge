@@ -1,40 +1,41 @@
-# Technical architecture
-Status: Draft | Owner: TBD
+# Architecture
+Status: provisional technical selection; privacy and event clearance pending.
 
-## Stack decision guide
-| Need | Candidate approach |
-|---|---|
-| Clickable concept only | Figma prototype |
-| Interactive single-user demo | Static HTML/CSS/JS or familiar frontend framework, local mock data |
-| Persistent multi-user workflow | Familiar frontend + managed database/auth (e.g. Supabase), if permitted |
-| Custom server logic | Familiar backend (e.g. FastAPI or Express) only if needed |
-| AI capability | Mock first or approved API with server-side credentials and fallback |
+React + TypeScript + Vite provides a browser-only foundation shell. Vitest tests presentation. Python 3.12, JSON Schema Draft 2020-12 and pytest validate contracts offline. No patient context is accepted or sent anywhere. No database, authentication, Docker, paid services, telemetry or autonomous agent infrastructure.
 
-Choose based on team familiarity, demo needs, available accounts, privacy and time; no mandatory vendor.
-
-## Selected design
-- Frontend:
-- Backend (or none):
-- Data storage (or none):
-- Auth (or none):
-- Hosting (or local):
-- Rationale and alternatives:
-
+## Boundaries
 ```mermaid
-flowchart LR
-  U[User] --> UI[Interface]
-  UI --> L[Core logic]
-  L --> D[Data or mock]
+flowchart TD
+  UI[German/French structured context] --> V[Input validation]
+  OCR[Local OCR candidate: not implemented] --> C[Pharmacist correction and confirmation]
+  C --> V
+  V --> CL[Deterministic clinical rules]
+  V --> CA[Cantonal permission rules]
+  V --> IN[Date-effective federal insurance rules]
+  V --> SA[Safety and escalation]
+  EV[Versioned verified source registry] --> CL
+  EV --> CA
+  EV --> IN
+  EV --> SA
+  CL --> A[Shared assessment and calculation trace]
+  CA --> A
+  IN --> A
+  SA --> A
+  A --> EX[German/French patient explanation]
 ```
-Replace this illustrative diagram once the architecture is agreed.
+Diagram describes future boundaries; only schemas, tooling and an informational shell exist today. Explanations may restate validated outputs; language models must never infer authoritative decisions.
 
-## Data and integrations
-| Entity / integration | Fields or contract | Real/mock | Privacy risk | Failure fallback |
-|---|---|---|---|---|
-| TBD | TBD | TBD | TBD | TBD |
+## Provisional choices
+| Component | Choice / gate |
+|---|---|
+| Decision runtime | Prefer browser-local deterministic functions; deployment/runtime choice awaits privacy clarification |
+| Backend | FastAPI only if patient processing is permitted and needed; no HTTP service in Task 01 |
+| Excel | openpyxl preferred for offline workbook ingestion if approved; Pandas unnecessary initially |
+| PDF | PyMuPDF candidate after licensing and processing approval |
+| Retrieval | Local full-text search over approved local documents; no vectors or external retrieval service |
+| Booklets | Local OCR first; external vision requires explicit permission; no implementation yet |
+| Contracts | Shared JSON Schema v1; language-neutral, explicit unknown/missing/contradictory states |
 
-## Security baseline
-No secrets in browser or commits; validate input; use synthetic data; enforce server-side authorization if multi-user; no real payments; check third-party terms and event rules.
+Evidence and rules are independently versioned, with inclusive effective_from and exclusive effective_until boundaries. Assessment date is explicit, never silently replaced by wall-clock date. Frontend builds do not include data/raw or data/processed. Generated types are deferred; consumers must validate against shared schemas at boundaries.
 
-## Run commands
-Install: TBD | Start: TBD | Test: TBD | Build: TBD
+Run and validation commands: [README](../README.md). See [API_CONTRACT.md](API_CONTRACT.md) for a proposed local interface, not a network authorization.

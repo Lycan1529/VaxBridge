@@ -1,6 +1,2 @@
-# Technical decisions log
-| Date | Decision | Alternatives | Rationale | Owner / approval |
-|---|---|---|---|---|
-| TBD | TBD | TBD | TBD | TBD |
-
-Record only meaningful decisions: stack, scope changes, real vs mock integrations, security and deployment. Distinguish proposed from approved decisions.
+# Technical decisions
+See [DECISION_LOG.md](DECISION_LOG.md) for the Task 01 decisions, alternatives and approval status. No independent decision list is maintained here.
