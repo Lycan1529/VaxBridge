@@ -5,9 +5,13 @@ Kept in this separate file so it never conflicts with README, DECISION_LOG, TASK
 ## Run it
 ```sh
 npm --prefix frontend ci
+npm --prefix frontend run patient-info   # optional, needs internet: Infovac texts for the patient explainer (see below)
 npm --prefix frontend run build
 npx --prefix frontend vite preview --port 4173   # http://127.0.0.1:4173 – full app incl. photo reading, still 100 % on this device
 ```
+`patient-info` fetches the disease and side-effect texts from Infovac onto this machine (plain page requests, nothing about a
+patient is sent). Run it before `build`. Skipped, the explainer shows the Infovac and Swissmedicinfo links instead.
+
 Without any server: open `frontend/dist/index.html` directly (works with Wi-Fi off). Everything works except photo reading,
 because browsers block the OCR worker on `file://`; the app says so and manual entry stays available.
 Checks: `npm --prefix frontend test` (engine accuracy + frontend tests), `npm --prefix frontend run build`.
@@ -16,7 +20,7 @@ Checks: `npm --prefix frontend test` (engine accuracy + frontend tests), `npm --
 | Requirement | How it is met | Evidence |
 |---|---|---|
 | Counter assistant: situation in, follow-up questions, answer due / which vaccine / pharmacy or doctor / why | Age + canton + vaccines (form or quick entry "55, Grippe + Zoster, NE"), safety check, engine questions only when they change the answer, per-vaccine verdict with four sourced layers | App tests "asks instead of guessing", "gives the engine verdicts"; engine counter checks 35/35 |
-| Part A patient explainer, plain, neutral | Same result restated in plain DE/FR/EN, only when no question is open; printable | App test "stays closed while… open questions" |
+| Part A patient explainer, plain, neutral | Same result restated in plain DE/FR/EN/IT, only when no question is open; printable. Per vaccine: the disease and its known side effects **word for word from Infovac** (DE/FR/IT pages, last-updated date, retrieval date, link), plus the Swissmedicinfo link for the product leaflet. English: Infovac has no English pages → links only, no text of ours | App tests: closed while questions are open; verbatim text + source line + language switch; English = links only; no fetched text = links only |
 | Part B booklet reader: photo → list → status per vaccine | Photo read on the device (local OCR) → candidate rows → pharmacist review → status per vaccine (up to date / booster due / catch-up / information missing / series in progress / done / not routine) with "Show calculation" | Extraction tests 15/15, photo review test; engine booklet checks 50/50 |
 | 6 core vaccines (+ meningococcal, RSV from the GSK slides) | All 8 in engine, UI and cantonal table | engine/tests/run.js |
 | Sources for every answer: passage, document, version, date | Every layer, note and calculation step has chips → document title, version, section, page, exact original quote, link; cantonal rows show source, date and row | App test "opens a citation" |
@@ -48,6 +52,8 @@ Checks: `npm --prefix frontend test` (engine accuracy + frontend tests), `npm --
 | UI consumes the engine's native output, not schemas/v1 | Mapping is regulatory interpretation → backend owner (see PR #3 comment) |
 | Local OCR (Tesseract, deu+fra) instead of a vision model | Nothing leaves the device; no external AI approval needed; every result needs pharmacist review |
 | Photo rows default to "uncertain" and "no stamp" | A stamp cannot be verified from OCR text; conservative default, the pharmacist sets it when correcting |
+| Patient texts are Infovac's own words, fetched at build time (`npm run patient-info`) and not committed | Nothing medical is written, summarised or translated by us. Infovac's legal notice: "Jede Vervielfältigung, Verbreitung oder kommerzielle Nutzung bedarf der vorgängigen Zustimmung des jeweiligen Rechteinhabers" → the text lives only on the machine that builds the demo; ask Infovac before publishing it. The script checks every paragraph occurs verbatim on the live page |
+| Swissmedicinfo: link only | Script-only web app, per-brand texts of the manufacturers, own terms of use; the explainer works per vaccine, not per brand |
 | Photo reading: split a two-page spread into pages, grey + contrast stretch, enlarge; skip headings/table headers/expiry dates; pair a sticker's brand with the dated line on the same row (by position), only if that line names nothing or part of the same vaccine; read birth date from its label, distrust dose dates before it | Measured on B1–B5: reading a spread whole mixes both pages; pairing by "next line" attached a dose date from the row below (Pneumovax got Shingrix's date) — pairing by row position does not |
 | Product names that differ only in capitals stay different (DTPa child dose ≠ dTpa adult dose) | Found while measuring: "DTPa-IPV-Hib-HBV" was read as adult dTpa-IPV |
 | Cantonal source-quality notes (older / general text, pharmaSuisse only) | Brief requires handling conflicting texts and saying where to check |

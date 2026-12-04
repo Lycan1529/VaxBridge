@@ -40,7 +40,10 @@ const de = {
   print: 'Drucken', nextDose: 'Nächste Dosis ab', checkedSources: 'Geprüfte Quellen',
   explainerDisclaimer: 'Allgemeine Information, keine Diagnose. Die Apothekerin / der Apotheker entscheidet. Bei Fragen zu Ihrer Gesundheit wenden Sie sich an Ihre Ärztin oder Ihren Arzt.',
   explainerFor: 'Stand {date} · Kanton {canton}',
-  explainerPending: 'Erklärtexte zu Krankheit und Nebenwirkungen folgen, sobald geprüfte Quelltexte vorliegen.',
+  infoDisease: 'Die Krankheit', infoLinks: 'Krankheit und bekannte Nebenwirkungen (Infovac):',
+  infoSource: 'Quelle: Infovac (Universität Genf), «{title}», Stand {modified}, abgerufen am {retrieved}. Text unverändert übernommen.',
+  infoOnlyDeFrIt: 'Infovac veröffentlicht diese Informationen nur auf Deutsch, Französisch und Italienisch:',
+  productInfo: 'Fach- und Patienteninformation des verwendeten Impfstoffs:',
   footer: 'Prototyp · fiktive Daten · nichts wird gespeichert, nichts verlässt das Gerät · Entscheid liegt bei der Apothekerin / dem Apotheker',
 };
 
@@ -80,7 +83,10 @@ const fr: UI = {
   print: 'Imprimer', nextDose: 'Prochaine dose dès le', checkedSources: 'Sources vérifiées',
   explainerDisclaimer: 'Information générale, pas de diagnostic. La pharmacienne / le pharmacien décide. Pour toute question sur votre santé, adressez-vous à votre médecin.',
   explainerFor: 'État au {date} · canton {canton}',
-  explainerPending: 'Les textes sur la maladie et les effets secondaires suivront dès que des sources vérifiées seront disponibles.',
+  infoDisease: 'La maladie', infoLinks: 'Maladie et effets secondaires connus (Infovac) :',
+  infoSource: 'Source : Infovac (Université de Genève), « {title} », état au {modified}, consulté le {retrieved}. Texte repris sans modification.',
+  infoOnlyDeFrIt: 'Infovac publie ces informations uniquement en allemand, français et italien :',
+  productInfo: 'Information professionnelle et notice d’emballage du vaccin utilisé :',
   footer: 'Prototype · données fictives · rien n’est enregistré, rien ne quitte l’appareil · la décision revient au/à la pharmacien·ne',
 };
 
@@ -118,7 +124,10 @@ const en: UI = {
   print: 'Print', nextDose: 'Next dose from', checkedSources: 'Sources checked',
   explainerDisclaimer: 'General information, not a diagnosis. The pharmacist decides. For questions about your health, ask your doctor.',
   explainerFor: 'As of {date} · canton {canton}',
-  explainerPending: 'Texts on the disease and side effects will follow once reviewed sources are available.',
+  infoDisease: 'The disease', infoLinks: 'Disease and known side effects (Infovac):',
+  infoSource: 'Source: Infovac (University of Geneva), “{title}”, as of {modified}, retrieved {retrieved}. Text reproduced unchanged.',
+  infoOnlyDeFrIt: 'Infovac publishes this information in German, French and Italian only:',
+  productInfo: 'Product and patient information of the vaccine used:',
   footer: 'Prototype · fictional data · nothing is stored, nothing leaves the device · the pharmacist decides',
 };
 
@@ -156,7 +165,10 @@ const it: UI = {
   print: 'Stampa', nextDose: 'Prossima dose dal', checkedSources: 'Fonti verificate',
   explainerDisclaimer: 'Informazione generale, nessuna diagnosi. Decide la farmacista / il farmacista. Per domande sulla sua salute si rivolga al suo medico.',
   explainerFor: 'Stato al {date} · Cantone {canton}',
-  explainerPending: 'I testi sulla malattia e sugli effetti collaterali seguiranno appena saranno disponibili fonti verificate.',
+  infoDisease: 'La malattia', infoLinks: 'Malattia ed effetti collaterali noti (Infovac):',
+  infoSource: 'Fonte: Infovac (Università di Ginevra), «{title}», stato al {modified}, consultato il {retrieved}. Testo ripreso senza modifiche.',
+  infoOnlyDeFrIt: 'Infovac pubblica queste informazioni solo in tedesco, francese e italiano:',
+  productInfo: 'Informazione professionale e foglietto illustrativo del vaccino utilizzato:',
   footer: 'Prototipo · dati fittizi · nulla viene salvato, nulla lascia il dispositivo · decide la farmacista / il farmacista',
 };
 

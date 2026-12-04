@@ -14,7 +14,8 @@
     "test:engine": "node ../engine/tests/run.js",
     "test:all": "npm test && npm run build",
     "ocr-assets": "node scripts/copy-ocr-assets.mjs",
-    "ocr-bench": "node scripts/ocr-bench.mjs"
+    "ocr-bench": "node scripts/ocr-bench.mjs",
+    "patient-info": "python3 scripts/fetch_patient_info.py"
   },
   "dependencies": {
     "@tesseract.js-data/deu": "^1.0.0",

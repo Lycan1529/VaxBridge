@@ -175,3 +175,13 @@ legend { font-size: 13px; font-weight: 600; color: var(--muted); padding: 0; mar
   .handout { border: 0; padding: 0; max-width: none; }
   .srcs { display: block; } .srcs ul { display: block; }
 }
+
+/* patient explainer: Infovac texts */
+.handout .info { margin-top: .6rem; }
+.handout .info details { border-left: 3px solid var(--line, #d0d7de); padding: .2rem 0 .2rem .8rem; margin: .5rem 0; }
+.handout .info summary { font-weight: 600; cursor: pointer; }
+.handout .info h4 { margin: .7rem 0 .2rem; font-size: 1rem; }
+.handout .info p, .handout .info li { line-height: 1.45; }
+.handout .info-src { font-size: .85rem; color: var(--muted, #57606a); }
+.handout .info-src a { overflow-wrap: anywhere; }
+@media print { .handout .info details > summary { list-style: none; } }
