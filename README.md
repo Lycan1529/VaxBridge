@@ -53,3 +53,10 @@ All six originals are now accessible locally; 208 unique canton/category rows ar
 .venv/bin/python -m scripts.ingest_sources --pack data/raw/uploaded-pack --manifest data/metadata/pack-manifest.json --metadata-sheet Sources --metadata-profile pack --prepare-candidates --output data/processed/task02b/real-ingestion.json --authorized-local-processing
 ```
 `pack` preserves unresolved dates and produces unverified raw extraction; it does not relax the evidence/engine gates. D04 native extraction is empty; its separate local OCR sidecar needs visual review. Candidate conditions/schedules remain unparsed. See [Task 02B report](docs/TASK_02B_REPORT.md) before clinical use. No source-backed clinical engine is released by this ingestion step.
+
+## Urgent runtime alignment
+JavaScript is proposed as the sole decision runtime; Python remains offline ingestion/evidence/QA plus the preserved reference engine. The new `integration/js-v1-adapter.mjs` maps to unchanged contracts while keeping all unapproved decisions unknown. It is not wired into Claude's React branch yet. See [alignment review](docs/ARCHITECTURE_ALIGNMENT.md), [integration instructions](docs/JS_RUNTIME_INTEGRATION.md) and [Missing Chapter proposal](docs/BOOKLET_SCHEMA_PROPOSAL.md). Native reference tests are mechanical checks, not clinical validation. No clinical rules were activated.
+
+Task 04: see [independent runtime safety ledger](docs/TASK04_RUNTIME_SAFETY.md) for reproduction commands and unresolved release gates. Local mentor packets and citation investigations remain restricted and Git-ignored.
+
+Independent acceptance and demo verification use the [Fenrir QA framework](docs/qa/README.md), including coverage gaps, severity register and exact-build execution instructions. Passing engineering CI is separate from source verification and qualified clinical approval.
