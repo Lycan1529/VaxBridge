@@ -20,13 +20,17 @@
   var SEASONAL = { influenza: true, covid19: true };
 
   // ---------- date helpers (all dates are 'YYYY-MM-DD' strings, UTC, no time zones) ----------
+  // Full calendar dates only. A partial date (year only) or an impossible one (31 February) is a RangeError:
+  // it is never rolled over into another day or made precise.
   function parseDate(s) {
     if (!s) return null;
-    if (/^\d{4}$/.test(s)) return new Date(Date.UTC(+s, 0, 1)); // year only -> earliest possible day (safer for boosters)
     var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
-    if (!m) throw new Error('Bad date: ' + s);
-    return new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+    if (!m) throw new RangeError('Not a full date: ' + s);
+    var d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+    if (+m[1] < 1 || d.toISOString().slice(0, 10) !== s) throw new RangeError('Not a calendar date: ' + s);
+    return d;
   }
+  function isFullDate(s) { try { return !!parseDate(s); } catch (e) { return false; } }
   function fmt(d) { return d ? d.toISOString().slice(0, 10) : null; }
   function addMonths(d, n) {
     var y = d.getUTCFullYear(), m = d.getUTCMonth() + n, day = d.getUTCDate();
@@ -70,29 +74,45 @@
     }
 
     // Normalise booklet entries -> dose objects with antigens + case vaccine(s)
-    function normaliseHistory(entries) {
-      var doses = [], problems = [];
+    // Only entries that the pharmacist confirmed, that are documented (stamp or signature), legible,
+    // fully dated and not in the future become doses. Every other entry the pharmacist has not
+    // rejected keeps the vaccines it may concern UNRESOLVED: unknown stays unknown, it is never
+    // read as "not vaccinated" and never as "vaccinated".
+    // review: 'confirmed' (pharmacist checked it) | 'rejected' (pharmacist decided it does not count) | 'pending'
+    function normaliseHistory(entries, today) {
+      var doses = [], problems = [], blocked = {}, blockedAll = false;
+      function block(vaccines, code, params) {
+        problems.push(msg(code, params));
+        if (!vaccines) blockedAll = true; else vaccines.forEach(function (v) { blocked[v] = true; });
+      }
       (entries || []).forEach(function (e, idx) {
-        if (e.legible === false) { problems.push(msg('ENTRY_ILLEGIBLE', { index: idx, raw: e.raw || '', page: e.page || '' })); return; }
+        var review = e.review || 'pending', raw = e.raw || e.product || '';
+        if (review === 'rejected') { problems.push(msg('ENTRY_REJECTED', { index: idx, raw: raw })); return; }
+        if (e.legible === false) { block(null, 'ENTRY_ILLEGIBLE', { index: idx, raw: e.raw || '', page: e.page || '' }); return; }
         var hit = resolveProduct(e.product);
-        if (!hit) { problems.push(msg('ENTRY_UNRECOGNISED', { index: idx, raw: e.raw || e.product || '' })); return; }
+        if (!hit) { block(null, 'ENTRY_UNRECOGNISED', { index: idx, raw: raw }); return; }
         var antigens = hit.product.antigens;
         var vaccines = uniq(antigens.map(function (a) { return P.antigenToCaseVaccine[a]; }).filter(Boolean));
+        var full = isFullDate(e.date), when = full ? parseDate(e.date) : null, usable = true;
+        if (!full) { block(vaccines, /^\d{4}$/.test(e.date || '') ? 'ENTRY_DATE_PARTIAL' : 'ENTRY_DATE_INVALID', { index: idx, raw: raw, date: e.date || '' }); usable = false; }
+        else if (today && when > today) { block(vaccines, 'ENTRY_DATE_FUTURE', { index: idx, raw: raw, date: e.date }); usable = false; }
         var d = {
-          index: idx, date: parseDate(e.date), dateText: e.date, approx: !!e.approx || /^\d{4}$/.test(e.date),
+          index: idx, date: when, dateText: e.date, approx: !!e.approx || !full,
           product: hit.name, family: hit.product.family || null, antigens: antigens, vaccines: vaccines,
           live: !!hit.product.live, travel: !!hit.product.travel || !!e.travel,
-          verified: e.verified || 'stamp', legible: e.legible === undefined ? true : e.legible,
-          page: e.page || null, note: e.note || null
+          // a missing documentation mark is unknown, not a stamp
+          verified: e.verified || 'unknown', legible: e.legible === undefined ? 'uncertain' : e.legible,
+          review: review, page: e.page || null, note: e.note || null
         };
-        if (d.verified === 'none' || d.verified === 'patient_report' || d.verified === 'copied') problems.push(msg('ENTRY_UNVERIFIED', { index: idx, raw: e.raw || e.product, how: d.verified }));
-        if (d.legible === 'uncertain') problems.push(msg('ENTRY_UNCERTAIN', { index: idx, raw: e.raw || e.product }));
-        if (d.page && vaccines.length && vaccines.indexOf(d.page) === -1 && !(d.page === 'other')) problems.push(msg('ENTRY_WRONG_PAGE', { index: idx, raw: e.raw || e.product, page: d.page, vaccine: vaccines[0] }));
-        if (d.travel) problems.push(msg('ENTRY_TRAVEL', { index: idx, raw: e.raw || e.product }, ['no_travel_job']));
-        doses.push(d);
+        if (d.verified !== 'stamp' && d.verified !== 'signature') { block(vaccines, 'ENTRY_UNVERIFIED', { index: idx, raw: raw, how: d.verified }); usable = false; }
+        if (d.legible !== true) { block(vaccines, 'ENTRY_UNCERTAIN', { index: idx, raw: raw }); usable = false; }
+        if (review !== 'confirmed') { block(vaccines, 'ENTRY_NOT_CONFIRMED', { index: idx, raw: raw }); usable = false; }
+        if (d.page && vaccines.length && vaccines.indexOf(d.page) === -1 && !(d.page === 'other')) problems.push(msg('ENTRY_WRONG_PAGE', { index: idx, raw: raw, page: d.page, vaccine: vaccines[0] }));
+        if (d.travel) problems.push(msg('ENTRY_TRAVEL', { index: idx, raw: raw }, ['no_travel_job']));
+        if (usable) doses.push(d);
       });
       doses.sort(function (a, b) { return a.date - b.date; });
-      return { doses: doses, problems: problems };
+      return { doses: doses, problems: problems, blocked: blocked, blockedAll: blockedAll };
     }
     function withAntigen(doses, list) { return doses.filter(function (d) { return d.antigens.some(function (a) { return list.indexOf(a) >= 0; }); }); }
 
@@ -103,13 +123,12 @@
       var today = ctx.today, birth = ctx.birth, age = ctx.age, facts = ctx.facts, doses = ctx.doses;
       var calc = [], notes = [], cite = [];
       function out(status, due, extraCite) { return { vaccine: v, status: status, due: fmt(due), calc: calc, notes: notes, cite: uniq(cite.concat(extraCite || [])) }; }
+      if (ctx.blockedAll || (ctx.blocked && ctx.blocked[v])) { notes.push(msg('HISTORY_UNRESOLVED', {})); return out('UNRESOLVED', null); }
 
       if (v === 'dtp') {
         var tet = withAntigen(doses, ['T']);
         if (!tet.length) { notes.push(msg('DTP_NONE_DOCUMENTED', {}, ['mo_catchup_dtp'])); return out('INFO_MISSING', null, ['mo_catchup_dtp']); }
-        var verifiedTet = tet.filter(function (d) { return d.verified === 'stamp' || d.verified === 'signature'; });
         if (tet.length < 3) notes.push(msg('DTP_BASIC_INCOMPLETE', { count: tet.length }, ['mo_catchup_dtp']));
-        else if (verifiedTet.length < 3) notes.push(msg('DTP_BASIC_UNVERIFIED', { total: tet.length, verified: verifiedTet.length }, ['mo_catchup_dtp']));
         var ipv = withAntigen(doses, ['IPV']);
         if (ipv.length < 3) notes.push(msg('POLIO_NOT_DOCUMENTED', { count: ipv.length }, ['mo_catchup_dtp']));
 
@@ -332,17 +351,20 @@
       var age = birth ? ageOn(birth, today) : input.age;
       var facts = Object.assign({ risk: {} }, input.facts || {});
       facts._canton = input.canton;
+      // Nothing is assumed: an unanswered pregnancy or immunodeficiency question stays unknown and is asked.
       var assumptions = [];
-      if (facts.pregnant === undefined) { facts.pregnant = false; assumptions.push('ASSUME_NOT_PREGNANT'); }
-      if (facts.immunodeficient === undefined && !needsImmunoQuestion(input.vaccines, age)) { facts.immunodeficient = false; assumptions.push('ASSUME_NO_IMMUNODEFICIENCY'); }
+      if (typeof age !== 'number' || !isFinite(age) || age < 0 || age > 130 || Math.floor(age) !== age) throw new RangeError('Age unknown');
 
       var hist = null;
-      if (input.history) { hist = normaliseHistory(input.history); facts.hasBooklet = true; }
+      if (input.history && input.history.length) { hist = normaliseHistory(input.history, today); facts.hasBooklet = true; }
 
       var results = input.vaccines.map(function (v) {
         var questions = [], notes = [];
-        var ctx = { today: today, birth: birth, age: age, facts: facts, doses: hist ? hist.doses : [], canton: input.canton };
+        var ctx = { today: today, birth: birth, age: age, facts: facts, doses: hist ? hist.doses : [], canton: input.canton,
+          blocked: hist ? hist.blocked : {}, blockedAll: hist ? hist.blockedAll : false };
         var hs = hist && birth ? statusFor(v, ctx) : null;
+        // a booklet without a birth date cannot be evaluated: the history stays unresolved, never ignored
+        if (hist && !birth) hs = { vaccine: v, status: 'UNRESOLVED', due: null, calc: [], notes: [msg('HISTORY_NEEDS_BIRTH_DATE', {})], cite: [] };
         if (hs) notes = notes.concat(hs.notes);
 
         var rec = recommendation(v, age, facts);
@@ -357,6 +379,9 @@
           if (can.value === 'ask_followup') questions.push('FOLLOWUP_' + v.toUpperCase());
           if (facts.hasBooklet === undefined && !SEASONAL[v] && v !== 'rsv' && can.value !== 'not_allowed') questions.push('HAS_BOOKLET');
           if (v === 'tbe' && PAR.tbe.nonRiskCantons.indexOf(input.canton) >= 0 && facts.staysInTbeArea === undefined) questions.push('TBE_AREA');
+        }
+        if (age >= 16) {
+          if (facts.pregnant === undefined) questions.push('PREGNANT');
           if (facts.immunodeficient === undefined) questions.push('IMMUNODEFICIENT');
         }
 
@@ -382,6 +407,7 @@
         var reasonCode = null;
         if (age < 16) { verdict = 'REFER_DOCTOR'; reasonCode = 'UNDER_16'; }
         else if (questions.length) verdict = 'NEED_INFO';
+        else if (hs && hs.status === 'UNRESOLVED') { verdict = 'NEED_INFO'; reasonCode = 'HISTORY_UNRESOLVED'; }
         else if (hs && (hs.status === 'UP_TO_DATE' || hs.status === 'DONE')) { verdict = 'NOT_DUE'; reasonCode = hs.status; }
         else if (hs && hs.status === 'SERIES_IN_PROGRESS') { verdict = 'NOT_DUE'; reasonCode = 'SERIES_IN_PROGRESS'; }
         else if (rec.value === 'no') { verdict = 'NOT_RECOMMENDED'; }
@@ -397,10 +423,29 @@
           return true;
         });
 
+        // Approval gate: the rule logic above is a DRAFT. It may only become the verdict when every rule and
+        // source it used is approved by a qualified reviewer, no source conflicts and the canton entry is not
+        // unverified. Otherwise the verdict is NEED_INFO and the draft is kept for reviewers only.
+        var draft = { verdict: verdict, reason: reasonCode };
+        var used = uniq([].concat(rec.cite || [], cov.cite || [], can.cite || [], doc.cite || [], hs ? hs.cite : []));
+        var gate = approvalGate(used, can);
+        if (verdict !== 'NEED_INFO' && gate.length) { verdict = 'NEED_INFO'; reasonCode = gate[0]; }
+
+        var layers = { recommended: rec, covered: cov, canton: can, doctor: doc };
         return {
-          vaccine: v, verdict: verdict, reason: reasonCode,
-          layers: { recommended: rec, covered: cov, canton: can, doctor: doc },
-          history: hs, questions: uniq(questions), notes: uniq(notes)
+          vaccine: v, verdict: verdict, reason: reasonCode, draft: draft, blockedBy: gate,
+          layers: layers, history: hs, questions: uniq(questions), notes: uniq(notes),
+          clinical: v1Outcome('CLINICAL', rec.value, questions, gate),
+          cantonal_permission: v1Outcome('CANTON', can.value, questions, can.differsFromPharmaSuisse ? ['UNRESOLVED_SOURCE_CONFLICT'].concat(gate) : gate),
+          medical_order: v1Outcome('MEDICAL_ORDER', doc.value === 'yes' ? doc.reasons.map(function (r) { return r.code; }).join('+') : 'none_found', questions, gate),
+          doctor_required: v1Outcome('DOCTOR_REQUIRED', age < 16 ? 'UNDER_16' : (can.value !== 'allowed' ? 'CANTON_' + String(can.value).toUpperCase() : 'none_found'), questions, gate),
+          insurance: v1Outcome('INSURANCE', cov.value, questions, gate),
+          safety: v1Safety(questions),
+          trace: v1Trace(input.date, v, [
+            ['clinical', 'clinical', rec.cite, rec.value], ['cantonal_permission', 'cantonal', can.cite, can.value],
+            ['medical_order', 'cantonal', doc.cite, doc.value], ['doctor_required', 'cantonal', [], age < 16 ? 'UNDER_16' : String(can.value)],
+            ['insurance', 'insurance', cov.cite, cov.value], ['history', 'clinical', hs ? hs.cite : [], hs ? hs.status : 'NO_HISTORY_GIVEN'],
+            ['safety', 'safety', [], 'not_implemented']])
         };
       });
 
@@ -414,7 +459,44 @@
       };
     }
 
-    function needsImmunoQuestion(vaccines, age) { return vaccines.indexOf('zoster') >= 0 && age >= 50 && age < 65; }
+    // ---------- approval and provenance gate ----------
+    // data.rules.approvals: { <citation id>: { reviewer, role, date } } written only by a qualified reviewer.
+    // No entry exists today, so no draft becomes a verdict. Citation dates are needed for v1 provenance.
+    var APPROVALS = R.approvals || {};
+    function approvalGate(citeIds, can) {
+      var reasons = [];
+      if (can && can.differsFromPharmaSuisse) reasons.push('UNRESOLVED_SOURCE_CONFLICT');
+      if (can && /unverified/i.test(can.confidence || '')) reasons.push('CANTON_ENTRY_UNVERIFIED');
+      if (!citeIds.length) reasons.push('NO_EVIDENCE');
+      if (citeIds.some(function (id) { var a = APPROVALS[id]; return !(a && a.reviewer && a.role && isFullDate(a.date)); })) reasons.push('RULES_NOT_APPROVED');
+      return reasons;
+    }
+    // v1 outcome objects: never definitive here, because v1 needs verified provenance and none exists yet.
+    function v1Outcome(dimension, draftValue, questions, gate) {
+      var missing = questions.map(function (q) { return 'question:' + q; });
+      if (gate.indexOf('RULES_NOT_APPROVED') >= 0) missing.push('qualified_rule_approval');
+      if (gate.indexOf('UNRESOLVED_SOURCE_CONFLICT') >= 0) missing.push('source_conflict_resolution');
+      missing.push('evidence_document_dates');
+      // a source conflict is reported as unknown with its reason, the same way the shared v1 adapter does
+      var conflict = gate.indexOf('UNRESOLVED_SOURCE_CONFLICT') >= 0 && dimension === 'CANTON';
+      return { status: 'unknown', reason: (questions.length ? 'INFORMATION_MISSING' : conflict ? 'UNRESOLVED_SOURCE_CONFLICT' : 'UNAPPROVED_DRAFT') + ':' + dimension + ':' + draftValue,
+        missing_information: uniq(missing).sort(), provenance: [] };
+    }
+    function v1Safety(questions) {
+      // contraindication / allergy / acute-illness screening is not implemented: the safety decision is unknown
+      return { schema_version: '1.0.0', decision: { status: 'unknown', reason: 'SAFETY_SCREENING_NOT_IMPLEMENTED',
+        missing_information: uniq(['contraindication_screening'].concat(questions.map(function (q) { return 'question:' + q; }))).sort(), provenance: [] }, escalation_reasons: [] };
+    }
+    function v1Trace(date, v, steps) {
+      return { schema_version: '1.0.0', trace_id: 'native:' + v + ':' + date, assessment_date: date, rule_set_version: 'native-' + R.meta.version + '-unapproved',
+        steps: steps.map(function (s) { return { step_id: s[0], dimension: s[1], input_fields: ['assessment_date', 'age', 'canton', 'facts', 'history'],
+          // v1 citation_ids must point into trace.citations, which stays empty (see below); the native source ids
+          // used by the draft stay readable in the reason and in result.layers
+          evaluated_rule_ids: [], citation_ids: [], result: 'unknown',
+          reason: 'UNAPPROVED_DRAFT:' + s[3] + ((s[2] || []).length ? ':SOURCES_WITHOUT_DATES:' + uniq(s[2]).join(',') : '') }; }),
+        // EvidenceCitation v1 needs document and effective dates that the source list does not hold yet: none are invented
+        citations: [] };
+    }
 
     function isSeriesContinuation(v, ctx) {
       var map = { dtp: ['T'], tbe: ['TBE'], zoster: ['HZ_SUB'], pneumo: ['PCV13', 'PCV15', 'PCV20', 'PCV21'], meningo: ['MenACWY', 'MenB'] };
@@ -433,13 +515,16 @@
     // ---------- booklet reader: full status overview ----------
     function booklet(input) {
       var today = parseDate(input.date), birth = parseDate(input.birthDate);
+      if (!today || !birth) throw new RangeError('Assessment date and full birth date required');
       var age = ageOn(birth, today);
       var facts = Object.assign({ risk: {} }, input.facts || {});
       facts._canton = input.canton;
-      var hist = normaliseHistory(input.entries);
-      var ctx = { today: today, birth: birth, age: age, facts: facts, doses: hist.doses, canton: input.canton };
+      var hist = normaliseHistory(input.entries, today);
+      var ctx = { today: today, birth: birth, age: age, facts: facts, doses: hist.doses, canton: input.canton, blocked: hist.blocked, blockedAll: hist.blockedAll };
       var statuses = CASE_VACCINES.map(function (v) { return statusFor(v, ctx); });
       var other = hist.doses.filter(function (d) { return !d.vaccines.length; }).map(function (d) { return { date: d.dateText, product: d.product, antigens: d.antigens, travel: d.travel }; });
+      // statuses are drafts as well: approved=false until qualified approval exists (see approvalGate)
+      statuses.forEach(function (st) { st.approved = approvalGate(st.cite, null).length === 0; });
       return { age: age, canton: input.canton, statuses: statuses, otherVaccines: other, problems: hist.problems, doses: hist.doses.map(function (d) { return { date: d.dateText, product: d.product, antigens: d.antigens, vaccines: d.vaccines, verified: d.verified, approx: d.approx }; }) };
     }
 

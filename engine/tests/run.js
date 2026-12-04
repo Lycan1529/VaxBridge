@@ -21,30 +21,52 @@ function check(name, actual, expected) {
   if (ok) { pass++; byGroup[group][0]++; } else { fail++; failures.push(`${name}\n     expected ${JSON.stringify(expected)}\n     got      ${JSON.stringify(actual)}`); }
 }
 
+// The pharmacist's review, made explicit for the tests (the engine never does this itself):
+// documented, fully dated entries are confirmed (an uncertain reading counts as checked and readable);
+// undocumented (patient report, copied, none), year-only and unreadable entries are rejected, i.e. not counted.
+function reviewed(entries) {
+  return entries.map(e => {
+    const documented = e.verified === undefined || e.verified === 'stamp' || e.verified === 'signature';
+    const ok = documented && e.legible !== false && /^\d{4}-\d{2}-\d{2}$/.test(e.date);
+    return ok ? { ...e, verified: e.verified || 'stamp', legible: true, review: 'confirmed' } : { ...e, review: 'rejected' };
+  });
+}
+// Answers that the old engine silently assumed are now given explicitly by each test.
+// (A case without any facts, like GSK's own example, stays without them.)
+function answered(q) {
+  if (q.history === undefined && !('facts' in q)) return q;
+  const facts = { pregnant: false, immunodeficient: false, ...(q.facts || {}) };
+  return { ...q, facts, history: q.history && reviewed(q.history) };
+}
+
 // ---------------- Part B: booklet statuses (5 booklets x 8 vaccines) ----------------
 const expectedBooklets = {
   B1: { dtp: ['UP_TO_DATE', '2037-05-22'], tbe: ['BOOSTER_DUE', '2026-01-19'], influenza: ['NOT_ROUTINE'], covid19: ['NOT_ROUTINE'], zoster: ['NOT_ROUTINE'], pneumo: ['NOT_ROUTINE'], meningo: ['NOT_ROUTINE'], rsv: ['NOT_ROUTINE'] },
-  B2: { dtp: ['BOOSTER_DUE', '2024-08-02'], tbe: ['DUE'], influenza: ['DUE'], covid19: ['DUE'], zoster: ['SERIES_IN_PROGRESS', '2026-12-15'], pneumo: ['DUE'], meningo: ['NOT_ROUTINE'], rsv: ['NOT_ROUTINE'] },
-  B3: { dtp: ['BOOSTER_DUE', '2020-03-16'], tbe: ['BOOSTER_DUE', '2018-05-20'], influenza: ['DUE'], covid19: ['DUE'], zoster: ['DONE'], pneumo: ['DUE'], meningo: ['NOT_ROUTINE'], rsv: ['DUE'] },
+  // B2/B3 dtp: the undocumented tetanus entry (copied / patient report) is not counted after review, so fewer than
+  // three documented tetanus doses remain -> CATCH_UP (was BOOSTER_DUE while undocumented doses were counted).
+  // Changed by the P0 safety correction; needs confirmation by a qualified reviewer like every expected answer.
+  B2: { dtp: ['CATCH_UP', '2024-08-02'], tbe: ['DUE'], influenza: ['DUE'], covid19: ['DUE'], zoster: ['SERIES_IN_PROGRESS', '2026-12-15'], pneumo: ['DUE'], meningo: ['NOT_ROUTINE'], rsv: ['NOT_ROUTINE'] },
+  B3: { dtp: ['CATCH_UP', '2020-03-16'], tbe: ['BOOSTER_DUE', '2018-05-20'], influenza: ['DUE'], covid19: ['DUE'], zoster: ['DONE'], pneumo: ['DUE'], meningo: ['NOT_ROUTINE'], rsv: ['DUE'] },
   B4: { dtp: ['BOOSTER_DUE', '2026-09-14'], tbe: ['CATCH_UP', '2021-02-04'], influenza: ['NOT_ROUTINE'], covid19: ['NOT_ROUTINE'], zoster: ['NOT_ROUTINE'], pneumo: ['NOT_ROUTINE'], meningo: ['NOT_ROUTINE'], rsv: ['NOT_ROUTINE'] },
   B5: { dtp: ['UP_TO_DATE', '2029-06-04'], tbe: ['DUE'], influenza: ['NOT_ROUTINE'], covid19: ['NOT_ROUTINE'], zoster: ['NOT_ROUTINE'], pneumo: ['NOT_ROUTINE'], meningo: ['DUE', '2026-10-12'], rsv: ['NOT_ROUTINE'] }
 };
+// after review: rejected entries are listed as such, nothing else is flagged except wrong page / travel
 const expectedProblems = {
-  B1: ['ENTRY_UNCERTAIN'],
-  B2: ['ENTRY_UNVERIFIED', 'ENTRY_WRONG_PAGE'],
-  B3: ['ENTRY_UNVERIFIED', 'ENTRY_WRONG_PAGE', 'ENTRY_UNVERIFIED', 'ENTRY_UNVERIFIED', 'ENTRY_UNVERIFIED'],
-  B4: ['ENTRY_TRAVEL', 'ENTRY_ILLEGIBLE'],
+  B1: [],
+  B2: ['ENTRY_REJECTED', 'ENTRY_WRONG_PAGE'],
+  B3: ['ENTRY_REJECTED', 'ENTRY_WRONG_PAGE', 'ENTRY_REJECTED', 'ENTRY_REJECTED', 'ENTRY_REJECTED'],
+  B4: ['ENTRY_TRAVEL', 'ENTRY_REJECTED', 'ENTRY_REJECTED'],
   B5: []
 };
 const expectedNotes = {
-  B2: { dtp: ['DTP_BASIC_UNVERIFIED', 'POLIO_NOT_DOCUMENTED'], pneumo: [] },
-  B3: { dtp: ['DTP_BASIC_UNVERIFIED', 'POLIO_NOT_DOCUMENTED'], pneumo: ['PNEUMO_PPV23_NOT_PCV'] }
+  B2: { dtp: ['DTP_BASIC_INCOMPLETE', 'POLIO_NOT_DOCUMENTED'], pneumo: [] },
+  B3: { dtp: ['DTP_BASIC_INCOMPLETE', 'POLIO_NOT_DOCUMENTED'], pneumo: ['PNEUMO_PPV23_NOT_PCV'] }
 };
 
 group = 'Booklet reader (5 booklets: statuses, due dates, flagged entries)';
 for (const id of Object.keys(expectedBooklets)) {
   const b = B[id];
-  const r = nav.booklet({ date: TODAY, birthDate: b.birthDate, canton: b.canton, entries: b.entries });
+  const r = nav.booklet({ date: TODAY, birthDate: b.birthDate, canton: b.canton, entries: reviewed(b.entries) });
   for (const s of r.statuses) {
     const exp = expectedBooklets[id][s.vaccine];
     const got = exp.length === 2 ? [s.status, s.due] : [s.status];
@@ -58,9 +80,11 @@ for (const id of Object.keys(expectedBooklets)) {
 }
 
 // ---------------- Counter assistant questions ----------------
+// The rule logic is checked on the DRAFT verdict. The verdict that is shown stays NEED_INFO until rules are
+// approved by a qualified reviewer (checked separately under "Safety gates").
 function verdicts(q) {
-  const r = nav.counter(q);
-  return r.results.map(x => [x.vaccine, x.verdict, x.reason]);
+  const r = nav.counter(answered(q));
+  return r.results.map(x => [x.vaccine, x.draft.verdict, x.draft.reason]);
 }
 const counterCases = [
   // GSK's own example: 55, flu + shingles, nothing else known -> the tool must ask, not guess
@@ -116,7 +140,7 @@ const counterCases = [
   ['B1 tetanus up to date -> not due', { date: AFTER, birthDate: B.B1.birthDate, canton: 'ZH', vaccines: ['dtp'], history: B.B1.entries },
     [['dtp', 'NOT_DUE', 'UP_TO_DATE']]],
   ['B2 Neuchatel full visit', { date: AFTER, birthDate: B.B2.birthDate, canton: 'NE', vaccines: ['influenza', 'covid19', 'zoster', 'pneumo', 'dtp'], history: B.B2.entries },
-    [['influenza', 'GIVE_COVERED', null], ['covid19', 'GIVE_COVERED', null], ['zoster', 'GIVE_COVERED', null], ['pneumo', 'REFER_DOCTOR', 'CANTON_NOT_ALLOWED'], ['dtp', 'GIVE_COVERED', null]]],
+    [['influenza', 'GIVE_COVERED', null], ['covid19', 'GIVE_COVERED', null], ['zoster', 'GIVE_COVERED', null], ['pneumo', 'REFER_DOCTOR', 'CANTON_NOT_ALLOWED'], ['dtp', 'REFER_DOCTOR', 'MO_CATCHUP_DTP']]], // dtp: see B2 note above
   ['B2 shingles dose 2 on 05.12.2026 -> not yet due', { date: TODAY, birthDate: B.B2.birthDate, canton: 'NE', vaccines: ['zoster'], history: B.B2.entries },
     [['zoster', 'NOT_DUE', 'SERIES_IN_PROGRESS']]],
   ['B3 Bern: shingles complete, PCV due despite PPV23', { date: AFTER, birthDate: B.B3.birthDate, canton: 'BE', vaccines: ['zoster', 'pneumo', 'rsv'], history: B.B3.entries },
@@ -128,6 +152,54 @@ const counterCases = [
 ];
 group = 'Counter questions (incl. traps, change-one-fact, canton edge cases)';
 for (const [name, q, exp] of counterCases) check(name, verdicts(q), exp);
+
+// ---------------- Safety gates (P0) ----------------
+group = 'Safety gates (unknown stays unknown, unconfirmed never counts, no unapproved verdict)';
+for (const [name, q] of counterCases) {
+  const r = nav.counter(answered(q));
+  check(`${name}: shown verdict held back until rules are approved`, r.results.map(x => x.verdict), r.results.map(() => 'NEED_INFO'));
+  check(`${name}: no assumptions`, r.assumptions, []);
+  for (const x of r.results) for (const k of ['clinical', 'cantonal_permission', 'medical_order', 'doctor_required', 'insurance'])
+    check(`${name}: ${x.vaccine} ${k} unknown`, x[k].status, 'unknown');
+}
+const bare = nav.counter({ date: AFTER, age: 70, canton: 'ZH', vaccines: ['influenza'], facts: { hasBooklet: true } });
+check('pregnancy and immunodeficiency are asked, not assumed', ['PREGNANT', 'IMMUNODEFICIENT'].every(q => bare.questions.includes(q)), true);
+check('no assumption list', bare.assumptions, []);
+check('31 February is rejected', (() => { try { E._util.parseDate('2026-02-31'); return 'accepted'; } catch (e) { return e.name; } })(), 'RangeError');
+check('year only is not made a precise date', (() => { try { E._util.parseDate('2026'); return 'accepted'; } catch (e) { return e.name; } })(), 'RangeError');
+const flu = (entry, extra = {}) => nav.counter({ date: TODAY, birthDate: '1950-01-01', canton: 'ZH', vaccines: ['influenza'], facts: { pregnant: false, immunodeficient: false, risk: {} }, history: [{ date: '2026-11-01', product: 'Fluarix Tetra', verified: 'stamp', legible: true, review: 'confirmed', ...entry }], ...extra }).results[0];
+check('confirmed documented dose counts (draft not due)', flu({}).draft.verdict, 'NOT_DUE');
+for (const [label, entry] of [['unconfirmed', { review: 'pending' }], ['no review field', { review: undefined }], ['patient report', { verified: 'patient_report' }],
+  ['copied', { verified: 'copied' }], ['no documentation mark', { verified: undefined }], ['uncertain reading', { legible: 'uncertain' }],
+  ['future date', { date: '2099-01-01' }], ['year only', { date: '2026' }], ['31 February', { date: '2026-02-31' }]]) {
+  const r = flu(entry);
+  check(`${label} dose does not count and leaves the status unresolved`, [r.history.status, r.draft.verdict], ['UNRESOLVED', 'NEED_INFO']);
+}
+check('rejected entry is kept on record but not counted', flu({ review: 'rejected' }).history.status, 'DUE');
+check('unreadable entry leaves every vaccine unresolved', flu({ legible: false, product: '' }).history.status, 'UNRESOLVED');
+check('booklet without birth date is not ignored', nav.counter({ date: TODAY, age: 76, canton: 'ZH', vaccines: ['influenza'], facts: { pregnant: false, immunodeficient: false, risk: {} }, history: [{ date: '2026-11-01', product: 'Fluarix Tetra', verified: 'stamp', legible: true, review: 'confirmed' }] }).results[0].history.status, 'UNRESOLVED');
+for (const id of Object.keys(expectedBooklets)) {
+  const r = nav.booklet({ date: TODAY, birthDate: B[id].birthDate, canton: B[id].canton, entries: B[id].entries });
+  // every vaccine that an unreviewed entry may concern stays unresolved (an unreadable entry concerns all of them)
+  const touched = new Set(B[id].entries.flatMap(e => {
+    const hit = e.legible !== false && nav.resolveProduct(e.product);
+    return hit ? hit.product.antigens.map(a => data.products.antigenToCaseVaccine[a]).filter(Boolean) : nav.CASE_VACCINES;
+  }));
+  check(`${id} before pharmacist review: every vaccine it touches is unresolved`, r.statuses.filter(s => touched.has(s.vaccine) && s.status !== 'UNRESOLVED').map(s => s.vaccine), []);
+  check(`${id} booklet statuses are marked unapproved`, r.statuses.every(s => s.approved === false), true);
+}
+// the gate opens only with a complete approval record for every source used (synthetic test data, not a real approval)
+{
+  const rules = JSON.parse(JSON.stringify(data.rules)), cantons = JSON.parse(JSON.stringify(data.cantons));
+  const q = { date: AFTER, age: 70, canton: 'ZH', vaccines: ['influenza'], facts: { pregnant: false, immunodeficient: false, hasBooklet: true } };
+  const used = nav.counter(q).results[0];
+  const ids = [...new Set(Object.values(used.layers).flatMap(l => l.cite || []))];
+  rules.approvals = Object.fromEntries(ids.map(id => [id, { reviewer: 'SYNTHETIC TEST', role: 'test', date: '2026-12-01' }]));
+  const approved = E.create({ rules, cantons, products: data.products }).counter(q).results[0];
+  check('with an approval record for every source, the draft becomes the verdict', [approved.verdict, approved.draft.verdict], [used.draft.verdict, used.draft.verdict]);
+  rules.approvals[ids[0]] = { reviewer: 'SYNTHETIC TEST' };
+  check('an incomplete approval record keeps the gate closed', E.create({ rules, cantons, products: data.products }).counter(q).results[0].verdict, 'NEED_INFO');
+}
 
 // cantonal source quality: the tool must say when the cantonal basis is weaker and where to check
 group = 'Counter questions (incl. traps, change-one-fact, canton edge cases)';
@@ -149,13 +221,23 @@ for (const g of groups) {
   const keys = new Set([...Object.keys(I.T.de[g]), ...Object.keys(I.T.fr[g]), ...Object.keys(I.T.en[g])]);
   for (const k of keys) for (const l of I.languages) check(`i18n ${l}.${g}.${k} exists`, typeof I.T[l][g][k], 'string');
 }
+// every code the engine can emit has a text (scan of the engine source for msg('CODE' and the new gate/status codes)
+{
+  const src = require('fs').readFileSync(require('path').join(__dirname, '../src/engine.js'), 'utf8');
+  const emitted = { problem: [], note: [] };
+  for (const m of src.matchAll(/(?:msg|block)\([^']*'([A-Z0-9_]+)'/g)) (/^ENTRY_/.test(m[1]) ? emitted.problem : emitted.note).push(m[1]);
+  const need = { problem: emitted.problem, note: emitted.note.filter(c => !/^(CALC_|MO_)/.test(c)),
+    reason: ['RULES_NOT_APPROVED', 'UNRESOLVED_SOURCE_CONFLICT', 'CANTON_ENTRY_UNVERIFIED', 'NO_EVIDENCE', 'HISTORY_UNRESOLVED'],
+    question: ['PREGNANT', 'IMMUNODEFICIENT'], status: ['UNRESOLVED'] };
+  for (const [g, codes] of Object.entries(need)) for (const c of new Set(codes)) for (const l of I.languages) check(`i18n ${l}.${g}.${c} has a text`, typeof I.T[l][g][c], 'string');
+}
 // 1: every citation id used by the engine resolves to a document, section and page
 const allCites = new Set();
 for (const id of Object.keys(B).filter(k => !k.startsWith('_'))) {
-  const r = nav.booklet({ date: TODAY, birthDate: B[id].birthDate, canton: B[id].canton, entries: B[id].entries });
+  const r = nav.booklet({ date: TODAY, birthDate: B[id].birthDate, canton: B[id].canton, entries: reviewed(B[id].entries) });
   r.statuses.forEach(s => { s.cite.forEach(c => allCites.add(c)); s.notes.forEach(n => n.cite.forEach(c => allCites.add(c))); s.calc.forEach(n => n.cite.forEach(c => allCites.add(c))); });
 }
-for (const [, q] of counterCases) nav.counter(q).results.forEach(x => { Object.values(x.layers).forEach(l => (l.cite || []).forEach(c => allCites.add(c))); x.notes.forEach(n => n.cite.forEach(c => allCites.add(c))); (x.layers.doctor.reasons || []).forEach(n => n.cite.forEach(c => allCites.add(c))); });
+for (const [, q] of counterCases) nav.counter(answered(q)).results.forEach(x => { Object.values(x.layers).forEach(l => (l.cite || []).forEach(c => allCites.add(c))); x.notes.forEach(n => n.cite.forEach(c => allCites.add(c))); (x.layers.doctor.reasons || []).forEach(n => n.cite.forEach(c => allCites.add(c))); });
 for (const c of allCites) { const r = nav.citation(c); check(`citation ${c} resolves`, !!(r && r.doc && (r.page || r.row)), true); }
 
 // ---------------- Report ----------------

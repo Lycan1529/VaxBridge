@@ -1,5 +1,7 @@
 /*
- * The ONLY place the frontend talks to the decision engine.
+ * The ONLY place the frontend loads the decision engine.
+ * Decisions never go from here to the screen: the native engine is handed only to the shared v1 adapter
+ * (see v1.ts). The UI may use the lookups below (product names, citations, texts), which decide nothing.
  * The engine (engine/src/engine.js) is loaded unchanged from its source text, so the browser build,
  * the file:// build and the test runner all execute the identical code. No network, no storage.
  */
@@ -9,9 +11,7 @@ import rules from '../../../engine/data/rules.json';
 import cantons from '../../../engine/data/cantons.json';
 import products from '../../../engine/data/products.json';
 import demoBooklets from '../../../engine/tests/fixtures/booklets.json';
-import type {
-  BookletEntry, BookletResult, Citation, CounterQuery, CounterResult, Facts, Lang, ProductHit, VaccineId,
-} from './types';
+import type { BookletEntry, Citation, Lang, ProductHit, VaccineId } from './types';
 
 function loadUmd<T>(src: string): T {
   const mod: { exports: unknown } = { exports: {} };
@@ -20,10 +20,8 @@ function loadUmd<T>(src: string): T {
   return mod.exports as T;
 }
 
-interface EngineModule { create(data: unknown): EngineApi }
-interface EngineApi {
-  counter(q: CounterQuery): CounterResult;
-  booklet(q: { date: string; birthDate: string; canton: string; entries: BookletEntry[]; facts?: Partial<Facts> }): BookletResult;
+interface EngineModule { create(data: unknown): Lookups & { counter: unknown; booklet: unknown } }
+interface Lookups {
   citation(id: string): Citation | null;
   resolveProduct(name: string): ProductHit | null;
   CASE_VACCINES: VaccineId[];
@@ -37,8 +35,14 @@ interface I18nModule {
 const Engine = loadUmd<EngineModule>(engineSrc);
 const I18n = loadUmd<I18nModule>(i18nSrc);
 
-export const engine: EngineApi = Engine.create({ rules, cantons, products });
+const native = Engine.create({ rules, cantons, products });
+/** For v1.ts only: the shared adapter is the single assessment boundary (privacy/boundary test enforces this). */
+export const nativeEngineForAdapter: unknown = native;
+/** Lookups without decisions. */
+export const engine: Lookups = { citation: id => native.citation(id), resolveProduct: n => native.resolveProduct(n), CASE_VACCINES: native.CASE_VACCINES };
 export const CASE_VACCINES = engine.CASE_VACCINES;
+/** Antigen -> case vaccine (from the product list), e.g. T -> dtp. */
+export const ANTIGEN_TO_VACCINE = (products as unknown as { antigenToCaseVaccine: Record<string, VaccineId> }).antigenToCaseVaccine;
 export const REFERENCE_DATE = '2026-12-05';
 export const REFORM_DATE = (rules as { meta: { reformDate: string } }).meta.reformDate;
 
@@ -61,21 +65,6 @@ export const KNOWN_PRODUCT_NAMES: string[] = (products as { products: { names: s
 /** Antigens per known product name (from the engine's product list), e.g. Boostrix → d, T, ap. */
 export const PRODUCT_ANTIGENS: Record<string, string[]> = Object.fromEntries(
   (products as { products: { names: string[]; antigens: string[] }[] }).products.flatMap(p => p.names.map(n => [n, p.antigens])));
-
-/**
- * Turns the pharmacist's answer to an engine question code into the fact the engine asked for.
- * Pure mapping of question code -> fact field; no clinical judgement.
- */
-export function applyAnswer(facts: Facts, question: string, yes: boolean): Facts {
-  const f: Facts = { ...facts, risk: { ...facts.risk }, followUp: { ...(facts.followUp || {}) } };
-  if (question.startsWith('RISK_')) (f.risk as Record<string, boolean>)[question.slice(5).toLowerCase()] = yes;
-  else if (question === 'IMMUNODEFICIENT') f.immunodeficient = yes;
-  else if (question === 'HAS_BOOKLET') f.hasBooklet = yes;
-  else if (question === 'TBE_AREA') f.staysInTbeArea = yes;
-  else if (question.startsWith('FOLLOWUP_')) (f.followUp as Record<string, boolean>)[question.slice(9).toLowerCase()] = yes;
-  else throw new Error(`Unknown engine question ${question}`);
-  return f;
-}
 
 export type Outcome<T> = { ok: true; value: T } | { ok: false; error: string };
 

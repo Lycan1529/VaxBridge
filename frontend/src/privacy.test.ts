@@ -17,3 +17,14 @@ describe('privacy by design', () => {
     expect(sources.filter(([, s]) => re.test(s)).map(([p]) => p)).toEqual([]);
   });
 });
+
+describe('single assessment boundary', () => {
+  it('only integration/v1.ts reaches the native engine, and only through the shared adapter', () => {
+    const direct = sources.filter(([p, s]) => /\.(counter|booklet)\(|nativeEngineForAdapter/.test(s) && !/integration\/(v1|engine)\.ts$/.test(p)).map(([p]) => p);
+    expect(direct).toEqual([]);
+    const v1 = sources.find(([p]) => p.endsWith('integration/v1.ts'))![1];
+    expect(v1).toMatch(/from '\.\.\/\.\.\/\.\.\/integration\/js-v1-adapter\.mjs'/);
+    expect(v1).not.toMatch(/\.(counter|booklet)\(/);
+  });
+});
+

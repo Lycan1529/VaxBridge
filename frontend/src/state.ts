@@ -1,21 +1,38 @@
 /* In-memory consultation state. Never persisted: no localStorage, sessionStorage, cookies or logging. */
 import { REFERENCE_DATE } from './integration/engine';
-import type { BookletEntry, CounterQuery, Facts, VaccineId } from './integration/types';
+import type { BookletEntry, Tri, VaccineId } from './integration/types';
+import type { ContextInput } from './integration/v1';
 
 export interface Patient {
   age: number | null;
   birthDate: string | null;
   vaccines: VaccineId[];
-  facts: Facts;
-  history: BookletEntry[] | null;
+  pregnant: Tri;
+  immunodeficient: Tri;
+  hasBooklet: Tri;
+  /** null = not asked yet; [] = "none known" recorded by the pharmacist */
+  riskFactors: string[] | null;
+  history: ReviewEntry[] | null;
   historyName: string | null;
   started: number;
 }
 
+/** What the reader or photo produced, kept unchanged next to any correction. */
+export interface Original { date: string; product: string; raw: string; verified?: BookletEntry['verified']; legible?: BookletEntry['legible'] }
+export interface Correction { at: string; by: string; before: Pick<BookletEntry, 'date' | 'product' | 'verified'>; after: Pick<BookletEntry, 'date' | 'product' | 'verified'> }
+
 export interface ReviewEntry extends BookletEntry {
   id: number;
-  reviewed: boolean;
   origin: 'reader' | 'pharmacist' | 'photo';
+  /** pending: nobody checked it; confirmed: the pharmacist checked it; rejected: the pharmacist decided it does not count */
+  review: 'pending' | 'confirmed' | 'rejected';
+  reviewedBy?: string;
+  reviewedAt?: string;
+  original: Original;
+  corrections: Correction[];
+  /** where it was read: photo page (0, 1 …) and line position (0 top … 1 bottom); null when typed */
+  photoPage?: number | null;
+  photoY?: number | null;
 }
 
 export interface BookletState {
@@ -27,19 +44,18 @@ export interface BookletState {
   photo: Blob | null;      // the uploaded image, memory only
 }
 
-export interface Settings { canton: string; date: string }
+export interface Settings { canton: string; date: string; reviewer: string }
 
 export const emptyPatient = (): Patient => ({
-  age: null, birthDate: null, vaccines: [], facts: { risk: {} }, history: null, historyName: null, started: Date.now(),
+  age: null, birthDate: null, vaccines: [], pregnant: undefined, immunodeficient: undefined, hasBooklet: undefined,
+  riskFactors: null, history: null, historyName: null, started: Date.now(),
 });
 export const emptyBooklet = (): BookletState => ({ source: 'empty', label: '', birthDate: '', entries: [], photoUrl: null, photo: null });
-export const defaultSettings = (): Settings => ({ canton: 'ZH', date: REFERENCE_DATE });
+export const defaultSettings = (): Settings => ({ canton: 'ZH', date: REFERENCE_DATE, reviewer: '' });
 
-/** Structured counter query, or null while age/vaccines are missing. */
-export function buildQuery(p: Patient, s: Settings): CounterQuery | null {
-  if ((p.age === null && !p.birthDate) || !p.vaccines.length) return null;
-  const q: CounterQuery = { date: s.date, canton: s.canton, vaccines: [...p.vaccines], facts: structuredClone(p.facts) };
-  if (p.birthDate) q.birthDate = p.birthDate; else q.age = p.age!;
-  if (p.history) q.history = p.history;
-  return q;
+export function contextInput(p: Patient, s: Settings): ContextInput {
+  return {
+    contextId: `consultation-${p.started}`, date: s.date, canton: s.canton, age: p.age, birthDate: p.birthDate,
+    pregnant: p.pregnant, immunodeficient: p.immunodeficient, riskFactors: p.riskFactors, hasBooklet: p.hasBooklet, history: p.history,
+  };
 }

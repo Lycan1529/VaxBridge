@@ -95,7 +95,8 @@ const fixDigits = (line: string) => line.replace(/(?<![A-Za-z])[\dlIoO|]{1,2}[.,
   tok => tok.replace(/[lI|]/g, '1').replace(/[oO]/g, '0').replace(/,/g, '.'));
 const YEAR_ONLY_ZONE = 12; // a year alone counts only in the date column, at the start of the line
 
-export interface PhotoReading { entries: BookletEntry[]; birthDate: string | null }
+export type PhotoEntry = BookletEntry & { photoPage: number | null; photoY: number | null };
+export interface PhotoReading { entries: PhotoEntry[]; birthDate: string | null }
 /** A text line, optionally with its position (see ocr.ts). Plain strings are joined only when clearly one sticker. */
 export type TextLine = string | { text: string; page: number; y: number };
 
@@ -158,7 +159,7 @@ export function readBookletText(lines: TextLine[], referenceYear: number, knownB
     if (date && date.length === 4 && clean.indexOf(date) > YEAR_ONLY_ZONE) date = null;
     const product = findProduct(clean);
     if (!date && !product) return;
-    rows.push({ date: date ?? '', product: product?.name ?? '', raw: line, ...(page ? { page } : {}), legible: 'uncertain', verified: 'none',
+    rows.push({ date: date ?? '', product: product?.name ?? '', raw: line, ...(page ? { page } : {}), legible: 'uncertain', // OCR cannot tell a stamp or signature: left unknown
       seq, ...(typeof l === 'string' ? {} : { at: { page: l.page, y: l.y } }) });
   });
 
@@ -186,12 +187,15 @@ export function readBookletText(lines: TextLine[], referenceYear: number, knownB
   out.sort((a, b) => a.at && b.at ? (a.at.page - b.at.page) || (a.at.y - b.at.y) : a.seq - b.seq);
 
   const birth = knownBirthDate || birthDate;
-  const entries = out.map(({ at: _at, seq: _seq, used: _used, ...e }) =>
-    (birth && e.date && e.date.length === 10 && e.date < birth) ? { ...e, date: '' } : e);
+  // the position on the photo is kept so the pharmacist can trace each candidate back to where it was read
+  const entries = out.map(({ at, seq: _seq, used: _used, ...e }) => {
+    const placed = { ...e, photoPage: at?.page ?? null, photoY: at?.y ?? null };
+    return (birth && e.date && e.date.length === 10 && e.date < birth) ? { ...placed, date: '' } : placed;
+  });
   return { entries, birthDate };
 }
 
 /** Lines → candidates (kept for callers that only need the entries). */
-export function extractCandidates(lines: TextLine[], referenceYear: number): BookletEntry[] {
+export function extractCandidates(lines: TextLine[], referenceYear: number): PhotoEntry[] {
   return readBookletText(lines, referenceYear).entries;
 }

@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { CANTONS } from './integration/engine';
-import type { BookletEntry, Lang } from './integration/types';
+import type { Lang } from './integration/types';
 import { LANGS, UI_TEXT } from './i18n/ui';
-import { defaultSettings, emptyBooklet, emptyPatient, type BookletState, type Patient, type Settings } from './state';
-import { Counter, useCounterResult } from './features/counter/Counter';
+import { defaultSettings, emptyBooklet, emptyPatient, type BookletState, type Patient, type ReviewEntry, type Settings } from './state';
+import { Counter, useAssessment } from './features/counter/Counter';
 import { Booklet } from './features/booklet/Booklet';
 import { Explainer } from './features/explainer/Explainer';
 
@@ -17,7 +17,7 @@ export function App() {
   const [booklet, setBooklet] = useState<BookletState>(emptyBooklet);
   const [now, setNow] = useState(Date.now());
   const u = UI_TEXT[lang];
-  const outcome = useCounterResult(patient, settings);
+  const results = useAssessment(patient, settings, lang);
 
   useEffect(() => { document.documentElement.lang = lang; }, [lang]);
   useEffect(() => { const id = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(id); }, []);
@@ -26,9 +26,10 @@ export function App() {
     if (booklet.photoUrl) URL.revokeObjectURL(booklet.photoUrl);
     setPatient(emptyPatient()); setBooklet(emptyBooklet()); setTab('counter');
   };
-  const useInCounter = (entries: BookletEntry[]) => {
-    setPatient({ ...emptyPatient(), birthDate: booklet.birthDate, history: entries, historyName: booklet.label || u.bookletStart,
-      facts: { risk: {}, hasBooklet: true } });
+  const useInCounter = (entries: ReviewEntry[]) => {
+    // the birth date is passed on only as entered or read and reviewed; an empty field stays empty (age then from the age field)
+    setPatient({ ...emptyPatient(), started: patient.started, birthDate: booklet.birthDate || null, history: entries,
+      historyName: booklet.label || u.bookletStart, hasBooklet: true });
     setTab('counter');
   };
   const tabs: { id: Tab; label: string }[] = [
@@ -63,10 +64,10 @@ export function App() {
       <span className="timer" title={u.timer}>⏱ {Math.max(0, Math.floor((now - patient.started) / 1000))} s</span>
     </nav>
     <main><div id={`panel-${tab}`} role="tabpanel" aria-labelledby={`tab-${tab}`}>
-      {tab === 'counter' && <Counter lang={lang} patient={patient} settings={settings} outcome={outcome} onChange={setPatient} onSettings={setSettings} />}
+      {tab === 'counter' && <Counter lang={lang} patient={patient} settings={settings} results={results} onChange={setPatient} onSettings={setSettings} />}
       {tab === 'booklet' && <Booklet lang={lang} booklet={booklet} settings={settings} onChange={setBooklet}
-        onCanton={c => setSettings(s => ({ ...s, canton: c }))} onUseInCounter={useInCounter} />}
-      {tab === 'explainer' && <Explainer key={lang} uiLang={lang} outcome={outcome} settings={settings} />}
+        onCanton={c => setSettings(s => ({ ...s, canton: c }))} onReviewer={r => setSettings(s => ({ ...s, reviewer: r }))} onUseInCounter={useInCounter} />}
+      {tab === 'explainer' && <Explainer key={lang} uiLang={lang} vaccines={patient.vaccines} settings={settings} />}
     </div></main>
     <footer className="foot no-print">{u.footer}</footer>
   </div>;

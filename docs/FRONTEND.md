@@ -16,6 +16,30 @@ Without any server: open `frontend/dist/index.html` directly (works with Wi-Fi o
 because browsers block the OCR worker on `file://`; the app says so and manual entry stays available.
 Checks: `npm --prefix frontend test` (engine accuracy + frontend tests), `npm --prefix frontend run build`.
 
+## P0 safety correction (04.12.2026) — supersedes the verdict behaviour described below
+Follows Codex's independent review (PR #4) and the team lead's P0 instruction. Optional features are paused.
+
+**Assessment boundary.** Every assessment on screen now comes from the shared v1 adapter `integration/js-v1-adapter.mjs` (copied unchanged from PR #4, SHA-256 `01f2cbd1…0e01`). Only `frontend/src/integration/v1.ts` hands the native engine to it; a source test fails if any other file calls the engine's `counter`/`booklet`. The booklet tab no longer shows native statuses. Because no rule has qualified approval and v1 requires verified provenance for any definite status, **every vaccine shows "unknown – no decision"**, with the six separate outputs (clinical, cantonal permission, medical order, doctor required, insurance, safety), their reasons and what is missing. Decided with the user: adapter only, no reviewer draft panel.
+
+**Engine fixes (engine/src/engine.js).**
+| Finding | Now |
+|---|---|
+| Missing pregnancy / immunodeficiency assumed "no" | Asked (`PREGNANT`, `IMMUNODEFICIENT`); `assumptions` is always empty |
+| Unconfirmed records counted | A dose counts only if the pharmacist confirmed it (`review: 'confirmed'`), it is documented (stamp/signature), legible, fully dated and not in the future. Any other entry leaves the vaccines it may concern `UNRESOLVED` (an unreadable or unrecognised entry: all of them) until the pharmacist confirms, corrects or rejects it. A missing documentation mark is unknown, not a stamp |
+| Future dates counted | `ENTRY_DATE_FUTURE` → unresolved |
+| Invalid dates rolled over / year made 1 January | `parseDate` throws `RangeError` for 31 February and for year-only; partial dates stay partial |
+| Unverified / conflicting evidence actionable | Approval gate: the rule result is kept as `draft`; the shown `verdict` is NEED_INFO unless every source used has a complete approval record (`rules.approvals`, empty today), no source conflict and no unverified cantonal entry |
+| Medical order / doctor required / safety combined | Separate v1-shaped `clinical`, `cantonal_permission`, `medical_order`, `doctor_required`, `insurance`, `safety` (SafetyDecision) and `trace` (CalculationTrace) per vaccine, all `unknown`. Safety screening (contraindications) is not implemented and says so. No EvidenceCitation is emitted: the source list has no document/effective dates and none are invented |
+| Booklet without birth date ignored silently | History stays unresolved (`HISTORY_NEEDS_BIRTH_DATE`) |
+
+**Patient information mapping (v1.ts).** Age from the age field, or computed from a full birth date (partial → unknown, never completed). Pregnancy, immunodeficiency, risk factors: unknown until answered ("none known" is an explicit button). History status: `known` only when every booklet line is reviewed; "no booklet" → `missing`. Each booklet line → one VaccinationEvent per category; `pharmacist_confirmed` only after the pharmacist pressed Confirm (a stamp is not a confirmation); partial dates unknown; unreadable/unrecognised → unknown category; "does not count" lines are kept in the record but are not history; corrected lines have origin `pharmacist_correction`.
+
+**Booklet traceability (towards the Missing Chapter sidecar, not yet agreed).** Each line keeps its original reading, its photo page and position, every correction (before → after, initials, time) and the review (initials, time). Confirm / Correct / Does not count need the reviewer's initials (memory only). Photo rows no longer claim "no stamp": OCR cannot see a stamp, so the mark is left unknown. The v1 extraction record (adapter `adaptExtraction`) is shown; it keeps every candidate unconfirmed, confirmation is the separate step.
+
+**Evidence.** `node engine/tests/run.js` 1021/1021 (old checks now test the `draft`; new safety-gate group 289 checks; i18n coverage of all new codes). Changed expected answers, each needing qualified confirmation: B2/B3 dT → CATCH_UP (undocumented tetanus doses no longer count) and B2 visit dT → doctor (medical order for catch-up). Vitest 65/65. Codex `tests/alignment/runtime-acceptance.cjs`: 11/11 fixed. Codex `tests/alignment/react-adapter-e2e.cjs`: status fixed (0 direct native calls, 2 adapter calls, only NEED_INFO rendered). Codex `native-probes.cjs` now stops at the invalid-date probe, because that date is rejected (the probe reproduces the old defect).
+
+**Still open.** Qualified approval of rules and sources (none); document/effective dates per source for v1 provenance; contraindication screening; Missing Chapter sidecar agreement with Codex; the explainer now shows only disease information (no decision to explain).
+
 ## Coverage of the case brief
 | Requirement | How it is met | Evidence |
 |---|---|---|

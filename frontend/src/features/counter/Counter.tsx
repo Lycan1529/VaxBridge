@@ -1,57 +1,23 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { Citations } from '../../components/Citations';
-import { applyAnswer, CASE_VACCINES, engine, safely, t, type Outcome } from '../../integration/engine';
-import type { CounterResult, Facts, Lang, Tri, VaccineId } from '../../integration/types';
-import { fill, UI_TEXT } from '../../i18n/ui';
+import { useMemo, useState } from 'react';
+import { CASE_VACCINES, t } from '../../integration/engine';
+import type { Lang, Tri, VaccineId } from '../../integration/types';
+import { assess, type V1Result } from '../../integration/v1';
+import { fill, RISK_FACTORS, UI_TEXT } from '../../i18n/ui';
 import { parseQuick } from './quickInput';
-import { buildQuery, type Patient, type Settings } from '../../state';
+import { contextInput, type Patient, type Settings } from '../../state';
 import { ResultCard } from './ResultCard';
 
-export function useCounterResult(patient: Patient, settings: Settings) {
-  return useMemo(() => {
-    const q = buildQuery(patient, settings);
-    return q ? safely<CounterResult>(() => engine.counter(q)) : null;
-  }, [patient, settings]);
+/** Assessments for the selected vaccines, only through the shared v1 adapter. */
+export function useAssessment(patient: Patient, settings: Settings, lang: Lang): V1Result[] | null {
+  return useMemo(() => patient.vaccines.length ? assess(contextInput(patient, settings), patient.vaccines, lang) : null,
+    [patient, settings, lang]);
 }
 
-const SAFETY: { key: 'pregnant' | 'immunodeficient' | 'hasBooklet'; label: 'pregnant' | 'immuno' | 'booklet' }[] = [
-  { key: 'pregnant', label: 'pregnant' }, { key: 'immunodeficient', label: 'immuno' }, { key: 'hasBooklet', label: 'booklet' },
-];
-
-/** Per vaccine: which parts differ from the previously shown answer (verdict and each layer). */
-type Snapshot = Record<string, Record<string, string>>;
-function snapshot(res: CounterResult | null): Snapshot | null {
-  if (!res) return null;
-  return Object.fromEntries(res.results.map(r => [r.vaccine, {
-    verdict: r.verdict, recommended: r.layers.recommended.value, covered: r.layers.covered.value,
-    canton: r.layers.canton.value, doctor: r.layers.doctor.value,
-  }]));
-}
-function diff(prev: Snapshot | null, cur: Snapshot | null): Record<string, string[]> {
-  if (!prev || !cur) return {};
-  return Object.fromEntries(Object.entries(cur).flatMap(([v, parts]) => {
-    if (!prev[v]) return [];
-    const changed = Object.keys(parts).filter(k => parts[k] !== prev[v][k]);
-    return changed.length ? [[v, changed]] : [];
-  }));
-}
-
-export function Counter({ lang, patient, settings, outcome, onChange, onSettings }: {
-  lang: Lang; patient: Patient; settings: Settings; outcome: Outcome<CounterResult> | null;
+export function Counter({ lang, patient, settings, results, onChange, onSettings }: {
+  lang: Lang; patient: Patient; settings: Settings; results: V1Result[] | null;
   onChange: (p: Patient) => void; onSettings: (s: Settings) => void;
 }) {
   const u = UI_TEXT[lang];
-  const res = outcome?.ok ? outcome.value : null;
-
-  // "What changed": compare with the answer shown before the last input change (language changes never change codes).
-  const cur = useMemo(() => snapshot(res), [res]);
-  const shown = useRef<Snapshot | null>(null);
-  const [changes, setChanges] = useState<Record<string, string[]>>({});
-  useEffect(() => {
-    setChanges(diff(shown.current, cur));
-    shown.current = cur;
-  }, [cur]);
-
   const [quick, setQuick] = useState('');
   const parsed = quick.trim() ? parseQuick(quick) : null;
   const applyQuick = () => {
@@ -61,16 +27,17 @@ export function Counter({ lang, patient, settings, outcome, onChange, onSettings
       ...patient,
       age: parsed.age ?? patient.age,
       vaccines: parsed.vaccines.length ? parsed.vaccines : patient.vaccines,
-      facts: parsed.pregnant ? { ...patient.facts, pregnant: true } : patient.facts,
+      pregnant: parsed.pregnant ? true : patient.pregnant,
     });
     setQuick('');
   };
-
-  const setFacts = (facts: Facts) => onChange({ ...patient, facts });
   const toggleVaccine = (v: VaccineId) => onChange({
     ...patient, vaccines: patient.vaccines.includes(v) ? patient.vaccines.filter(x => x !== v) : [...patient.vaccines, v],
   });
-  const setTri = (key: 'pregnant' | 'immunodeficient' | 'hasBooklet', value: Tri) => setFacts({ ...patient.facts, [key]: value });
+  const toggleRisk = (k: string) => {
+    const cur = patient.riskFactors ?? [];
+    onChange({ ...patient, riskFactors: cur.includes(k) ? cur.filter(x => x !== k) : [...cur, k] });
+  };
 
   return <section aria-labelledby="counter-title" className="pane">
     <h2 id="counter-title" className="sr-only">{u.tabCounter}</h2>
@@ -101,8 +68,16 @@ export function Counter({ lang, patient, settings, outcome, onChange, onSettings
 
     <fieldset className="safety">
       <legend>{u.safety}</legend>
-      {SAFETY.map(({ key, label }) => <TriToggle key={key} label={u[label]} value={patient.facts[key]} lang={lang}
-        onChange={v => setTri(key, v)} />)}
+      <TriToggle label={u.pregnant} value={patient.pregnant} lang={lang} onChange={v => onChange({ ...patient, pregnant: v })} />
+      <TriToggle label={u.immuno} value={patient.immunodeficient} lang={lang} onChange={v => onChange({ ...patient, immunodeficient: v })} />
+      <TriToggle label={u.booklet} value={patient.hasBooklet} lang={lang} onChange={v => onChange({ ...patient, hasBooklet: v })} />
+    </fieldset>
+    <fieldset className="chips risks">
+      <legend>{u.riskFactors}</legend>
+      {RISK_FACTORS.map(k => <button key={k} type="button" className="chip" aria-pressed={!!patient.riskFactors?.includes(k)} onClick={() => toggleRisk(k)}>{u.risk[k]}</button>)}
+      <button type="button" className="chip" aria-pressed={patient.riskFactors !== null && patient.riskFactors.length === 0}
+        onClick={() => onChange({ ...patient, riskFactors: [] })}>{u.riskNone}</button>
+      <button type="button" className="link" onClick={() => onChange({ ...patient, riskFactors: null })}>{u.unknown}</button>
     </fieldset>
 
     {patient.history && <div className="banner" role="status">
@@ -110,24 +85,11 @@ export function Counter({ lang, patient, settings, outcome, onChange, onSettings
       <button type="button" className="link" onClick={() => onChange({ ...patient, history: null, historyName: null, birthDate: null })}>{u.remove}</button>
     </div>}
 
-    {!res && !outcome && <p className="empty">{u.emptyHint}</p>}
-    {outcome && !outcome.ok && <p className="error" role="alert">{u.engineError}</p>}
-
-    {res && <>
-      {res.questions.length > 0 && <div className="questions" role="group" aria-label={u.openQuestions}>
-        <h3>{u.openQuestions}</h3>
-        {res.questions.map(q => <div key={q} className="question">
-          <span>{t(lang, 'question', q)}</span>
-          <span className="qbtns">
-            <button type="button" onClick={() => setFacts(applyAnswer(patient.facts, q, true))}>{u.yes}</button>
-            <button type="button" onClick={() => setFacts(applyAnswer(patient.facts, q, false))}>{u.no}</button>
-          </span>
-        </div>)}
-      </div>}
-      {res.assumptions.length > 0 && <p className="assume">{res.assumptions.map(a => t(lang, 'assumption', a)).join(' ')}</p>}
-      {res.together && <p className="together"><strong>{u.together}</strong> {t(lang, 'together', res.together.code)} <Citations ids={res.together.cite} lang={lang} /></p>}
+    {!results && <p className="empty">{u.emptyHint}</p>}
+    {results && <>
+      <p className="gate" role="status">{u.noDecisionYet}</p>
       <div className="results">
-        {res.results.map(r => <ResultCard key={r.vaccine} r={r} lang={lang} canton={settings.canton} changed={changes[r.vaccine]} />)}
+        {results.map(r => <ResultCard key={r.vaccine} r={r} lang={lang} />)}
       </div>
     </>}
   </section>;

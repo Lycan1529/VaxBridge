@@ -1,29 +1,21 @@
 import { useState, type ReactNode } from 'react';
-import { CANTONS, engine, swissDate, t } from '../../integration/engine';
-import type { CounterResult, Lang } from '../../integration/types';
-import { fill, LANGS, PATIENT_VERDICT, UI_TEXT } from '../../i18n/ui';
-import type { Outcome } from '../../integration/engine';
+import { CANTONS, swissDate, t } from '../../integration/engine';
+import type { Lang, VaccineId } from '../../integration/types';
+import { fill, LANGS, UI_TEXT } from '../../i18n/ui';
 import type { Settings } from '../../state';
 import { INFOVAC_PAGES, isInfoLang, PATIENT_INFO, SWISSMEDICINFO_URL, type InfoPage, type InfoParagraph } from './patientInfo';
 
 /**
- * Plain-language handout of the SAME counter result (no recalculation, no new claims).
- * Shown only once the assessment is complete (no open questions).
+ * Patient handout. While no rule is approved there is no vaccination decision to explain, so the handout
+ * carries only the disease and side-effect information (verbatim from Infovac, or the links) for the vaccines
+ * the person asked about, and says plainly that no decision has been made.
  */
-export function Explainer({ uiLang, outcome, settings }: { uiLang: Lang; outcome: Outcome<CounterResult> | null; settings: Settings }) {
+export function Explainer({ uiLang, vaccines, settings }: { uiLang: Lang; vaccines: VaccineId[]; settings: Settings }) {
   const [lang, setLang] = useState<Lang>(uiLang);
   const u = UI_TEXT[uiLang];
   const p = UI_TEXT[lang];
-  if (!outcome) return <section className="pane"><p className="empty">{u.explainerEmpty}</p></section>;
-  if (!outcome.ok) return <section className="pane"><p className="error" role="alert">{u.engineError}</p></section>;
-  const res = outcome.value;
-  if (res.questions.length || res.results.some(r => r.verdict === 'NEED_INFO')) {
-    return <section className="pane"><p className="gate" role="status">{u.explainerIncomplete}</p></section>;
-  }
+  if (!vaccines.length) return <section className="pane"><p className="empty">{u.explainerEmpty}</p></section>;
   const cantonName = CANTONS.find(c => c.code === settings.canton)?.name ?? settings.canton;
-  const docs = [...new Set(res.results.flatMap(r => Object.values(r.layers).flatMap(l => l.cite || [])))]
-    .map(id => engine.citation(id)).filter(Boolean)
-    .map(c => c!.doc === 'T01' ? `T01 ${c!.title}` : `${c!.doc} ${c!.title} (${c!.version})`);
 
   return <section className="pane explainer" aria-labelledby="explainer-title">
     <div className="input-row no-print">
@@ -36,15 +28,12 @@ export function Explainer({ uiLang, outcome, settings }: { uiLang: Lang; outcome
     <article className="handout" lang={lang}>
       <h2 id="explainer-title">{p.explainerTitle}</h2>
       <p className="meta">{fill(p.explainerFor, { date: swissDate(settings.date), canton: cantonName })}</p>
-      {res.results.map(r => <section key={r.vaccine} className={`hand-item verdict-${r.verdict}`}>
-        <h3>{t(lang, 'vaccine', r.vaccine)}</h3>
-        <p className="hand-verdict">{PATIENT_VERDICT[lang][r.verdict as Exclude<typeof r.verdict, 'NEED_INFO'>]}</p>
-        {r.reason && <p>{t(lang, 'reason', r.reason)}</p>}
-        {r.history?.due && r.verdict === 'NOT_DUE' && <p>{p.nextDose} {swissDate(r.history.due)}</p>}
-        <DiseaseInfo vaccine={r.vaccine} lang={lang} />
+      <p className="gate" role="status">{p.explainerNoDecision}</p>
+      {vaccines.map(v => <section key={v} className="hand-item">
+        <h3>{p.explainerTopics}: {t(lang, 'vaccine', v)}</h3>
+        <DiseaseInfo vaccine={v} lang={lang} />
       </section>)}
       <p className="disclaimer">{p.explainerDisclaimer}</p>
-      <details className="srcs"><summary>{p.checkedSources}</summary><ul>{docs.map(d => <li key={d}>{d}</li>)}</ul></details>
     </article>
   </section>;
 }

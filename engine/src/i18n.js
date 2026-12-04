@@ -20,7 +20,7 @@
         NOT_DUE: 'Aktuell nicht fällig',
         NEED_INFO: 'Noch eine Angabe nötig'
       },
-      reason: {
+      reason: { RULES_NOT_APPROVED: 'Regel noch nicht von einer qualifizierten Fachperson freigegeben – keine Entscheidung.', UNRESOLVED_SOURCE_CONFLICT: 'Quellen widersprechen sich – keine Entscheidung.', CANTON_ENTRY_UNVERIFIED: 'Kantonaler Eintrag nicht geprüft – keine Entscheidung.', NO_EVIDENCE: 'Keine Quelle für diese Entscheidung – keine Entscheidung.', HISTORY_UNRESOLVED: 'Impfausweis-Einträge noch nicht geprüft – keine Entscheidung.',
         UNDER_16: 'Unter 16 Jahren: Impfung in der Apotheke nicht vorgesehen.',
         OPTIONAL: 'Keine Risikoindikation: freiwillige Impfung, selbst bezahlt.',
         UP_TO_DATE: 'Laut Impfausweis aktuell.', DONE: 'Laut Impfausweis abgeschlossen.', SERIES_IN_PROGRESS: 'Serie läuft, nächste Dosis noch nicht fällig.',
@@ -30,7 +30,7 @@
       },
       layer: { recommended: 'Empfohlen?', covered: 'Bezahlt (OKP)?', canton: 'Im Kanton in der Apotheke erlaubt?', doctor: 'Ärztliche Anordnung nötig?' },
       value: { yes: 'Ja', no: 'Nein', optional: 'Freiwillig', ask: 'Frage offen', not_in_pharmacy_yet: 'Erst ab 01.01.2027 in der Apotheke', allowed: 'Ja', not_allowed: 'Nein', followup_only: 'Nur Folgedosen', ask_followup: 'Folgedosis?', not_allowed_first_dose: 'Nein (Erstdosis)', below_min_age: 'Nein (Mindestalter)', unknown: 'Unbekannt' },
-      question: {
+      question: { PREGNANT: 'Besteht eine Schwangerschaft (oder ist sie möglich)?',
         RISK_FLU: 'Hat die Person eine der Grippe-Risikoerkrankungen (z. B. chronische Herz-, Lungen-, Leber-, Nierenerkrankung, Diabetes mit Organfolgen, BMI ≥ 40, Pflegeheim)?',
         RISK_COVID: 'Hat die Person eine der Covid-19-Risikoerkrankungen gemäss Referenzdokument (z. B. COPD, Leberzirrhose, Niereninsuffizienz, Diabetes mit Spätfolgen, BMI ≥ 35)?',
         RISK_PNEUMO: 'Hat die Person eine der Pneumokokken-Risikoerkrankungen (z. B. Herzinsuffizienz, schwere COPD, Asplenie, Niereninsuffizienz, Zöliakie, Cochleaimplantat)?',
@@ -42,9 +42,9 @@
         TBE_AREA: 'Hält sich die Person (Kanton Tessin) zeitweise in einem FSME-Risikogebiet auf?',
         FOLLOWUP_DTP: 'Ist es eine Folgedosis (frühere Dosis dokumentiert)?', FOLLOWUP_ZOSTER: 'Ist es die 2. Dosis (1. Dosis dokumentiert)?', FOLLOWUP_PNEUMO: 'Ist es eine Folgedosis?', FOLLOWUP_MENINGO: 'Ist es eine Folgedosis?', FOLLOWUP_TBE: 'Ist es eine Folgedosis?'
       },
-      assumption: { ASSUME_NOT_PREGNANT: 'Annahme: nicht schwanger.', ASSUME_NO_IMMUNODEFICIENCY: 'Annahme: keine Immunschwäche.' },
-      status: { UP_TO_DATE: 'Aktuell', BOOSTER_DUE: 'Auffrischung fällig', CATCH_UP: 'Nachholimpfung nötig', SERIES_IN_PROGRESS: 'Serie läuft', DUE: 'Fällig', NOT_ROUTINE: 'Nicht routinemässig', INFO_MISSING: 'Angaben fehlen', DONE: 'Abgeschlossen' },
-      note: {
+      assumption: {},
+      status: { UNRESOLVED: 'Offen – Einträge prüfen', UP_TO_DATE: 'Aktuell', BOOSTER_DUE: 'Auffrischung fällig', CATCH_UP: 'Nachholimpfung nötig', SERIES_IN_PROGRESS: 'Serie läuft', DUE: 'Fällig', NOT_ROUTINE: 'Nicht routinemässig', INFO_MISSING: 'Angaben fehlen', DONE: 'Abgeschlossen' },
+      note: { HISTORY_UNRESOLVED: 'Ein Eintrag zu dieser Impfung ist nicht bestätigt, nicht dokumentiert, unvollständig datiert, in der Zukunft datiert oder nicht lesbar. Bitte bestätigen, korrigieren oder als «zählt nicht» markieren.', HISTORY_NEEDS_BIRTH_DATE: 'Für die Auswertung des Impfausweises fehlt das vollständige Geburtsdatum.',
         CHECK_BOOKLET_DUE: 'Ob eine Dosis fällig ist, hängt vom Impfausweis ab – bitte scannen.',
         FLU_HIGHDOSE: 'Ab 75 Jahren bzw. ab 65 mit Risikofaktor: Hochdosis-Impfstoff vorzuziehen.',
         ZOSTER_PRODUCT_TYPE: 'Kostenübernahme nur mit dem adjuvantierten Subunit-Impfstoff (2 Dosen).',
@@ -71,7 +71,7 @@
         ZOSTER_LIVE_BEFORE: 'Früherer Lebendimpfstoff: Mindestabstand 2 Monate zur 1. Dosis.',
         MENINGO_RISK_ONLY: 'Ab 20 Jahren nur bei Risikoindikation vergütet.'
       },
-      problem: {
+      problem: { ENTRY_REJECTED: 'Von der Apotheke als «zählt nicht» markiert: {raw}', ENTRY_DATE_PARTIAL: 'Nur Jahr bekannt ({date}): {raw} – zählt nicht als Datum.', ENTRY_DATE_INVALID: 'Kein gültiges Datum ({date}): {raw}', ENTRY_DATE_FUTURE: 'Datum liegt in der Zukunft ({date}): {raw}', ENTRY_NOT_CONFIRMED: 'Noch nicht von der Apotheke bestätigt: {raw}',
         ENTRY_ILLEGIBLE: 'Eintrag nicht sicher lesbar ({raw}) – bitte bestätigen, nicht raten.',
         ENTRY_UNRECOGNISED: 'Impfstoff nicht erkannt: {raw}',
         ENTRY_UNVERIFIED: 'Ohne Stempel/Bestätigung: {raw} ({how})',
@@ -110,7 +110,7 @@
         NOT_DUE: 'Pas dû actuellement',
         NEED_INFO: 'Une information manque'
       },
-      reason: {
+      reason: { RULES_NOT_APPROVED: 'Règle pas encore validée par une personne qualifiée – pas de décision.', UNRESOLVED_SOURCE_CONFLICT: 'Les sources se contredisent – pas de décision.', CANTON_ENTRY_UNVERIFIED: 'Entrée cantonale non vérifiée – pas de décision.', NO_EVIDENCE: 'Aucune source pour cette décision – pas de décision.', HISTORY_UNRESOLVED: 'Entrées du carnet pas encore vérifiées – pas de décision.',
         UNDER_16: 'Moins de 16 ans : vaccination en pharmacie non prévue.',
         OPTIONAL: 'Pas d’indication à risque : vaccination volontaire, à la charge du patient.',
         UP_TO_DATE: 'À jour selon le carnet.', DONE: 'Terminé selon le carnet.', SERIES_IN_PROGRESS: 'Série en cours, prochaine dose pas encore due.',
@@ -120,7 +120,7 @@
       },
       layer: { recommended: 'Recommandé ?', covered: 'Pris en charge (AOS) ?', canton: 'Autorisé en pharmacie dans le canton ?', doctor: 'Prescription médicale nécessaire ?' },
       value: { yes: 'Oui', no: 'Non', optional: 'Volontaire', ask: 'Question ouverte', not_in_pharmacy_yet: 'En pharmacie dès le 01.01.2027', allowed: 'Oui', not_allowed: 'Non', followup_only: 'Doses de suivi uniquement', ask_followup: 'Dose de suivi ?', not_allowed_first_dose: 'Non (1re dose)', below_min_age: 'Non (âge minimal)', unknown: 'Inconnu' },
-      question: {
+      question: { PREGNANT: 'Y a-t-il une grossesse (ou est-elle possible) ?',
         RISK_FLU: 'La personne a-t-elle une maladie à risque pour la grippe (p. ex. maladie chronique du cœur, des poumons, du foie, des reins, diabète avec atteinte d’organe, IMC ≥ 40, EMS) ?',
         RISK_COVID: 'La personne a-t-elle une maladie à risque Covid-19 selon le document de référence (p. ex. BPCO, cirrhose, insuffisance rénale, diabète avec complications, IMC ≥ 35) ?',
         RISK_PNEUMO: 'La personne a-t-elle une maladie à risque pour les pneumocoques (p. ex. insuffisance cardiaque, BPCO sévère, asplénie, insuffisance rénale, maladie cœliaque, implant cochléaire) ?',
@@ -132,9 +132,9 @@
         TBE_AREA: 'La personne (canton du Tessin) séjourne-t-elle temporairement dans une zone à risque FSME ?',
         FOLLOWUP_DTP: 'S’agit-il d’une dose de suivi (dose antérieure documentée) ?', FOLLOWUP_ZOSTER: 'S’agit-il de la 2e dose (1re dose documentée) ?', FOLLOWUP_PNEUMO: 'S’agit-il d’une dose de suivi ?', FOLLOWUP_MENINGO: 'S’agit-il d’une dose de suivi ?', FOLLOWUP_TBE: 'S’agit-il d’une dose de suivi ?'
       },
-      assumption: { ASSUME_NOT_PREGNANT: 'Hypothèse : pas enceinte.', ASSUME_NO_IMMUNODEFICIENCY: 'Hypothèse : pas d’immunodéficience.' },
-      status: { UP_TO_DATE: 'À jour', BOOSTER_DUE: 'Rappel dû', CATCH_UP: 'Rattrapage nécessaire', SERIES_IN_PROGRESS: 'Série en cours', DUE: 'Dû', NOT_ROUTINE: 'Pas de routine', INFO_MISSING: 'Informations manquantes', DONE: 'Terminé' },
-      note: {
+      assumption: {},
+      status: { UNRESOLVED: 'Ouvert – vérifier les entrées', UP_TO_DATE: 'À jour', BOOSTER_DUE: 'Rappel dû', CATCH_UP: 'Rattrapage nécessaire', SERIES_IN_PROGRESS: 'Série en cours', DUE: 'Dû', NOT_ROUTINE: 'Pas de routine', INFO_MISSING: 'Informations manquantes', DONE: 'Terminé' },
+      note: { HISTORY_UNRESOLVED: 'Une entrée pour ce vaccin n’est pas confirmée, pas documentée, datée de façon incomplète, datée dans le futur ou illisible. Veuillez la confirmer, la corriger ou la marquer « ne compte pas ».', HISTORY_NEEDS_BIRTH_DATE: 'La date de naissance complète manque pour évaluer le carnet.',
         CHECK_BOOKLET_DUE: 'Savoir si une dose est due dépend du carnet – merci de le scanner.',
         FLU_HIGHDOSE: 'Dès 75 ans ou dès 65 ans avec facteur de risque : vaccin haute dose à privilégier.',
         ZOSTER_PRODUCT_TYPE: 'Prise en charge uniquement avec le vaccin sous-unitaire adjuvanté (2 doses).',
@@ -161,7 +161,7 @@
         ZOSTER_LIVE_BEFORE: 'Vaccin vivant antérieur : intervalle minimal de 2 mois avant la 1re dose.',
         MENINGO_RISK_ONLY: 'Dès 20 ans, remboursé seulement en cas d’indication à risque.'
       },
-      problem: {
+      problem: { ENTRY_REJECTED: 'Marqué « ne compte pas » par la pharmacie : {raw}', ENTRY_DATE_PARTIAL: 'Seule l’année est connue ({date}) : {raw} – ne compte pas comme date.', ENTRY_DATE_INVALID: 'Date non valable ({date}) : {raw}', ENTRY_DATE_FUTURE: 'Date dans le futur ({date}) : {raw}', ENTRY_NOT_CONFIRMED: 'Pas encore confirmé par la pharmacie : {raw}',
         ENTRY_ILLEGIBLE: 'Entrée pas lisible avec certitude ({raw}) – à confirmer, ne pas deviner.',
         ENTRY_UNRECOGNISED: 'Vaccin non reconnu : {raw}',
         ENTRY_UNVERIFIED: 'Sans timbre/confirmation : {raw} ({how})',
@@ -200,7 +200,7 @@
         NOT_DUE: 'Attualmente non dovuto',
         NEED_INFO: 'Manca ancora un’informazione'
       },
-      reason: {
+      reason: { RULES_NOT_APPROVED: 'Regola non ancora approvata da una persona qualificata – nessuna decisione.', UNRESOLVED_SOURCE_CONFLICT: 'Le fonti si contraddicono – nessuna decisione.', CANTON_ENTRY_UNVERIFIED: 'Voce cantonale non verificata – nessuna decisione.', NO_EVIDENCE: 'Nessuna fonte per questa decisione – nessuna decisione.', HISTORY_UNRESOLVED: 'Voci del libretto non ancora verificate – nessuna decisione.',
         UNDER_16: 'Sotto i 16 anni: vaccinazione in farmacia non prevista.',
         OPTIONAL: 'Nessuna indicazione di rischio: vaccinazione volontaria, a carico del paziente.',
         UP_TO_DATE: 'Aggiornato secondo il libretto.', DONE: 'Completato secondo il libretto.', SERIES_IN_PROGRESS: 'Serie in corso, dose successiva non ancora dovuta.',
@@ -210,7 +210,7 @@
       },
       layer: { recommended: 'Raccomandato?', covered: 'A carico (AOMS)?', canton: 'Autorizzato in farmacia nel cantone?', doctor: 'Prescrizione medica necessaria?' },
       value: { yes: 'Sì', no: 'No', optional: 'Volontario', ask: 'Domanda aperta', not_in_pharmacy_yet: 'In farmacia dal 01.01.2027', allowed: 'Sì', not_allowed: 'No', followup_only: 'Solo dosi successive', ask_followup: 'Dose successiva?', not_allowed_first_dose: 'No (prima dose)', below_min_age: 'No (età minima)', unknown: 'Sconosciuto' },
-      question: {
+      question: { PREGNANT: 'C’è una gravidanza (o è possibile)?',
         RISK_FLU: 'La persona ha una malattia a rischio per l’influenza (p. es. malattia cronica del cuore, dei polmoni, del fegato, dei reni, diabete con danni d’organo, IMC ≥ 40, casa di cura)?',
         RISK_COVID: 'La persona ha una malattia a rischio COVID-19 secondo il documento di riferimento (p. es. BPCO, cirrosi, insufficienza renale, diabete con complicanze, IMC ≥ 35)?',
         RISK_PNEUMO: 'La persona ha una malattia a rischio per i pneumococchi (p. es. insufficienza cardiaca, BPCO grave, asplenia, insufficienza renale, celiachia, impianto cocleare)?',
@@ -222,9 +222,9 @@
         TBE_AREA: 'La persona (Cantone Ticino) soggiorna talvolta in una zona a rischio FSME?',
         FOLLOWUP_DTP: 'Si tratta di una dose successiva (dose precedente documentata)?', FOLLOWUP_ZOSTER: 'Si tratta della 2a dose (1a dose documentata)?', FOLLOWUP_PNEUMO: 'Si tratta di una dose successiva?', FOLLOWUP_MENINGO: 'Si tratta di una dose successiva?', FOLLOWUP_TBE: 'Si tratta di una dose successiva?'
       },
-      assumption: { ASSUME_NOT_PREGNANT: 'Ipotesi: non incinta.', ASSUME_NO_IMMUNODEFICIENCY: 'Ipotesi: nessuna immunodeficienza.' },
-      status: { UP_TO_DATE: 'Aggiornato', BOOSTER_DUE: 'Richiamo dovuto', CATCH_UP: 'Recupero necessario', SERIES_IN_PROGRESS: 'Serie in corso', DUE: 'Dovuto', NOT_ROUTINE: 'Non di routine', INFO_MISSING: 'Informazioni mancanti', DONE: 'Completato' },
-      note: {
+      assumption: {},
+      status: { UNRESOLVED: 'Aperto – verificare le voci', UP_TO_DATE: 'Aggiornato', BOOSTER_DUE: 'Richiamo dovuto', CATCH_UP: 'Recupero necessario', SERIES_IN_PROGRESS: 'Serie in corso', DUE: 'Dovuto', NOT_ROUTINE: 'Non di routine', INFO_MISSING: 'Informazioni mancanti', DONE: 'Completato' },
+      note: { HISTORY_UNRESOLVED: 'Una voce per questa vaccinazione non è confermata, non è documentata, ha una data incompleta o futura, oppure è illeggibile. Confermarla, correggerla o segnarla come «non conta».', HISTORY_NEEDS_BIRTH_DATE: 'Per valutare il libretto manca la data di nascita completa.',
         CHECK_BOOKLET_DUE: 'Se una dose è dovuta dipende dal libretto – per favore scansionarlo.',
         FLU_HIGHDOSE: 'Dai 75 anni, o dai 65 con fattore di rischio: da preferire il vaccino ad alto dosaggio.',
         ZOSTER_PRODUCT_TYPE: 'A carico solo con il vaccino a subunità adiuvato (2 dosi).',
@@ -251,7 +251,7 @@
         ZOSTER_LIVE_BEFORE: 'Precedente vaccino vivo: intervallo minimo di 2 mesi prima della 1a dose.',
         MENINGO_RISK_ONLY: 'Dai 20 anni rimborsato solo con indicazione di rischio.'
       },
-      problem: {
+      problem: { ENTRY_REJECTED: 'Segnato «non conta» dalla farmacia: {raw}', ENTRY_DATE_PARTIAL: 'Solo l’anno è noto ({date}): {raw} – non conta come data.', ENTRY_DATE_INVALID: 'Data non valida ({date}): {raw}', ENTRY_DATE_FUTURE: 'Data nel futuro ({date}): {raw}', ENTRY_NOT_CONFIRMED: 'Non ancora confermato dalla farmacia: {raw}',
         ENTRY_ILLEGIBLE: 'Voce non leggibile con certezza ({raw}) – confermare, non indovinare.',
         ENTRY_UNRECOGNISED: 'Vaccino non riconosciuto: {raw}',
         ENTRY_UNVERIFIED: 'Senza timbro/conferma: {raw} ({how})',
@@ -290,7 +290,7 @@
         NOT_DUE: 'Not due right now',
         NEED_INFO: 'One more answer needed'
       },
-      reason: {
+      reason: { RULES_NOT_APPROVED: 'Rule not yet approved by a qualified reviewer – no decision.', UNRESOLVED_SOURCE_CONFLICT: 'Sources contradict each other – no decision.', CANTON_ENTRY_UNVERIFIED: 'Cantonal entry not verified – no decision.', NO_EVIDENCE: 'No source for this decision – no decision.', HISTORY_UNRESOLVED: 'Booklet entries not yet checked – no decision.',
         UNDER_16: 'Under 16: pharmacy vaccination not foreseen.',
         OPTIONAL: 'No risk indication: voluntary vaccination, patient pays.',
         UP_TO_DATE: 'Up to date per booklet.', DONE: 'Completed per booklet.', SERIES_IN_PROGRESS: 'Series in progress, next dose not yet due.',
@@ -300,7 +300,7 @@
       },
       layer: { recommended: 'Recommended?', covered: 'Covered by basic insurance?', canton: 'Allowed in pharmacies in this canton?', doctor: 'Medical order needed?' },
       value: { yes: 'Yes', no: 'No', optional: 'Voluntary', ask: 'Open question', not_in_pharmacy_yet: 'Pharmacy billing from 01.01.2027', allowed: 'Yes', not_allowed: 'No', followup_only: 'Follow-up doses only', ask_followup: 'Follow-up dose?', not_allowed_first_dose: 'No (first dose)', below_min_age: 'No (minimum age)', unknown: 'Unknown' },
-      question: {
+      question: { PREGNANT: 'Is the person pregnant (or could they be)?',
         RISK_FLU: 'Does the person have a flu risk condition (e.g. chronic heart, lung, liver or kidney disease, diabetes affecting organs, BMI ≥ 40, nursing home)?',
         RISK_COVID: 'Does the person have a COVID-19 risk condition from the reference document (e.g. COPD, cirrhosis, kidney failure, diabetes with complications, BMI ≥ 35)?',
         RISK_PNEUMO: 'Does the person have a pneumococcal risk condition (e.g. heart failure, severe COPD, asplenia, kidney failure, coeliac disease, cochlear implant)?',
@@ -312,9 +312,9 @@
         TBE_AREA: 'Does the person (canton Ticino) stay at times in a TBE risk area?',
         FOLLOWUP_DTP: 'Is this a follow-up dose (earlier dose documented)?', FOLLOWUP_ZOSTER: 'Is this dose 2 (dose 1 documented)?', FOLLOWUP_PNEUMO: 'Is this a follow-up dose?', FOLLOWUP_MENINGO: 'Is this a follow-up dose?', FOLLOWUP_TBE: 'Is this a follow-up dose?'
       },
-      assumption: { ASSUME_NOT_PREGNANT: 'Assumes: not pregnant.', ASSUME_NO_IMMUNODEFICIENCY: 'Assumes: no immunodeficiency.' },
-      status: { UP_TO_DATE: 'Up to date', BOOSTER_DUE: 'Booster due', CATCH_UP: 'Catch-up needed', SERIES_IN_PROGRESS: 'Series in progress', DUE: 'Due', NOT_ROUTINE: 'Not routine', INFO_MISSING: 'Information missing', DONE: 'Completed' },
-      note: {
+      assumption: {},
+      status: { UNRESOLVED: 'Open – check entries', UP_TO_DATE: 'Up to date', BOOSTER_DUE: 'Booster due', CATCH_UP: 'Catch-up needed', SERIES_IN_PROGRESS: 'Series in progress', DUE: 'Due', NOT_ROUTINE: 'Not routine', INFO_MISSING: 'Information missing', DONE: 'Completed' },
+      note: { HISTORY_UNRESOLVED: 'An entry for this vaccine is not confirmed, not documented, incompletely dated, dated in the future or unreadable. Please confirm, correct or mark it “does not count”.', HISTORY_NEEDS_BIRTH_DATE: 'The full birth date is needed to evaluate the booklet.',
         CHECK_BOOKLET_DUE: 'Whether a dose is due depends on the booklet – please scan it.',
         FLU_HIGHDOSE: 'From 75, or from 65 with a risk factor: high-dose vaccine preferred.',
         ZOSTER_PRODUCT_TYPE: 'Covered only with the adjuvanted subunit vaccine (2 doses).',
@@ -341,7 +341,7 @@
         ZOSTER_LIVE_BEFORE: 'Earlier live vaccine: minimum 2 months before dose 1.',
         MENINGO_RISK_ONLY: 'From age 20 covered only with a risk indication.'
       },
-      problem: {
+      problem: { ENTRY_REJECTED: 'Marked “does not count” by the pharmacy: {raw}', ENTRY_DATE_PARTIAL: 'Year only ({date}): {raw} – does not count as a date.', ENTRY_DATE_INVALID: 'Not a valid date ({date}): {raw}', ENTRY_DATE_FUTURE: 'Date in the future ({date}): {raw}', ENTRY_NOT_CONFIRMED: 'Not yet confirmed by the pharmacy: {raw}',
         ENTRY_ILLEGIBLE: 'Entry cannot be read with certainty ({raw}) – confirm, do not guess.',
         ENTRY_UNRECOGNISED: 'Vaccine not recognised: {raw}',
         ENTRY_UNVERIFIED: 'No stamp/confirmation: {raw} ({how})',

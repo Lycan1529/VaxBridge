@@ -7,15 +7,12 @@ import { engine } from '../../integration/engine';
 import type { BookletEntry } from '../../integration/types';
 import type { ReviewEntry } from '../../state';
 
-export type Flag = 'confirmed' | 'uncertain' | 'unreadable' | 'yearOnly' | 'noDate' | 'duplicate' | 'unverified' | 'unrecognised' | 'pharmacist' | 'photo' | 'travel';
+export type Flag = 'confirmed' | 'rejected' | 'corrected' | 'uncertain' | 'unreadable' | 'yearOnly' | 'noDate' | 'duplicate' | 'unverified' | 'unrecognised' | 'pharmacist' | 'photo' | 'travel';
 
 export function recognised(e: BookletEntry) { return e.legible === false ? null : engine.resolveProduct(e.product); }
 
-/** An entry needs the pharmacist before use if it is uncertain, unreadable, not recognised or undated, and not yet reviewed. */
-export function needsReview(e: ReviewEntry) {
-  if (e.reviewed) return false;
-  return e.legible === 'uncertain' || e.legible === false || !recognised(e) || (e.legible === true && !e.date);
-}
+/** Every entry needs the pharmacist: until it is confirmed or marked "does not count" it is not vaccination history. */
+export function needsReview(e: ReviewEntry) { return e.review === 'pending'; }
 
 export function flagsFor(e: ReviewEntry, all: ReviewEntry[]): Flag[] {
   const f: Flag[] = [];
@@ -29,7 +26,9 @@ export function flagsFor(e: ReviewEntry, all: ReviewEntry[]): Flag[] {
   if (isDuplicate(e, all)) f.push('duplicate');
   if (e.origin === 'pharmacist') f.push('pharmacist');
   if (e.origin === 'photo') f.push('photo');
-  if (!f.some(x => x === 'unreadable' || x === 'uncertain' || x === 'unrecognised' || x === 'noDate')) f.unshift('confirmed');
+  if (e.corrections.length) f.push('corrected');
+  if (e.review === 'confirmed') f.unshift('confirmed');
+  if (e.review === 'rejected') f.unshift('rejected');
   return f;
 }
 
@@ -40,18 +39,23 @@ export function isDuplicate(e: ReviewEntry, all: ReviewEntry[]) {
   return all.some(o => o.id !== e.id && o.date === e.date && recognised(o)?.product === hit.product);
 }
 
-/** Entries as the engine expects them (review bookkeeping stripped). */
-export function toEngineEntries(entries: ReviewEntry[]): BookletEntry[] {
-  return entries.filter(e => e.legible === false || e.date).map(({ id: _id, reviewed: _r, origin: _o, ...e }) => e);
+let nextId = 1;
+const original = (e: BookletEntry) => ({ date: e.date, product: e.product, raw: e.raw ?? '', verified: e.verified, legible: e.legible });
+
+/** Transcribed demo booklet: every line still needs the pharmacist's review. */
+export function fromReader(entries: BookletEntry[]): ReviewEntry[] {
+  return entries.map(e => ({ ...e, id: nextId++, review: 'pending' as const, origin: 'reader' as const, original: original(e), corrections: [] }));
+}
+export function fromPhoto(entries: (BookletEntry & { photoPage?: number | null; photoY?: number | null })[]): ReviewEntry[] {
+  return entries.map(e => ({ ...e, id: nextId++, review: 'pending' as const, origin: 'photo' as const, original: original(e), corrections: [] }));
+}
+/** Typed by the pharmacist from the booklet: they entered it themselves, so it is confirmed by them. */
+export function newPharmacistEntry(e: BookletEntry, by: string, at: string): ReviewEntry {
+  return { ...e, legible: true, id: nextId++, review: 'confirmed', reviewedBy: by, reviewedAt: at, origin: 'pharmacist', original: original(e), corrections: [] };
 }
 
-let nextId = 1;
-export function fromReader(entries: BookletEntry[]): ReviewEntry[] {
-  return entries.map(e => ({ ...e, legible: e.legible === undefined ? true : e.legible, id: nextId++, reviewed: false, origin: 'reader' as const }));
-}
-export function fromPhoto(entries: BookletEntry[]): ReviewEntry[] {
-  return entries.map(e => ({ ...e, id: nextId++, reviewed: false, origin: 'photo' as const }));
-}
-export function newPharmacistEntry(e: BookletEntry): ReviewEntry {
-  return { ...e, legible: true, id: nextId++, reviewed: true, origin: 'pharmacist' };
+/** A correction keeps the value before and after it (the original reading is never overwritten). */
+export function corrected(e: ReviewEntry, after: Pick<BookletEntry, 'date' | 'product' | 'verified'>, by: string, at: string): ReviewEntry {
+  const before = { date: e.date, product: e.product, verified: e.verified };
+  return { ...e, ...after, legible: true, review: 'confirmed', reviewedBy: by, reviewedAt: at, corrections: [...e.corrections, { at, by, before, after }] };
 }
