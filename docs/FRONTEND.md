@@ -32,8 +32,8 @@ Checks: `npm --prefix frontend test` (engine accuracy + frontend tests), `npm --
 | Live jury test: change one fact / switch language | Changed cards and rows are highlighted; language switch marks nothing | App test "highlights exactly what changed" |
 
 ## Live demo script (about 2 minutes)
-1. Date 15.01.2027, quick entry `55, Grippe + Zoster, ZH` → both ask; answer *No* twice → flu self-pay (voluntary), shingles not recommended. Open a source chip.
-2. Change age to 66 → both cards marked "Geändert": flu and shingles covered. Switch to FR → identical.
+1. Date 15.01.2027, quick entry `55, Grippe + Zoster, ZH` → both cards "one more answer needed"; answer *No* to the flu risk question and to immunodeficiency → flu self-pay (voluntary), shingles not recommended. Open a source chip.
+2. Change age to 66 → both cards marked "Geändert": flu covered; shingles now asks for the booklet → *Yes* → covered. Switch to FR → identical.
 3. Canton NE + pneumococcal at 70 → doctor needed: cantonal text prevails over pharmaSuisse (note shown).
 4. Booklet tab → B4 → confirm the unreadable entry → TBE catch-up, dT booster due, with "Show calculation" → "Use in counter".
 5. Upload a booklet photo → "Read photo" → every row arrives uncertain/unstamped → confirm, correct, mark unreadable.
