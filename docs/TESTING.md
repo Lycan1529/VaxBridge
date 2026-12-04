@@ -82,3 +82,7 @@ CI now uses an ignored, pinned read-only reference checkout to run the native su
 ## Task 04 independent safety verification
 
 Local verification: 318 Python tests; 12 schemas; privacy checker; foundation frontend 2 tests and production build; native reference suite 512 mechanical checks. Native safety acceptance remains red (11 unresolved cases); Chromium E2E remains red (2 direct native calls, 0 adapter calls). These intentional acceptance failures are not counted as green regression tests. See [finding ledger](TASK04_RUNTIME_SAFETY.md) for exact revision, commands, privacy and clinical-review limits.
+
+## Fenrir independent QA framework
+
+The four preserved originals under [docs/qa](qa/README.md) define acceptance and demo gates. Traceability covers 49 original and 6 supplementary cases: 37 partial mappings, 18 missing, zero full acceptance passes. Fresh integration execution: 326 Python tests, 12 schemas, privacy guard, foundation frontend 2 tests/build; read-only owner snapshot 8022bf6 native 512 mechanical checks and React 54 tests. Source-dependent clinical expectations remain pending independent sign-off. CI checks framework integrity and adversarial adapter properties; actual browser, visual, accessibility and timing acceptance are separate gates.

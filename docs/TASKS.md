@@ -24,3 +24,7 @@ Pause new Python clinical runtime. Proposed sole JS runtime requires Claude/nati
 ## Task 04 handoff
 
 Independent synthetic runtime acceptance and real Chromium adapter-path checks prepared; both remain red against frontend 8022bf6. Citation location investigation completed locally for all 21 strict mismatches. Three private mentor packets ready, zero clinical approvals. Backward-compatible sidecar proposal sent through PR #4 for Claude/team-lead acknowledgement. Exact corrected-revision validation awaits Claude's commit; see TASK04_RUNTIME_SAFETY.md. No frontend changes, rule activation, merge or deployment.
+
+## Task 04 QA framework integration
+
+Adopted Fenrir's unchanged originals in docs/qa with test traceability, supplementary cases, P0/P1/P2 register and independent execution instructions. QA-X02/QA-X03 engineering properties executed; no full Fenrir acceptance case approved. Claude/team-lead dependency handoff posted on PR #4. Native safety correction SHA, source/clinical approval, browser isolation, visual/correction/accessibility and demo timing remain outstanding. Follow docs/qa/ISSUE_REGISTER.md; no decision-output GO claimed.
