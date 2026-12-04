@@ -1,0 +1,46 @@
+# Secrets and local settings
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+# Dependencies and generated output
+node_modules/
+.venv/
+venv/
+__pycache__/
+*.pyc
+dist/
+build/
+.next/
+coverage/
+.DS_Store
+*.log
+# Local databases
+*.sqlite
+*.sqlite3
+*.db
+
+# Local credentials and package manager configuration
+.envrc
+.envrc.local
+*.p12
+*.pfx
+id_rsa
+id_ed25519
+credentials.json
+service-account*.json
+.npmrc
+.pypirc
+.netrc
+
+# Local caches and temporary files
+.cache/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tmp/
+tmp/
+*.tmp
+*.swp
+*~
