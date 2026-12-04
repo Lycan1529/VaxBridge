@@ -5,6 +5,7 @@
 import type { Lang, Verdict } from '../integration/types';
 
 const de = {
+  quickLabel: 'Schnelleingabe', quickPlaceholder: 'z. B. 55, Grippe + Zoster, NE', quickApply: 'Übernehmen', quickRecognised: 'Erkannt', quickUnknown: 'nicht erkannt: {words}', changed: 'Geändert',
   appName: 'Impf-Kompass', tagline: 'Gesicherte Impfauskunft für die Apotheke',
   canton: 'Kanton', date: 'Datum', language: 'Sprache', newPatient: 'Neue Person',
   tabCounter: 'Schalter-Assistent', tabBooklet: 'Impfausweis', tabExplainer: 'Patienten-Info',
@@ -45,6 +46,7 @@ const de = {
 type UI = typeof de;
 
 const fr: UI = {
+  quickLabel: 'Saisie rapide', quickPlaceholder: 'p. ex. 55 ans, grippe et zona, VD', quickApply: 'Appliquer', quickRecognised: 'Reconnu', quickUnknown: 'non reconnu : {words}', changed: 'Modifié',
   appName: 'Impf-Kompass', tagline: 'Information vaccinale fiable pour la pharmacie',
   canton: 'Canton', date: 'Date', language: 'Langue', newPatient: 'Nouvelle personne',
   tabCounter: 'Assistant comptoir', tabBooklet: 'Carnet de vaccination', tabExplainer: 'Info patient',
@@ -81,6 +83,7 @@ const fr: UI = {
 };
 
 const en: UI = {
+  quickLabel: 'Quick entry', quickPlaceholder: 'e.g. 70, flu + shingles, ZH', quickApply: 'Apply', quickRecognised: 'Recognised', quickUnknown: 'not recognised: {words}', changed: 'Changed',
   appName: 'Impf-Kompass', tagline: 'Trusted vaccine answers for the pharmacy counter',
   canton: 'Canton', date: 'Date', language: 'Language', newPatient: 'New patient',
   tabCounter: 'Counter assistant', tabBooklet: 'Vaccination booklet', tabExplainer: 'Patient info',

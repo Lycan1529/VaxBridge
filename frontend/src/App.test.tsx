@@ -57,6 +57,36 @@ describe('counter assistant', () => {
   });
 });
 
+describe('quick entry and "what changed"', () => {
+  it('fills age, canton and vaccines from one typed line', () => {
+    render(<App />);
+    fireEvent.change(screen.getByLabelText('Datum'), { target: { value: '2027-01-15' } });
+    fireEvent.change(screen.getByLabelText('Schnelleingabe'), { target: { value: '66, Grippe + Zoster, NE' } });
+    expect(screen.getByText(/Erkannt: Alter 66 · NE · Grippe/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Übernehmen' }));
+    expect(screen.getByRole('spinbutton')).toHaveValue(66);
+    expect(screen.getByRole('combobox', { name: 'Kanton' })).toHaveValue('NE');
+    expect(document.querySelectorAll('[data-verdict]')).toHaveLength(2);
+  });
+
+  it('highlights exactly what changed when one fact changes (55 -> 66)', () => {
+    gskExample();
+    for (let i = 0; i < 5 && document.querySelector('.question'); i++) {
+      fireEvent.click(within(document.querySelector<HTMLElement>('.question')!).getByRole('button', { name: 'Nein' }));
+    }
+    const marks = () => Array.from(document.querySelectorAll<HTMLElement>('[data-changed]')).map(e => `${e.dataset.verdict}:${e.dataset.changed}`);
+    const beforeLang = marks();
+    expect(beforeLang.length).toBeGreaterThan(0);          // answering the questions changed the verdicts
+    fireEvent.click(screen.getByRole('button', { name: 'FR' }));
+    expect(marks()).toEqual(beforeLang);                     // switching language changes no decision
+    fireEvent.click(screen.getByRole('button', { name: 'DE' }));
+    fireEvent.change(screen.getByRole('spinbutton'), { target: { value: '66' } });
+    const changed = Array.from(document.querySelectorAll<HTMLElement>('[data-changed]')).map(e => e.dataset.changed);
+    expect(changed.length).toBe(2);
+    expect(changed.every(c => c!.includes('verdict'))).toBe(true);
+  });
+});
+
 describe('booklet reader', () => {
   function openBooklet(id: string) {
     render(<App />);

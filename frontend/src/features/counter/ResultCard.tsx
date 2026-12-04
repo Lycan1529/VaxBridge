@@ -7,15 +7,17 @@ const ICON: Record<string, string> = { GIVE_COVERED: '✓', GIVE_SELFPAY: '✓',
 const LAYERS = ['recommended', 'covered', 'canton', 'doctor'] as const;
 
 /** One vaccine: the engine's verdict and its four independently sourced layers. */
-export function ResultCard({ r, lang, canton }: { r: CounterItem; lang: Lang; canton: string }) {
+export function ResultCard({ r, lang, canton, changed = [] }: { r: CounterItem; lang: Lang; canton: string; changed?: string[] }) {
   const u = UI_TEXT[lang];
   const doctorReasons = r.layers.doctor.reasons || [];
-  return <article className={`card verdict-${r.verdict}`} aria-labelledby={`v-${r.vaccine}`} data-verdict={r.verdict}>
+  return <article className={`card verdict-${r.verdict}${changed.length ? ' changed' : ''}`} aria-labelledby={`v-${r.vaccine}`}
+    data-verdict={r.verdict} data-changed={changed.join(' ') || undefined}>
+    {changed.length > 0 && <span className="changed-badge" role="status">{u.changed}</span>}
     <header className="card-head">
       <span className="ico" aria-hidden="true">{ICON[r.verdict]}</span>
       <div>
         <h3 id={`v-${r.vaccine}`} className="vname">{t(lang, 'vaccine', r.vaccine)}</h3>
-        <div className="verdict">{t(lang, 'verdict', r.verdict)}</div>
+        <div className={`verdict${changed.includes('verdict') ? ' is-changed' : ''}`}>{t(lang, 'verdict', r.verdict)}</div>
         {r.reason && <div className="reason">{t(lang, 'reason', r.reason)}</div>}
       </div>
     </header>
@@ -23,7 +25,7 @@ export function ResultCard({ r, lang, canton }: { r: CounterItem; lang: Lang; ca
       <tbody>
         {LAYERS.map(k => {
           const l = r.layers[k];
-          return <tr key={k}>
+          return <tr key={k} className={`layer-${k}${changed.includes(k) ? ' is-changed' : ''}`}>
             <th scope="row">{t(lang, 'layer', k)}</th>
             <td className={`val val-${l.value}`}>{t(lang, 'value', l.value)}</td>
             <td><Citations ids={l.cite} lang={lang} /></td>

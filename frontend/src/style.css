@@ -101,7 +101,10 @@ legend { font-size: 13px; font-weight: 600; color: var(--muted); padding: 0; mar
 
 .cites { display: inline-flex; flex-wrap: wrap; gap: 4px; vertical-align: middle; }
 .cite { display: inline-block; }
-.cite summary { list-style: none; cursor: pointer; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: #eef3f1; border: 1px solid #cfdcd6; color: var(--accent); white-space: nowrap; }
+.cite summary { list-style: none; cursor: pointer; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: #eef3f1; border: 1px solid #cfdcd6; color: var(--accent); overflow-wrap: anywhere; }
+.layers td:last-child { min-width: 0; }
+.layer-doctor .val-no { color: var(--ok); }
+.layer-doctor .val-yes { color: var(--doc); }
 .cite summary::-webkit-details-marker { display: none; }
 .cite[open] summary { background: var(--accent); color: #fff; }
 .cite-body { margin-top: 6px; padding: 10px 12px; background: #fbfcfb; border: 1px solid var(--line); border-radius: 8px; font-size: 13px; max-width: 520px; display: flex; flex-direction: column; gap: 4px; }
@@ -150,6 +153,17 @@ legend { font-size: 13px; font-weight: 600; color: var(--muted); padding: 0; mar
 .disclaimer { font-size: 14px; background: var(--off-bg); padding: 10px 12px; border-radius: 8px; }
 .srcs { font-size: 13px; color: var(--muted); }
 .foot { margin-top: 28px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+
+.quick { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
+.quick label { display: flex; flex-direction: column; flex: 1 1 320px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.quick input { font-size: 18px; color: var(--ink); font-weight: 400; }
+.quick-preview { width: 100%; margin: 0; font-size: 14px; color: var(--muted); }
+.quick-unknown { color: var(--ask); }
+.card { position: relative; }
+.card.changed { box-shadow: 0 0 0 3px #f0b778; }
+.changed-badge { position: absolute; top: 10px; right: 12px; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--ask-bg); color: var(--ask); border: 1px solid #f0b778; }
+.is-changed { background: #fff6e8; }
+.verdict.is-changed { background: none; text-decoration: underline wavy #f0b778; text-underline-offset: 4px; }
 
 @media (max-width: 640px) { .results { grid-template-columns: 1fr; } .controls { width: 100%; } }
 @media print {

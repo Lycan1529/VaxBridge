@@ -63,7 +63,7 @@ export function App() {
       <span className="timer" title={u.timer}>⏱ {Math.max(0, Math.floor((now - patient.started) / 1000))} s</span>
     </nav>
     <main><div id={`panel-${tab}`} role="tabpanel" aria-labelledby={`tab-${tab}`}>
-      {tab === 'counter' && <Counter lang={lang} patient={patient} settings={settings} onChange={setPatient} />}
+      {tab === 'counter' && <Counter lang={lang} patient={patient} settings={settings} outcome={outcome} onChange={setPatient} onSettings={setSettings} />}
       {tab === 'booklet' && <Booklet lang={lang} booklet={booklet} settings={settings} onChange={setBooklet}
         onCanton={c => setSettings(s => ({ ...s, canton: c }))} onUseInCounter={useInCounter} />}
       {tab === 'explainer' && <Explainer key={lang} uiLang={lang} outcome={outcome} settings={settings} />}
