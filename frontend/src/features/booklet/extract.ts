@@ -8,7 +8,8 @@
 import { KNOWN_PRODUCT_NAMES, PRODUCT_ANTIGENS } from '../../integration/engine';
 import type { BookletEntry } from '../../integration/types';
 
-const norm = (s: string) => s.toLowerCase().replace(/[®™]/g, '').replace(/[^a-z0-9äöüéèàç]+/g, ' ').trim();
+// any letter counts as a letter (ô, â, ï …): otherwise "Côte" splits into "c te" and "te" looks like a vaccine
+const norm = (s: string) => s.toLowerCase().replace(/[®™]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 
 function levenshtein(a: string, b: string) {
   const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
@@ -25,7 +26,9 @@ const NAMES = [...new Set(KNOWN_PRODUCT_NAMES)].map(name => ({ name, key: norm(n
 /** Longest known product name found in the line (exact word match, or 1–2 OCR typos for long names). */
 export function findProduct(line: string): { name: string; exact: boolean } | null {
   const text = ` ${norm(line)} `;
-  const hit = NAMES.find(n => text.includes(` ${n.key} `));
+  // two-letter names (Te, Td, dT) only as written, with their capitals: "te", "td" are ordinary words in French text
+  const asWritten = (n: { name: string }) => new RegExp(`(^|[^\\p{L}])${n.name}($|[^\\p{L}])`, 'u').test(line);
+  const hit = NAMES.find(n => text.includes(` ${n.key} `) && (n.key.length > 2 || asWritten(n)));
   if (hit) {
     // names that differ only in capitals are different vaccines (DTPa = child dose, dTpa = adult dose): keep the case written
     const twins = NAMES.filter(n => n.key === hit.key);
@@ -55,6 +58,14 @@ export function findDate(line: string, referenceYear: number): string | null {
       return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
     }
   }
+  // day month year separated by spaces only ("07 09 2004"): accepted with a four-digit year
+  const spaced = /(?<![\d])(\d{1,2})\s+(\d{1,2})\s+((?:19|20)\d{2})(?![\d])/.exec(line);
+  if (spaced) {
+    const day = +spaced[1], month = +spaced[2], year = +spaced[3];
+    if (day >= 1 && day <= 31 && month >= 1 && month <= 12 && year <= referenceYear) {
+      return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    }
+  }
   const year = /(?<![\d])(19\d{2}|20\d{2})(?![\d])/.exec(line);
   if (year && +year[1] <= referenceYear) return year[1];
   return null;
@@ -73,6 +84,9 @@ export function pageHeading(line: string): BookletEntry['page'] | null {
 }
 
 const BIRTH_LABEL = /geburtsdatum|date de naissance|data di nascita/i;
+/** The personal-details page (name, address, postcode) holds no vaccinations: only the birth date is read there. */
+const PERSONAL_PAGE = /pers[öo]e?nliche angaben|donn[ée]es personnelles|dati personali/i; // OCR often drops the accents
+const PERSONAL_LABEL = /^\W*(name|nom|nome|vorname|prénom|cognome|adresse|address|indirizzo|geschlecht|sexe|sesso|allergi|bemerkungen|remarques|osservazioni)\b/i;
 const TABLE_HEADER = /\b(datum|date|data)\b.*\b(impfstoff|vaccin|vaccino)\b|stempel und unterschrift|timbre et signature/i;
 /** Expiry dates on vaccine stickers ("EXP: 08.2016") and other month.year tokens are not dose dates. */
 const stripExpiry = (line: string) => line.replace(/\bexp\b\W*\d{1,2}\s?[./]\s?\d{4}/gi, ' ').replace(/(?<![\d.])\d{1,2}[./]\d{4}(?![\d.])/g, ' ');
@@ -122,18 +136,23 @@ function sameRow(a: Row, b: Row): number | null {
 export function readBookletText(lines: TextLine[], referenceYear: number, knownBirthDate?: string | null): PhotoReading {
   let page: BookletEntry['page'] | undefined;
   let birthDate: string | null = null;
+  let personal = false, personalPage = -1;
   const rows: Row[] = [];
   lines.forEach((l, seq) => {
     const line = (typeof l === 'string' ? l : l.text).trim();
     if (!line) return;
+    // the personal page ends with its page: the facing page of the same photo is a vaccination page
+    if (typeof l !== 'string' && l.page !== personalPage) personal = false;
     const heading = pageHeading(line);
-    if (heading) { page = heading; return; }
+    if (heading) { page = heading; personal = false; return; }
+    if (PERSONAL_PAGE.test(line)) { personal = true; personalPage = typeof l === 'string' ? -1 : l.page; return; }
     if (TABLE_HEADER.test(line)) return;
     if (BIRTH_LABEL.test(line)) {
       const d = findDate(fixDigits(line), referenceYear);
       if (d && d.length === 10) birthDate = d;
       return;
     }
+    if (personal || PERSONAL_LABEL.test(line)) return;
     const clean = fixDigits(stripExpiry(line));
     let date = findDate(clean, referenceYear);
     if (date && date.length === 4 && clean.indexOf(date) > YEAR_ONLY_ZONE) date = null;

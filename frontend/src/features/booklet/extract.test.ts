@@ -79,3 +79,29 @@ describe('reading a photographed booklet page', () => {
       .toEqual([['', 'Pneumovax 23'], ['2022-03-04', '']]);
   });
 });
+
+describe('fixes from reading booklet B2 (Rochat)', () => {
+  it('skips the personal-details page but keeps the birth date', () => {
+    const r = readBookletText(['Données personnelles', 'Prénom Pierre-Alain', 'Date de naissance 02.08.1959', 'Adresse Rue de la Côte 52', '2000 Neuchâtel',
+      'Diphtérie · Tétanos · Coqueluche · Poliomyélite', '14.5.84 Td'], 2026);
+    expect(r.birthDate).toBe('1959-08-02');
+    expect(r.entries.map(e => [e.date, e.product])).toEqual([['1984-05-14', 'Td']]);
+  });
+
+  it('reads the facing page again when OCR loses the accents of the heading', () => {
+    const r = readBookletText([
+      { text: 'Donnees personnelles', page: 0, y: 0.2 }, { text: '2000 Neuchâtel', page: 0, y: 0.5 },
+      { text: '07 09 2004 Td-pur Lot: 4402312C', page: 1, y: 0.4 }], 2026);
+    expect(r.entries.map(e => [e.date, e.product])).toEqual([['2004-09-07', 'Td-pur']]);
+  });
+
+  it('does not read a vaccine out of accented words ("Côte" is not "Te")', () => {
+    expect(findProduct('Rue de la Côte 52')).toBeNull();
+    expect(findProduct('EXP: 05.2009 a - me, te')).toBeNull();
+    expect(findProduct('14.5.84 Td')?.name).toBe('Td');
+  });
+
+  it('reads a date written with spaces', () => {
+    expect(findDate('07 09 2004 Lot: 4402312C', 2026)).toBe('2004-09-07');
+  });
+});

@@ -33,10 +33,10 @@ export function flagsFor(e: ReviewEntry, all: ReviewEntry[]): Flag[] {
   return f;
 }
 
-/** Same date and same recognised product as another entry. Shown as a hint; nothing is removed automatically. */
+/** Same (known) date and same recognised product as another entry. Shown as a hint; nothing is removed automatically. */
 export function isDuplicate(e: ReviewEntry, all: ReviewEntry[]) {
   const hit = recognised(e);
-  if (!hit) return false;
+  if (!hit || !e.date) return false; // two undated rows are not the same vaccination
   return all.some(o => o.id !== e.id && o.date === e.date && recognised(o)?.product === hit.product);
 }
 
