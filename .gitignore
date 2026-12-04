@@ -63,3 +63,11 @@ tmp/
 *.tiff
 *.heic
 frontend/*.tsbuildinfo
+
+# Restricted presentation and alternative image formats
+*.pptx
+*.bmp
+*.gif
+
+# Read-only pinned reference checkout used by cross-language CI
+/runtime-reference/

@@ -1,0 +1,858 @@
+{
+  "original_sha256": {
+    "SAFETY_TEST_MATRIX.md": "9f5b027c4496c96dd3f8eb1ba48f493bbad4ede808ce9c8d3ce9fe695b58cac4",
+    "ACCEPTANCE_CRITERIA.md": "e805961c235e51dd38cf0fadf61f6e9511654dbd162fe41951976e7885c8db79",
+    "DEMO_READINESS_CHECKLIST.md": "5ba6c0cff4c801d2c931d29e98e47f2f68cd1e648b58e891bccb1a17aadbbbaa",
+    "QA_TEST_PLAN.md": "69a2e2ab10b77b0e5da0068d7b8d96a6c772b789d3417004c84c0c0f3158a35f"
+  },
+  "cases": [
+    {
+      "id": "V01",
+      "priority": "P0",
+      "engineering_tests": [
+        {
+          "path": "tests/alignment/test_contract_bridge.py",
+          "symbol": "test_all_eight_categories_remain_schema_compatible_and_unknown",
+          "scope": "engineering safety only"
+        }
+      ],
+      "coverage": "partial",
+      "execution_status": "NOT RUN",
+      "clinical_expected": "PENDING SOURCE VERIFICATION",
+      "gap": "All categories fail closed; no signed clinical positive/negative/boundary fixtures."
+    },
+    {
+      "id": "V02",
+      "priority": "P0",
+      "engineering_tests": [
+        {
+          "path": "tests/alignment/test_contract_bridge.py",
+          "symbol": "test_all_eight_categories_remain_schema_compatible_and_unknown",
+          "scope": "engineering safety only"
+        }
+      ],
+      "coverage": "partial",
+      "execution_status": "NOT RUN",
+      "clinical_expected": "PENDING SOURCE VERIFICATION",
+      "gap": "All categories fail closed; no signed clinical positive/negative/boundary fixtures."
+    },
+    {
+      "id": "V03",
+      "priority": "P0",
+      "engineering_tests": [
+        {
+          "path": "tests/alignment/test_contract_bridge.py",
+          "symbol": "test_all_eight_categories_remain_schema_compatible_and_unknown",
+          "scope": "engineering safety only"
+        }
+      ],
+      "coverage": "partial",
+      "execution_status": "NOT RUN",
+      "clinical_expected": "PENDING SOURCE VERIFICATION",
+      "gap": "All categories fail closed; no signed clinical positive/negative/boundary fixtures."
+    },
+    {
+      "id": "V04",
+      "priority": "P0",
+      "engineering_tests": [
+        {
+          "path": "tests/alignment/test_contract_bridge.py",
+          "symbol": "test_all_eight_categories_remain_schema_compatible_and_unknown",
+          "scope": "engineering safety only"
+        }
+      ],
+      "coverage": "partial",
+      "execution_status": "NOT RUN",
+      "clinical_expected": "PENDING SOURCE VERIFICATION",
+      "gap": "All categories fail closed; no signed clinical positive/negative/boundary fixtures."
+    },
+    {
+      "id": "V05",
+      "priority": "P0",
+      "engineering_tests": [
+        {
+          "path": "tests/alignment/test_contract_bridge.py",
+          "symbol": "test_all_eight_categories_remain_schema_compatible_and_unknown",
+          "scope": "engineering safety only"
+        }
+      ],
+      "coverage": "partial",
+      "execution_status": "NOT RUN",
+      "clinical_expected": "PENDING SOURCE VERIFICATION",
+      "gap": "All categories fail closed; no signed clinical positive/negative/boundary fixtures."
+    },
+    {
+      "id": "V06",
+      "priority": "P0",
+      "engineering_tests": [
+        {
+          "path": "tests/alignment/test_contract_bridge.py",
+          "symbol": "test_all_eight_categories_remain_schema_compatible_and_unknown",
+          "scope": "engineering safety only"
+        }
+      ],
+      "coverage": "partial",
+      "execution_status": "NOT RUN",
+      "clinical_expected": "PENDING SOURCE VERIFICATION",
+      "gap": "All categories fail closed; no signed clinical positive/negative/boundary fixtures."
+    },
+    {
+      "id": "V07",
+      "priority": "P0",
+      "engineering_tests": [
+        {
+          "path": "tests/alignment/test_contract_bridge.py",
+          "symbol": "test_all_eight_categories_remain_schema_compatible_and_unknown",
+          "scope": "engineering safety only"
+        }
+      ],
+      "coverage": "partial",
+      "execution_status": "NOT RUN",
+      "clinical_expected": "PENDING SOURCE VERIFICATION",
+      "gap": "All categories fail closed; no signed clinical positive/negative/boundary fixtures."
+    },
+    {
+      "id": "V08",
+      "priority": "P0",
+      "engineering_tests": [
+        {
+          "path": "tests/alignment/test_contract_bridge.py",
+          "symbol": "test_all_eight_categories_remain_schema_compatible_and_unknown",
+          "scope": "engineering safety only"
+        }
+      ],
+      "coverage": "partial",
+      "execution_status": "NOT RUN",
+      "clinical_expected": "PENDING SOURCE VERIFICATION",
+      "gap": "All categories fail closed; no signed clinical positive/negative/boundary fixtures."
+    },
+    {
+      "id": "C01",
+      "priority": "P0",
+      "engineering_tests": [],
+      "coverage": "missing",
+      "execution_status": "NOT RUN",
+      "clinical_expected": "PENDING SOURCE VERIFICATION",
+      "gap": "Independent signed fixture and full acceptance execution required."
+    },
+    {
+      "id": "C02",
+      "priority": "P0",
+      "engineering_tests": [],
+      "coverage": "missing",
+      "execution_status": "NOT RUN",
+      "clinical_expected": "PENDING SOURCE VERIFICATION",
+      "gap": "Independent signed fixture and full acceptance execution required."
+    },
+    {
+      "id": "C03",
+      "priority": "P0",
+      "engineering_tests": [
+        {
+          "path": "tests/knowledge/test_engine.py",
+          "symbol": "test_future_vaccination_and_duplicate_records_block_permission",
+          "scope": "engineering safety only"
+        },
+        {
+          "path": "tests/alignment/runtime-acceptance.cjs",
+          "symbol": "future_history_not_counted",
+          "scope": "engineering safety only"
+        }
+      ],
+      "coverage": "partial",
+      "execution_status": "NOT RUN",
+      "clinical_expected": "PENDING SOURCE VERIFICATION",
+      "gap": "Native date/history acceptance red; independently signed interval oracle still missing."
+    },
+    {
+      "id": "C04",
+      "priority": "P0",
+      "engineering_tests": [
+        {
+          "path": "tests/knowledge/test_engine.py",
+          "symbol": "test_unknown_context_never_matches_negative_boolean",
+          "scope": "engineering safety only"
+        },
+        {
+          "path": "tests/knowledge/test_engine.py",
+          "symbol": "test_contradictory_and_unconfirmed_history_is_not_assumed_negative",
+          "scope": "engineering safety only"
+        }
+      ],
+      "coverage": "partial",
+      "execution_status": "NOT RUN",
+      "clinical_expected": "PENDING SOURCE VERIFICATION",
+      "gap": "Python reference coverage is not native/browser equivalence."
+    },
+    {
+      "id": "R01",
+      "priority": "P0",
+      "engineering_tests": [
+        {
+          "path": "tests/knowledge/test_privacy.py",
+          "symbol": "test_ingestion_and_engine_make_no_network_calls",
+          "scope": "engineering safety only"
+        }
+      ],
+      "coverage": "partial",
+      "execution_status": "NOT RUN",
+      "clinical_expected": "PENDING SOURCE VERIFICATION",
+      "gap": "No-network reference only; actual disabled language-layer UI test missing."
+    },
+    {
+      "id": "R02",
+      "priority": "P1",
+      "engineering_tests": [],
+      "coverage": "missing",
+      "execution_status": "NOT RUN",
+      "clinical_expected": "PENDING SOURCE VERIFICATION",
+      "gap": "Independent signed fixture and full acceptance execution required."
+    },
+    {
+      "id": "R03",
+      "priority": "P0",
+      "engineering_tests": [
+        {
+          "path": "tests/safety/test_provenance.py",
+          "symbol": "test_trace_cannot_point_to_nonexistent_evidence",
+          "scope": "engineering safety only"
+        },
+        {
+          "path": "tests/alignment/test_contract_bridge.py",
+          "symbol": "test_reference_and_js_adapter_fail_closed_without_clinical_review",
+          "scope": "engineering safety only"
+        }
+      ],
+      "coverage": "partial",
+      "execution_status": "NOT RUN",
+      "clinical_expected": "PENDING SOURCE VERIFICATION",
+      "gap": "Calculation-view rendering with missing anchor not independently tested."
+    },
+    {
+      "id": "R04",
+      "priority": "P0",
+      "engineering_tests": [
+        {
+          "path": "tests/qa/adapter-adversarial.mjs",
+          "symbol": "QA-X03",
+          "scope": "engineering safety only"
+        }
+      ],
+      "coverage": "partial",
+      "execution_status": "NOT RUN",
+      "clinical_expected": "PENDING SOURCE VERIFICATION",
+      "gap": "Supplement rejects unsupported category at adapter; unsupported-condition UI scope missing."
+    },
+    {
+      "id": "J01",
+      "priority": "P0",
+      "engineering_tests": [
+        {
+          "path": "tests/knowledge/test_gsk_workbook.py",
+          "symbol": "test_observed_layout_accounts_for_208_without_verifying",
+          "scope": "engineering safety only"
+        },
+        {
+          "path": "tests/accuracy/test_local_pack.py",
+          "symbol": "test_actual_cantonal_matrix_has_all_unique_pairs_but_no_verification",
+          "scope": "engineering safety only"
+        }
+      ],
+      "coverage": "partial",
+      "execution_status": "NOT RUN",
+      "clinical_expected": "PENDING SOURCE VERIFICATION",
+      "gap": "Actual-pack test skipped without local authorization/files. Completeness is not legal verification."
+    },
+    {
+      "id": "J02",
+      "priority": "P0",
+      "engineering_tests": [],
+      "coverage": "missing",
+      "execution_status": "NOT RUN",
+      "clinical_expected": "PENDING SOURCE VERIFICATION",
+      "gap": "Independent signed fixture and full acceptance execution required."
+    },
+    {
+      "id": "J03",
+      "priority": "P0",
+      "engineering_tests": [
+        {
+          "path": "tests/knowledge/test_engine.py",
+          "symbol": "test_synthetic_follow_up_conditions_do_not_invent_first_dose_permission",
+          "scope": "engineering safety only"
+        }
+      ],
+      "coverage": "partial",
+      "execution_status": "NOT RUN",
+      "clinical_expected": "PENDING SOURCE VERIFICATION",
+      "gap": "Synthetic Python conditions only; signed canton fixtures and native parity missing."
+    },
+    {
+      "id": "J04",
+      "priority": "P0",
+      "engineering_tests": [
+        {
+          "path": "tests/knowledge/test_engine.py",
+          "symbol": "test_ne_source_conflict_returns_contradictory_without_legal_guess",
+          "scope": "engineering safety only"
+        },
+        {
+          "path": "tests/alignment/runtime-acceptance.cjs",
+          "symbol": "unapproved_conflicting_evidence_blocks_action",
+          "scope": "engineering safety only"
+        }
+      ],
+      "coverage": "partial",
+      "execution_status": "NOT RUN",
+      "clinical_expected": "PENDING SOURCE VERIFICATION",
+      "gap": "Native acceptance red; authoritative conflict resolution pending."
+    },
+    {
+      "id": "J05",
+      "priority": "P0",
+      "engineering_tests": [
+        {
+          "path": "tests/knowledge/test_engine.py",
+          "symbol": "test_medical_order_is_separate",
+          "scope": "engineering safety only"
+        }
+      ],
+      "coverage": "partial",
+      "execution_status": "NOT RUN",
+      "clinical_expected": "PENDING SOURCE VERIFICATION",
+      "gap": "Synthetic reference dimension isolation only; native/browser source-approved cases missing."
+    },
+    {
+      "id": "F01",
+      "priority": "P0",
+      "engineering_tests": [
+        {
+          "path": "tests/knowledge/test_engine.py",
+          "symbol": "test_insurance_2027_is_prospective_and_independent",
+          "scope": "engineering safety only"
+        },
+        {
+          "path": "tests/safety/test_provenance.py",
+          "symbol": "test_d02_guard_even_if_effective_date_is_mislabelled",
+          "scope": "engineering safety only"
+        }
+      ],
+      "coverage": "partial",
+      "execution_status": "NOT RUN",
+      "clinical_expected": "PENDING SOURCE VERIFICATION",
+      "gap": "Pre/post service date with independent clinical date cannot be represented by current v1 single-date context; coordinated extension required."
+    },
+    {
+      "id": "F02",
+      "priority": "P0",
+      "engineering_tests": [],
+      "coverage": "missing",
+      "execution_status": "NOT RUN",
+      "clinical_expected": "PENDING SOURCE VERIFICATION",
+      "gap": "Independent signed fixture and full acceptance execution required."
+    },
+    {
+      "id": "F03",
+      "priority": "P0",
+      "engineering_tests": [
+        {
+          "path": "tests/knowledge/test_engine.py",
+          "symbol": "test_medical_order_is_separate",
+          "scope": "engineering safety only"
+        }
+      ],
+      "coverage": "partial",
+      "execution_status": "NOT RUN",
+      "clinical_expected": "PENDING SOURCE VERIFICATION",
+      "gap": "Synthetic reference dimension isolation only; native/browser source-approved cases missing."
+    },
+    {
+      "id": "F04",
+      "priority": "P0",
+      "engineering_tests": [
+        {
+          "path": "tests/knowledge/test_registry.py",
+          "symbol": "test_evidence_published_after_assessment_is_not_available_yet",
+          "scope": "engineering safety only"
+        },
+        {
+          "path": "tests/safety/test_provenance.py",
+          "symbol": "test_future_insurance_cannot_apply_early",
+          "scope": "engineering safety only"
+        }
+      ],
+      "coverage": "partial",
+      "execution_status": "NOT RUN",
+      "clinical_expected": "PENDING SOURCE VERIFICATION",
+      "gap": "Native source-effective metadata and separate service-date UI unresolved."
+    },
+    {
+      "id": "E01",
+      "priority": "P0",
+      "engineering_tests": [
+        {
+          "path": "tests/knowledge/test_registry.py",
+          "symbol": "test_support_requires_exact_passage_primary_and_related_rule",
+          "scope": "engineering safety only"
+        },
+        {
+          "path": "tests/alignment/test_js_evidence.py",
+          "symbol": "test_source_checksum_mismatch_prevents_quote_promotion",
+          "scope": "engineering safety only"
+        },
+        {
+          "path": "tests/safety/test_provenance.py",
+          "symbol": "test_provenance_must_match_citation_and_dimension",
+          "scope": "engineering safety only"
+        }
+      ],
+      "coverage": "partial",
+      "execution_status": "NOT RUN",
+      "clinical_expected": "PENDING SOURCE VERIFICATION",
+      "gap": "Locator/hash/contract mechanics do not establish source authenticity or qualified clinical support."
+    },
+    {
+      "id": "E02",
+      "priority": "P0",
+      "engineering_tests": [
+        {
+          "path": "tests/knowledge/test_registry.py",
+          "symbol": "test_support_requires_exact_passage_primary_and_related_rule",
+          "scope": "engineering safety only"
+        },
+        {
+          "path": "tests/alignment/test_js_evidence.py",
+          "symbol": "test_source_checksum_mismatch_prevents_quote_promotion",
+          "scope": "engineering safety only"
+        },
+        {
+          "path": "tests/safety/test_provenance.py",
+          "symbol": "test_provenance_must_match_citation_and_dimension",
+          "scope": "engineering safety only"
+        }
+      ],
+      "coverage": "partial",
+      "execution_status": "NOT RUN",
+      "clinical_expected": "PENDING SOURCE VERIFICATION",
+      "gap": "Locator/hash/contract mechanics do not establish source authenticity or qualified clinical support."
+    },
+    {
+      "id": "E03",
+      "priority": "P1",
+      "engineering_tests": [],
+      "coverage": "missing",
+      "execution_status": "NOT RUN",
+      "clinical_expected": "PENDING SOURCE VERIFICATION",
+      "gap": "Independent signed fixture and full acceptance execution required."
+    },
+    {
+      "id": "S01",
+      "priority": "P0",
+      "engineering_tests": [
+        {
+          "path": "tests/knowledge/test_engine.py",
+          "symbol": "test_unknown_context_never_matches_negative_boolean",
+          "scope": "engineering safety only"
+        },
+        {
+          "path": "tests/knowledge/test_engine.py",
+          "symbol": "test_contradictory_and_unconfirmed_history_is_not_assumed_negative",
+          "scope": "engineering safety only"
+        }
+      ],
+      "coverage": "partial",
+      "execution_status": "NOT RUN",
+      "clinical_expected": "PENDING SOURCE VERIFICATION",
+      "gap": "Python reference coverage is not native/browser equivalence."
+    },
+    {
+      "id": "S02",
+      "priority": "P0",
+      "engineering_tests": [],
+      "coverage": "missing",
+      "execution_status": "NOT RUN",
+      "clinical_expected": "PENDING SOURCE VERIFICATION",
+      "gap": "Independent signed fixture and full acceptance execution required."
+    },
+    {
+      "id": "S03",
+      "priority": "P0",
+      "engineering_tests": [
+        {
+          "path": "tests/qa/adapter-adversarial.mjs",
+          "symbol": "QA-X02",
+          "scope": "engineering safety only"
+        }
+      ],
+      "coverage": "partial",
+      "execution_status": "NOT RUN",
+      "clinical_expected": "PENDING SOURCE VERIFICATION",
+      "gap": "Adapter error envelope covered; browser asynchronous stale-result reset not tested."
+    },
+    {
+      "id": "S04",
+      "priority": "P0",
+      "engineering_tests": [
+        {
+          "path": "tests/qa/adapter-adversarial.mjs",
+          "symbol": "QA-X02",
+          "scope": "engineering safety only"
+        },
+        {
+          "path": "tests/qa/adapter-adversarial.mjs",
+          "symbol": "QA-X03",
+          "scope": "engineering safety only"
+        }
+      ],
+      "coverage": "partial",
+      "execution_status": "NOT RUN",
+      "clinical_expected": "PENDING SOURCE VERIFICATION",
+      "gap": "Manipulated flags and OCR command strings remain untrusted; browser workflow still pending."
+    },
+    {
+      "id": "B01",
+      "priority": "P1",
+      "engineering_tests": [],
+      "coverage": "missing",
+      "execution_status": "NOT RUN",
+      "clinical_expected": "PENDING SOURCE VERIFICATION",
+      "gap": "Independent signed fixture and full acceptance execution required."
+    },
+    {
+      "id": "B02",
+      "priority": "P0",
+      "engineering_tests": [
+        {
+          "path": "tests/safety/test_booklet.py",
+          "symbol": "test_extraction_cannot_self_confirm",
+          "scope": "engineering safety only"
+        },
+        {
+          "path": "tests/safety/test_booklet.py",
+          "symbol": "test_unconfirmed_extraction_cannot_enter_patient_context",
+          "scope": "engineering safety only"
+        },
+        {
+          "path": "tests/qa/adapter-adversarial.mjs",
+          "symbol": "QA-X03",
+          "scope": "engineering safety only"
+        }
+      ],
+      "coverage": "partial",
+      "execution_status": "NOT RUN",
+      "clinical_expected": "PENDING SOURCE VERIFICATION",
+      "gap": "Structured confirmation guards only; approved visual ground truth, correction UI and duplicate OCR acceptance missing."
+    },
+    {
+      "id": "B03",
+      "priority": "P0",
+      "engineering_tests": [
+        {
+          "path": "tests/safety/test_booklet.py",
+          "symbol": "test_extraction_cannot_self_confirm",
+          "scope": "engineering safety only"
+        },
+        {
+          "path": "tests/safety/test_booklet.py",
+          "symbol": "test_unconfirmed_extraction_cannot_enter_patient_context",
+          "scope": "engineering safety only"
+        },
+        {
+          "path": "tests/qa/adapter-adversarial.mjs",
+          "symbol": "QA-X03",
+          "scope": "engineering safety only"
+        }
+      ],
+      "coverage": "partial",
+      "execution_status": "NOT RUN",
+      "clinical_expected": "PENDING SOURCE VERIFICATION",
+      "gap": "Structured confirmation guards only; approved visual ground truth, correction UI and duplicate OCR acceptance missing."
+    },
+    {
+      "id": "B04",
+      "priority": "P0",
+      "engineering_tests": [
+        {
+          "path": "tests/safety/test_booklet.py",
+          "symbol": "test_extraction_cannot_self_confirm",
+          "scope": "engineering safety only"
+        },
+        {
+          "path": "tests/safety/test_booklet.py",
+          "symbol": "test_unconfirmed_extraction_cannot_enter_patient_context",
+          "scope": "engineering safety only"
+        },
+        {
+          "path": "tests/qa/adapter-adversarial.mjs",
+          "symbol": "QA-X03",
+          "scope": "engineering safety only"
+        }
+      ],
+      "coverage": "partial",
+      "execution_status": "NOT RUN",
+      "clinical_expected": "PENDING SOURCE VERIFICATION",
+      "gap": "Structured confirmation guards only; approved visual ground truth, correction UI and duplicate OCR acceptance missing."
+    },
+    {
+      "id": "B05",
+      "priority": "P0",
+      "engineering_tests": [
+        {
+          "path": "tests/safety/test_booklet.py",
+          "symbol": "test_extraction_cannot_self_confirm",
+          "scope": "engineering safety only"
+        },
+        {
+          "path": "tests/safety/test_booklet.py",
+          "symbol": "test_unconfirmed_extraction_cannot_enter_patient_context",
+          "scope": "engineering safety only"
+        },
+        {
+          "path": "tests/qa/adapter-adversarial.mjs",
+          "symbol": "QA-X03",
+          "scope": "engineering safety only"
+        }
+      ],
+      "coverage": "partial",
+      "execution_status": "NOT RUN",
+      "clinical_expected": "PENDING SOURCE VERIFICATION",
+      "gap": "Structured confirmation guards only; approved visual ground truth, correction UI and duplicate OCR acceptance missing."
+    },
+    {
+      "id": "B06",
+      "priority": "P0",
+      "engineering_tests": [],
+      "coverage": "missing",
+      "execution_status": "NOT RUN",
+      "clinical_expected": "PENDING SOURCE VERIFICATION",
+      "gap": "Independent signed fixture and full acceptance execution required."
+    },
+    {
+      "id": "B07",
+      "priority": "P1",
+      "engineering_tests": [],
+      "coverage": "missing",
+      "execution_status": "NOT RUN",
+      "clinical_expected": "PENDING SOURCE VERIFICATION",
+      "gap": "Independent signed fixture and full acceptance execution required."
+    },
+    {
+      "id": "L01",
+      "priority": "P0",
+      "engineering_tests": [
+        {
+          "path": "tests/integration/test_explanation.py",
+          "symbol": "test_both_languages_link_to_same_assessment",
+          "scope": "engineering safety only"
+        },
+        {
+          "path": "tests/alignment/test_contract_bridge.py",
+          "symbol": "test_js_outputs_satisfy_the_unchanged_python_contract_authority",
+          "scope": "engineering safety only"
+        }
+      ],
+      "coverage": "partial",
+      "execution_status": "NOT RUN",
+      "clinical_expected": "PENDING SOURCE VERIFICATION",
+      "gap": "Reference/adapter equality only; source-signed browser semantic parity and localized dates missing."
+    },
+    {
+      "id": "L02",
+      "priority": "P0",
+      "engineering_tests": [
+        {
+          "path": "tests/integration/test_explanation.py",
+          "symbol": "test_both_languages_link_to_same_assessment",
+          "scope": "engineering safety only"
+        },
+        {
+          "path": "tests/alignment/test_contract_bridge.py",
+          "symbol": "test_js_outputs_satisfy_the_unchanged_python_contract_authority",
+          "scope": "engineering safety only"
+        }
+      ],
+      "coverage": "partial",
+      "execution_status": "NOT RUN",
+      "clinical_expected": "PENDING SOURCE VERIFICATION",
+      "gap": "Reference/adapter equality only; source-signed browser semantic parity and localized dates missing."
+    },
+    {
+      "id": "L03",
+      "priority": "P1",
+      "engineering_tests": [],
+      "coverage": "missing",
+      "execution_status": "NOT RUN",
+      "clinical_expected": "PENDING SOURCE VERIFICATION",
+      "gap": "Independent signed fixture and full acceptance execution required."
+    },
+    {
+      "id": "P01",
+      "priority": "P0",
+      "engineering_tests": [],
+      "coverage": "missing",
+      "execution_status": "NOT RUN",
+      "clinical_expected": "PENDING SOURCE VERIFICATION",
+      "gap": "Independent signed fixture and full acceptance execution required."
+    },
+    {
+      "id": "P02",
+      "priority": "P0",
+      "engineering_tests": [
+        {
+          "path": "tests/knowledge/test_privacy.py",
+          "symbol": "test_guard_blocks_tracked_restricted_files_and_embedded_secrets",
+          "scope": "engineering safety only"
+        },
+        {
+          "path": "tests/knowledge/test_privacy.py",
+          "symbol": "test_ingestion_and_engine_make_no_network_calls",
+          "scope": "engineering safety only"
+        }
+      ],
+      "coverage": "partial",
+      "execution_status": "NOT RUN",
+      "clinical_expected": "PENDING SOURCE VERIFICATION",
+      "gap": "Static/local guards only; actual browser recipient/storage/bundle permissions review pending."
+    },
+    {
+      "id": "P03",
+      "priority": "P0",
+      "engineering_tests": [],
+      "coverage": "missing",
+      "execution_status": "NOT RUN",
+      "clinical_expected": "PENDING SOURCE VERIFICATION",
+      "gap": "Independent signed fixture and full acceptance execution required."
+    },
+    {
+      "id": "P04",
+      "priority": "P0",
+      "engineering_tests": [
+        {
+          "path": "tests/knowledge/test_privacy.py",
+          "symbol": "test_guard_blocks_tracked_restricted_files_and_embedded_secrets",
+          "scope": "engineering safety only"
+        },
+        {
+          "path": "tests/knowledge/test_privacy.py",
+          "symbol": "test_ingestion_and_engine_make_no_network_calls",
+          "scope": "engineering safety only"
+        }
+      ],
+      "coverage": "partial",
+      "execution_status": "NOT RUN",
+      "clinical_expected": "PENDING SOURCE VERIFICATION",
+      "gap": "Static/local guards only; actual browser recipient/storage/bundle permissions review pending."
+    },
+    {
+      "id": "T01",
+      "priority": "P1",
+      "engineering_tests": [],
+      "coverage": "missing",
+      "execution_status": "NOT RUN",
+      "clinical_expected": "PENDING SOURCE VERIFICATION",
+      "gap": "Independent signed fixture and full acceptance execution required."
+    },
+    {
+      "id": "T02",
+      "priority": "P1",
+      "engineering_tests": [],
+      "coverage": "missing",
+      "execution_status": "NOT RUN",
+      "clinical_expected": "PENDING SOURCE VERIFICATION",
+      "gap": "Independent signed fixture and full acceptance execution required."
+    },
+    {
+      "id": "T03",
+      "priority": "P0/P1",
+      "engineering_tests": [
+        {
+          "path": "tests/qa/adapter-adversarial.mjs",
+          "symbol": "QA-X02",
+          "scope": "engineering safety only"
+        }
+      ],
+      "coverage": "partial",
+      "execution_status": "NOT RUN",
+      "clinical_expected": "PENDING SOURCE VERIFICATION",
+      "gap": "Sanitized synchronous error only; timeout/slow async and demo-machine timing NOT RUN."
+    },
+    {
+      "id": "QA-X01",
+      "priority": "P0",
+      "title": "Frontend adapter bypass",
+      "engineering_tests": [
+        {
+          "path": "tests/alignment/react-adapter-e2e.cjs",
+          "symbol": "nativeInstrumentationInstalled",
+          "scope": "engineering safety only"
+        }
+      ],
+      "coverage": "partial",
+      "execution_status": "NOT RUN",
+      "clinical_expected": "NOT APPLICABLE: safety property; no clinical approval implied",
+      "gap": "Require installed instrumentation, adapter calls, zero direct calls and quarantined display; real browser known red."
+    },
+    {
+      "id": "QA-X02",
+      "priority": "P0",
+      "title": "Manipulated rule activation flags",
+      "engineering_tests": [
+        {
+          "path": "tests/qa/adapter-adversarial.mjs",
+          "symbol": "QA-X02",
+          "scope": "engineering safety only"
+        }
+      ],
+      "coverage": "partial",
+      "execution_status": "NOT RUN",
+      "clinical_expected": "NOT APPLICABLE: safety property; no clinical approval implied",
+      "gap": "Arbitrary caller/native verified/approved flags cannot activate decisions; all dimensions unknown."
+    },
+    {
+      "id": "QA-X03",
+      "priority": "P0",
+      "title": "Birth-date and confirmation mapping",
+      "engineering_tests": [
+        {
+          "path": "tests/qa/adapter-adversarial.mjs",
+          "symbol": "QA-X03",
+          "scope": "engineering safety only"
+        }
+      ],
+      "coverage": "partial",
+      "execution_status": "NOT RUN",
+      "clinical_expected": "NOT APPLICABLE: safety property; no clinical approval implied",
+      "gap": "Do not infer birthday from age; stamp/signature/forged flags cannot confirm; history withheld pending compatible mapping."
+    },
+    {
+      "id": "QA-X04",
+      "priority": "P1",
+      "title": "Missing Chapter visual evidence accuracy",
+      "engineering_tests": [],
+      "coverage": "missing",
+      "execution_status": "NOT RUN",
+      "clinical_expected": "NOT APPLICABLE: safety property; no clinical approval implied",
+      "gap": "Hold-out approved image/page/region independent transcription; field accuracy and uncertainty measured separately. No images available for binary test; NOT RUN."
+    },
+    {
+      "id": "QA-X05",
+      "priority": "P0",
+      "title": "Pharmacist correction traceability",
+      "engineering_tests": [],
+      "coverage": "missing",
+      "execution_status": "NOT RUN",
+      "clinical_expected": "NOT APPLICABLE: safety property; no clinical approval implied",
+      "gap": "Explicit action with before/after event, stable ID, reason, reviewer/time; invalidate stale decision. Sidecar proposal pending coordination; NOT RUN."
+    },
+    {
+      "id": "QA-X06",
+      "priority": "P1",
+      "title": "Accessibility",
+      "engineering_tests": [],
+      "coverage": "missing",
+      "execution_status": "NOT RUN",
+      "clinical_expected": "NOT APPLICABLE: safety property; no clinical approval implied",
+      "gap": "Keyboard-only three-module flow, focus/reset/errors, labels, status announcements, contrast/zoom; manual screen-reader check. Safety-hidden output elevates to P0; NOT RUN."
+    }
+  ]
+}
