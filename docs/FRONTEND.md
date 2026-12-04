@@ -42,6 +42,7 @@ Checks: `npm --prefix frontend test` (engine accuracy + frontend tests), `npm --
 ## Decisions (proposed unless stated)
 | Decision | Why |
 |---|---|
+| **Decided by the team (04.12.2026): the JavaScript engine in engine/ is the rules engine of the system** | It holds all rules, every quote is verified against D01–D05 (61/61), 512 accuracy checks pass, it runs offline in the browser. Other parts (Python tools, contracts, CI) should feed or check it, not repeat its rules |
 | Frontend on the React/Vite foundation (approved by user) | Shared stack and review flow |
 | Team engine kept in engine/ as the single decision source; frontend loads it unchanged from source | One source of truth; no decision logic in components |
 | UI consumes the engine's native output, not schemas/v1 | Mapping is regulatory interpretation → backend owner (see PR #3 comment) |
