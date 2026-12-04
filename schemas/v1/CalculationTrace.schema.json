@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gsk-vaccine-navigator.invalid/schemas/v1/CalculationTrace.schema.json",
+  "title": "CalculationTrace",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "trace_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "assessment_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "rule_set_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "step_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "dimension": {
+            "type": "string",
+            "enum": [
+              "clinical",
+              "cantonal",
+              "insurance",
+              "safety"
+            ]
+          },
+          "input_fields": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true
+          },
+          "evaluated_rule_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true
+          },
+          "citation_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true
+          },
+          "result": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "step_id",
+          "dimension",
+          "input_fields",
+          "evaluated_rule_ids",
+          "citation_ids",
+          "result",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "citations": {
+      "type": "array",
+      "items": {
+        "$ref": "https://gsk-vaccine-navigator.invalid/schemas/v1/EvidenceCitation.schema.json"
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "trace_id",
+    "assessment_date",
+    "rule_set_version",
+    "steps",
+    "citations"
+  ],
+  "additionalProperties": false
+}

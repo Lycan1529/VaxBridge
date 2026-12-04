@@ -44,3 +44,22 @@ tmp/
 *.tmp
 *.swp
 *~
+
+# Restricted source pack and patient/booklet artifacts: never version contents
+/data/raw/*
+!/data/raw/.gitkeep
+/data/processed/*
+!/data/processed/.gitkeep
+/data/metadata/*
+!/data/metadata/.gitkeep
+*.pdf
+*.xlsx
+*.xls
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.tif
+*.tiff
+*.heic
+frontend/*.tsbuildinfo

@@ -1,0 +1,210 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gsk-vaccine-navigator.invalid/schemas/v1/SafetyDecision.schema.json",
+  "title": "SafetyDecision",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "decision": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "clear",
+            "review_required",
+            "escalate",
+            "unknown",
+            "contradictory"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "missing_information": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "provenance": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "rule_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "source_id": {
+                "type": "string",
+                "enum": [
+                  "D01",
+                  "D02",
+                  "D03",
+                  "D04",
+                  "D05",
+                  "T01"
+                ]
+              },
+              "supporting_passage": {
+                "type": "string",
+                "minLength": 1
+              },
+              "document_version": {
+                "type": "string",
+                "minLength": 1
+              },
+              "document_date": {
+                "type": "string",
+                "format": "date"
+              },
+              "locator": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "page": {
+                        "type": "integer",
+                        "minimum": 1
+                      }
+                    },
+                    "required": [
+                      "page"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "worksheet": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "cell_range": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "worksheet",
+                      "cell_range"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              },
+              "effective_from": {
+                "type": "string",
+                "format": "date"
+              },
+              "effective_until": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "verification_status": {
+                "type": "string",
+                "enum": [
+                  "unverified",
+                  "verified",
+                  "rejected"
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1
+              },
+              "missing_information": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "rule_id",
+              "source_id",
+              "supporting_passage",
+              "document_version",
+              "document_date",
+              "locator",
+              "effective_from",
+              "effective_until",
+              "verification_status",
+              "reason",
+              "missing_information"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "status",
+        "reason",
+        "missing_information",
+        "provenance"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": [
+                  "clear",
+                  "review_required",
+                  "escalate"
+                ]
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "provenance": {
+                "minItems": 1,
+                "items": {
+                  "properties": {
+                    "verification_status": {
+                      "const": "verified"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "escalation_reasons": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "decision",
+    "escalation_reasons"
+  ],
+  "additionalProperties": false
+}

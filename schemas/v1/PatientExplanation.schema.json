@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gsk-vaccine-navigator.invalid/schemas/v1/PatientExplanation.schema.json",
+  "title": "PatientExplanation",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "assessment_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "language": {
+      "type": "string",
+      "enum": [
+        "de",
+        "fr"
+      ]
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1
+    },
+    "statements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "dimension": {
+            "type": "string",
+            "enum": [
+              "clinical",
+              "cantonal_permission",
+              "medical_order",
+              "doctor_required",
+              "insurance",
+              "safety"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1
+          },
+          "trace_step_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "dimension",
+          "text",
+          "trace_step_ids"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "uncertainties": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "validation_status": {
+      "type": "string",
+      "enum": [
+        "draft",
+        "validated"
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "assessment_id",
+    "language",
+    "summary",
+    "statements",
+    "uncertainties",
+    "validation_status"
+  ],
+  "additionalProperties": false
+}

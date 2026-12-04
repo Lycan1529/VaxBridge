@@ -1,31 +1,32 @@
-# Startup Technical Kit
-A stack-neutral, reusable kit for a time-boxed founder simulator. No startup concept or application code is preselected.
+# GSK Vaccine Navigator
+Engineering foundation for GSK × START Hack League Zurich 2026. A multilingual vaccination decision-support prototype for Swiss pharmacists.
 
-## Start here
-1. Confirm event rules on AI, templates, external services and deployment.
-2. Agree with the team on the customer, problem and one demo journey. Complete docs/PRODUCT.md and docs/MVP.md.
-3. Record time budget, owners and acceptance criteria in docs/TASKS.md.
-4. Choose the smallest suitable stack in docs/ARCHITECTURE.md; sketch the journey using templates/FIGMA-BRIEF.md.
-5. Give Codex the prompt in templates/AI-PROMPTS.md. Keep AGENTS.md at the repository root.
-6. Build one vertical slice, test it using docs/TESTING.md, then decide whether to deploy using docs/DEPLOYMENT.md.
-7. Rehearse the demo using docs/DEMO.md. Record decisions in docs/DECISIONS.md.
+**Foundation only. No clinical recommendations, verified rules, OCR or insurance decisions are implemented. Never use this scaffold for patient care.**
 
-## Suggested timebox (adjust to actual event)
-| Stage | Share |
-|---|---:|
-| Align on problem and MVP | 15% |
-| Sketch and architecture | 15% |
-| Build | 40% |
-| Test and stabilize | 15% |
-| Demo and pitch rehearsal | 15% |
+## Quick start
+Requires Node.js 22.12+ and Python 3.12+. Run from the repository root:
+```sh
+npm --prefix frontend ci
+npm --prefix frontend run dev -- --host 127.0.0.1
+```
+Open the local Vite URL. The shell presents the three planned modules in German or French; it does not collect patient data.
 
-## Build strategy
-Default to a responsive web prototype if appropriate; choose a different medium if the concept requires it. Use mock data honestly; add backend/auth only when central to the value proposition. No payments or production personal data by default. If deployment fails, run locally and keep screenshots or a recorded demo as fallback.
+## Validation
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements-dev.txt
+.venv/bin/python scripts/validate_contracts.py
+.venv/bin/python -m pytest
+npm --prefix frontend run test
+npm --prefix frontend run build
+```
+No backend server, database, external AI call or paid service is required. Python is used for offline schema tooling only, not approved patient processing. See [architecture](docs/ARCHITECTURE.md).
 
-## Repository setup
+## Scope and navigation
+- [Requirements](docs/REQUIREMENTS.md): three modules, eight vaccine categories, judging priorities.
+- [Contracts](schemas/README.md) and [rules specification](docs/RULES_SPEC.md): versioned interfaces, explicit unknowns and evidence.
+- [Safety](docs/SAFETY.md), [sources](docs/DATA_SOURCES.md), [open questions](docs/OPEN_QUESTIONS.md).
+- [Tasks](docs/TASKS.md), [test evidence](docs/TESTING.md), [decisions](docs/DECISION_LOG.md), [demo plan](docs/DEMO_PLAN.md).
+- Existing kit templates and deployment guidance are retained. Product and MVP documents point to the task-specific requirements.
 
-Clone the private repository and open the checkout in your editor. The kit has no runtime dependencies until the team selects a stack. Follow [CONTRIBUTING.md](CONTRIBUTING.md) for branches and reviews and [SECURITY.md](SECURITY.md) for credential handling.
-
-- [docs/](docs/) contains the working product, MVP, architecture, task, testing, deployment, demo, and decision documents.
-- [templates/](templates/) contains reusable AI prompts and a Figma brief.
-- [.github/](.github/) contains issue and pull request templates.
+Keep repository private. Restricted data and fictional booklet images must never be committed. Data pack ingestion, clinical rule implementation, patient processing and deployment remain gated by the documented clarifications.

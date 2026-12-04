@@ -1,13 +1,13 @@
 # Team execution board
-Timebox: TBD | Technical coordinator: TBD
+Event timebox and named owners: pending team assignment. Four workstreams are proposals, not assignments to people.
 
-| ID | Task | Owner | Dependency | Estimate | Status | Evidence |
-|---|---|---|---|---|---|---|
-| T1 | Approve core journey | Team | None | TBD | Todo | |
-| T2 | Sketch UI and states | TBD | T1 | TBD | Todo | |
-| T3 | Scaffold chosen stack | TBD | T1 | TBD | Todo | |
-| T4 | Build vertical slice | TBD | T2/T3 | TBD | Todo | |
-| T5 | Test and stabilize | TBD | T4 | TBD | Todo | |
-| T6 | Rehearse demo | Team | T5 | TBD | Todo | |
+| ID | Workstream | Owner | Dependency | Acceptance | Status |
+|---|---|---|---|---|---|
+| F01 | Foundation | Codex | Supplied Task 01 | Scaffold, contracts, tests, docs | Review |
+| G01 | Competition/privacy/source clearance | Team lead (unassigned) | Mentor | Resolve OPEN_QUESTIONS and instruction ending | Blocked |
+| W1 | Sources and deterministic clinical/safety rules | Member 1 (unassigned) | G01 | Verified sources; eight categories; escalation and traces | Blocked |
+| W2 | Cantonal and federal insurance | Member 2 (unassigned) | G01 | 208 unique combinations; date-effective coverage | Blocked |
+| W3 | Counter Assistant and bilingual explainer | Member 3 (unassigned) | Shared schemas / reviewed rules | Independent outputs; same de/fr assessment | Todo |
+| W4 | Booklet correction and integration QA | Member 4 (unassigned) | G01 / shared rules | Confirmed synthetic entries; regression and performance evidence | Blocked |
 
-Statuses: Todo / Doing / Blocked / Review / Done. One owner per task. Keep a short team sync after MVP agreement and before demo freeze. If blocked, record the fallback and move to a useful task. Avoid multiple people editing the same files simultaneously.
+Coordinate shared contract edits with all consumers. Integration order: approve contracts → review sources → implement deterministic rules → wire structured context → bilingual output → corrected booklet input → accuracy/safety/performance/demo checks. Do not claim end-to-end clinical functionality from foundation tests.

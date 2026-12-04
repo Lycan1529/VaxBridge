@@ -1,0 +1,249 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gsk-vaccine-navigator.invalid/schemas/v1/PatientContext.schema.json",
+  "title": "PatientContext",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "context_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "assessment_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "age_years": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "const": "known"
+            },
+            "value": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 130
+            }
+          },
+          "required": [
+            "state",
+            "value"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "type": "string",
+              "enum": [
+                "unknown",
+                "missing",
+                "contradictory"
+              ]
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "state",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "canton": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "const": "known"
+            },
+            "value": {
+              "type": "string",
+              "enum": [
+                "AG",
+                "AI",
+                "AR",
+                "BE",
+                "BL",
+                "BS",
+                "FR",
+                "GE",
+                "GL",
+                "GR",
+                "JU",
+                "LU",
+                "NE",
+                "NW",
+                "OW",
+                "SG",
+                "SH",
+                "SO",
+                "SZ",
+                "TG",
+                "TI",
+                "UR",
+                "VD",
+                "VS",
+                "ZG",
+                "ZH"
+              ]
+            }
+          },
+          "required": [
+            "state",
+            "value"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "type": "string",
+              "enum": [
+                "unknown",
+                "missing",
+                "contradictory"
+              ]
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "state",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "pregnancy": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "const": "known"
+            },
+            "value": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "state",
+            "value"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "type": "string",
+              "enum": [
+                "unknown",
+                "missing",
+                "contradictory"
+              ]
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "state",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "risk_factors": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "const": "known"
+            },
+            "value": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "state",
+            "value"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "type": "string",
+              "enum": [
+                "unknown",
+                "missing",
+                "contradictory"
+              ]
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "state",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "vaccination_history_status": {
+      "type": "string",
+      "enum": [
+        "known",
+        "unknown",
+        "missing",
+        "contradictory"
+      ]
+    },
+    "vaccinations": {
+      "type": "array",
+      "items": {
+        "$ref": "https://gsk-vaccine-navigator.invalid/schemas/v1/VaccinationEvent.schema.json"
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "context_id",
+    "assessment_date",
+    "age_years",
+    "canton",
+    "pregnancy",
+    "risk_factors",
+    "vaccination_history_status",
+    "vaccinations"
+  ],
+  "additionalProperties": false
+}

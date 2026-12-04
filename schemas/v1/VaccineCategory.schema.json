@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gsk-vaccine-navigator.invalid/schemas/v1/VaccineCategory.schema.json",
+  "title": "VaccineCategory",
+  "type": "string",
+  "enum": [
+    "influenza",
+    "covid_19",
+    "tbe",
+    "herpes_zoster",
+    "dtp_polio_booster",
+    "pneumococcal",
+    "meningococcal",
+    "rsv"
+  ]
+}
