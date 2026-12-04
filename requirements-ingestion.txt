@@ -1,0 +1,3 @@
+# Local document ingestion only; no runtime patient server.
+openpyxl==3.1.5
+pypdf==6.7.5
