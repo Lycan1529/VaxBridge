@@ -1,25 +1,100 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { App } from './App';
 
-describe('foundation safety and language', () => {
-  it('clearly identifies all three modules as planned, with no patient inputs', () => {
-    render(<App />);
-    expect(screen.getByRole('status')).toHaveTextContent('Keine medizinischen Empfehlungen');
-    expect(screen.getAllByRole('article')).toHaveLength(3);
-    expect(screen.getAllByText('Geplant')).toHaveLength(3);
-    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+const verdicts = () => Array.from(document.querySelectorAll<HTMLElement>('[data-verdict]')).map(e => e.dataset.verdict);
+const statuses = () => Array.from(document.querySelectorAll<HTMLElement>('[data-status]')).map(e => e.dataset.status);
+
+function gskExample() {
+  render(<App />);
+  fireEvent.change(screen.getByLabelText('Datum'), { target: { value: '2027-01-15' } });
+  fireEvent.change(screen.getByRole('spinbutton'), { target: { value: '55' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Grippe (Influenza)' }));
+  fireEvent.click(screen.getByRole('button', { name: /Herpes Zoster/ }));
+}
+
+describe('counter assistant', () => {
+  it('asks instead of guessing for the GSK example (55, flu + shingles)', () => {
+    gskExample();
+    expect(verdicts()).toEqual(['NEED_INFO', 'NEED_INFO']);
+    expect(screen.getByRole('group', { name: /Offene Fragen/ })).toBeInTheDocument();
   });
-  it('switches all module labels and safety text to French, then back', () => {
-    render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: 'Français' }));
+
+  it('gives the engine verdicts once the questions are answered', () => {
+    gskExample();
+    for (let i = 0; i < 5 && document.querySelector('.question'); i++) {
+      fireEvent.click(within(document.querySelector<HTMLElement>('.question')!).getByRole('button', { name: 'Nein' }));
+    }
+    expect(verdicts()).toEqual(['GIVE_SELFPAY', 'NOT_RECOMMENDED']);
+  });
+
+  it('shows the same decisions in German, French and English', () => {
+    gskExample();
+    const de = verdicts();
+    const deCites = Array.from(document.querySelectorAll('.cite summary')).length;
+    fireEvent.click(screen.getByRole('button', { name: 'FR' }));
     expect(document.documentElement.lang).toBe('fr');
-    expect(screen.getByRole('button', { name: 'Français' })).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByRole('status')).toHaveTextContent('Aucune recommandation médicale');
-    expect(screen.getByRole('heading', { name: 'Assistant au comptoir' })).toBeInTheDocument();
-    expect(screen.getAllByText('Prévu')).toHaveLength(3);
-    fireEvent.click(screen.getByRole('button', { name: 'Deutsch' }));
-    expect(document.documentElement.lang).toBe('de');
-    expect(screen.getByRole('status')).toHaveTextContent('Nicht für die Patientenversorgung');
+    expect(verdicts()).toEqual(de);
+    expect(document.querySelectorAll('.cite summary').length).toBe(deCites);
+    fireEvent.click(screen.getByRole('button', { name: 'EN' }));
+    expect(verdicts()).toEqual(de);
+  });
+
+  it('opens a citation with document, page and the original quote', () => {
+    gskExample();
+    const chip = document.querySelector<HTMLElement>('.cite summary')!;
+    fireEvent.click(chip);
+    const body = chip.parentElement!.querySelector('.cite-body')!;
+    expect(body.textContent).toMatch(/Seite \d+/);
+    expect(body.querySelector('blockquote')?.textContent).toMatch(/^«.+»$/);
+  });
+
+  it('"New patient" wipes the consultation', () => {
+    gskExample();
+    fireEvent.click(screen.getByRole('button', { name: 'Neue Person' }));
+    expect(verdicts()).toEqual([]);
+    expect(screen.getByRole('spinbutton')).toHaveValue(null);
+  });
+});
+
+describe('booklet reader', () => {
+  function openBooklet(id: string) {
+    render(<App />);
+    fireEvent.click(screen.getByRole('tab', { name: 'Impfausweis' }));
+    fireEvent.change(screen.getByRole('combobox', { name: 'Impfausweis' }), { target: { value: id } });
+  }
+
+  it('does not use an uncertain entry until the pharmacist reviews it (B1)', () => {
+    openBooklet('B1');
+    expect(screen.getByText(/müssen geprüft werden/)).toBeInTheDocument();
+    expect(statuses()).toEqual([]);
+    const row = document.querySelector<HTMLElement>('tr.needs-review')!;
+    fireEvent.click(within(row).getByRole('button', { name: 'Bestätigen' }));
+    expect(screen.getByText('Alle unsicheren Einträge sind geprüft.')).toBeInTheDocument();
+    expect(statuses()).toHaveLength(8);
+  });
+
+  it('never fills in an unreadable entry and shows the engine statuses (B4)', () => {
+    openBooklet('B4');
+    const row = document.querySelector<HTMLElement>('tr.needs-review')!;
+    expect(within(row).getByText('Nicht lesbar')).toBeInTheDocument();
+    fireEvent.click(within(row).getByRole('button', { name: 'Bestätigen' }));
+    // engine order: influenza, covid19, tbe, zoster, dtp, pneumo, meningo, rsv (reference date 2026-12-05)
+    expect(statuses()).toEqual(['NOT_ROUTINE', 'NOT_ROUTINE', 'CATCH_UP', 'NOT_ROUTINE', 'BOOSTER_DUE', 'NOT_ROUTINE', 'NOT_ROUTINE', 'NOT_ROUTINE']);
+    expect(screen.getByText(/Eintrag nicht sicher lesbar/)).toBeInTheDocument();
+  });
+
+  it('flags year-only dates and entries without a stamp (B3)', () => {
+    openBooklet('B3');
+    expect(screen.getAllByText('Nur Jahr').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Ohne Stempel').length).toBeGreaterThan(0);
+  });
+});
+
+describe('patient explainer', () => {
+  it('stays closed while the assessment has open questions', () => {
+    gskExample();
+    fireEvent.click(screen.getByRole('tab', { name: 'Patienten-Info' }));
+    expect(screen.getByText(/noch nicht vollständig/)).toBeInTheDocument();
   });
 });
