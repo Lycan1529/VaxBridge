@@ -1,6 +1,11 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { App } from './App';
+
+// OCR runs in a Web Worker in the browser; in tests it is replaced by fixed text lines.
+vi.mock('./features/booklet/ocr', () => ({
+  readBookletPhoto: vi.fn(async () => ['Impfausweis Tetanus', '14.09.2006 Boostrix Polio', '?.06.2013 Dukor.. 2x']),
+}));
 
 const verdicts = () => Array.from(document.querySelectorAll<HTMLElement>('[data-verdict]')).map(e => e.dataset.verdict);
 const statuses = () => Array.from(document.querySelectorAll<HTMLElement>('[data-status]')).map(e => e.dataset.status);
@@ -118,6 +123,32 @@ describe('booklet reader', () => {
     openBooklet('B3');
     expect(screen.getAllByText('Nur Jahr').length).toBeGreaterThan(0);
     expect(screen.getAllByText('Ohne Stempel').length).toBeGreaterThan(0);
+  });
+});
+
+describe('booklet photo reading', () => {
+  it('turns photo text into unconfirmed rows that block the status until reviewed', async () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('tab', { name: 'Impfausweis' }));
+    fireEvent.change(screen.getByLabelText('Geburtsdatum'), { target: { value: '1981-01-23' } });
+    globalThis.URL.createObjectURL = vi.fn(() => 'blob:photo');
+    globalThis.URL.revokeObjectURL = vi.fn();
+    const file = new File(['x'], 'booklet.png', { type: 'image/png' });
+    fireEvent.change(screen.getByLabelText('Foto des Impfausweises'), { target: { files: [file] } });
+    fireEvent.click(screen.getByRole('button', { name: 'Foto lesen (auf dem Gerät)' }));
+    expect(await screen.findByText(/3 Zeile\(n\) erkannt/)).toBeInTheDocument();
+    const rows = document.querySelectorAll<HTMLElement>('table.entries tbody tr');
+    expect(rows).toHaveLength(3);
+    expect(Array.from(rows).every(r => within(r).queryByText('Aus Foto gelesen') && within(r).queryByText('Ohne Stempel'))).toBe(true);
+    expect(statuses()).toEqual([]);
+    expect(screen.getByText(/3 Eintrag\/Einträge müssen geprüft werden/)).toBeInTheDocument();
+    // header row: delete; product row: confirm; faded row: cannot be read
+    fireEvent.click(within(rows[0]).getByRole('button', { name: 'Löschen' }));
+    let left = document.querySelectorAll<HTMLElement>('table.entries tbody tr');
+    fireEvent.click(within(left[0]).getByRole('button', { name: 'Bestätigen' }));
+    left = document.querySelectorAll<HTMLElement>('table.entries tbody tr');
+    fireEvent.click(within(left[1]).getByRole('button', { name: 'Nicht lesbar' }));
+    expect(statuses()).toHaveLength(8);
   });
 });
 

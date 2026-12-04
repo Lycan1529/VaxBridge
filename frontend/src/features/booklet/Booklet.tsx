@@ -4,11 +4,13 @@ import { DEMO_BOOKLETS, engine, KNOWN_PRODUCT_NAMES, safely, swissDate, t } from
 import type { BookletEntry, BookletResult, Lang } from '../../integration/types';
 import { fill, UI_TEXT } from '../../i18n/ui';
 import type { BookletState, ReviewEntry, Settings } from '../../state';
-import { flagsFor, fromReader, needsReview, newPharmacistEntry, recognised, toEngineEntries, type Flag } from './review';
+import { flagsFor, fromPhoto, fromReader, needsReview, newPharmacistEntry, recognised, toEngineEntries, type Flag } from './review';
+import { extractCandidates } from './extract';
+import { readBookletPhoto } from './ocr';
 
-const FLAG_TEXT: Record<Flag, 'flagConfirmed' | 'flagUncertain' | 'flagUnreadable' | 'flagYearOnly' | 'flagDuplicate' | 'flagUnverified' | 'flagUnrecognised' | 'flagPharmacist' | 'flagTravel'> = {
-  confirmed: 'flagConfirmed', uncertain: 'flagUncertain', unreadable: 'flagUnreadable', yearOnly: 'flagYearOnly', duplicate: 'flagDuplicate',
-  unverified: 'flagUnverified', unrecognised: 'flagUnrecognised', pharmacist: 'flagPharmacist', travel: 'flagTravel',
+const FLAG_TEXT: Record<Flag, 'flagConfirmed' | 'flagUncertain' | 'flagUnreadable' | 'flagYearOnly' | 'flagNoDate' | 'flagDuplicate' | 'flagUnverified' | 'flagUnrecognised' | 'flagPharmacist' | 'flagPhoto' | 'flagTravel'> = {
+  confirmed: 'flagConfirmed', uncertain: 'flagUncertain', unreadable: 'flagUnreadable', yearOnly: 'flagYearOnly', noDate: 'flagNoDate', duplicate: 'flagDuplicate',
+  unverified: 'flagUnverified', unrecognised: 'flagUnrecognised', pharmacist: 'flagPharmacist', photo: 'flagPhoto', travel: 'flagTravel',
 };
 const PAGES = ['dtp', 'influenza', 'tbe', 'mmr', 'other'] as const;
 const VERIFIED = ['stamp', 'signature', 'none', 'patient_report', 'copied'] as const;
@@ -19,6 +21,7 @@ export function Booklet({ lang, booklet, settings, onChange, onCanton, onUseInCo
   onChange: (b: BookletState) => void; onCanton: (c: string) => void; onUseInCounter: (entries: BookletEntry[]) => void;
 }) {
   const u = UI_TEXT[lang];
+  const [ocr, setOcr] = useState<{ state: 'idle' | 'reading' | 'done' | 'failed'; progress: number; found: number }>({ state: 'idle', progress: 0, found: 0 });
   const pending = booklet.entries.filter(needsReview);
   const ready = pending.length === 0 && booklet.entries.length > 0 && !!booklet.birthDate;
 
@@ -28,10 +31,23 @@ export function Booklet({ lang, booklet, settings, onChange, onCanton, onUseInCo
 
   const loadSource = (source: string) => {
     if (booklet.photoUrl) URL.revokeObjectURL(booklet.photoUrl);
-    if (source === 'empty') { onChange({ source, label: '', birthDate: '', entries: [], photoUrl: null }); return; }
+    setOcr({ state: 'idle', progress: 0, found: 0 });
+    if (source === 'empty') { onChange({ source, label: '', birthDate: '', entries: [], photoUrl: null, photo: null }); return; }
     const d = DEMO_BOOKLETS[source];
     onCanton(d.canton);
-    onChange({ source, label: `${source} · ${d.patient}`, birthDate: d.birthDate, entries: fromReader(d.entries), photoUrl: null });
+    onChange({ source, label: `${source} · ${d.patient}`, birthDate: d.birthDate, entries: fromReader(d.entries), photoUrl: null, photo: null });
+  };
+  const readPhoto = async () => {
+    if (!booklet.photo) return;
+    setOcr({ state: 'reading', progress: 0, found: 0 });
+    try {
+      const lines = await readBookletPhoto(booklet.photo, p => setOcr(o => ({ ...o, progress: p })));
+      const found = fromPhoto(extractCandidates(lines, +settings.date.slice(0, 4)));
+      onChange({ ...booklet, entries: [...booklet.entries, ...found] });
+      setOcr({ state: 'done', progress: 1, found: found.length });
+    } catch {
+      setOcr({ state: 'failed', progress: 0, found: 0 });
+    }
   };
   const updateEntry = (id: number, patch: Partial<ReviewEntry>) =>
     onChange({ ...booklet, entries: booklet.entries.map(e => e.id === id ? { ...e, ...patch } : e) });
@@ -53,7 +69,8 @@ export function Booklet({ lang, booklet, settings, onChange, onCanton, onUseInCo
         <input type="file" accept="image/*" onChange={e => {
           const file = e.target.files?.[0];
           if (booklet.photoUrl) URL.revokeObjectURL(booklet.photoUrl);
-          onChange({ ...booklet, photoUrl: file ? URL.createObjectURL(file) : null });
+          onChange({ ...booklet, photoUrl: file ? URL.createObjectURL(file) : null, photo: file ?? null });
+          setOcr({ state: 'idle', progress: 0, found: 0 });
           e.target.value = '';
         }} />
       </label>
@@ -61,7 +78,13 @@ export function Booklet({ lang, booklet, settings, onChange, onCanton, onUseInCo
     <p className="hint">{u.photoHint}</p>
     {booklet.photoUrl && <figure className="photo">
       <img src={booklet.photoUrl} alt={u.photo} />
-      <button type="button" className="link" onClick={() => { URL.revokeObjectURL(booklet.photoUrl!); onChange({ ...booklet, photoUrl: null }); }}>{u.photoRemove}</button>
+      <div className="photo-actions">
+        <button type="button" className="primary" disabled={ocr.state === 'reading'} onClick={readPhoto}>{u.readPhoto}</button>
+        <button type="button" className="link" onClick={() => { URL.revokeObjectURL(booklet.photoUrl!); onChange({ ...booklet, photoUrl: null, photo: null }); setOcr({ state: 'idle', progress: 0, found: 0 }); }}>{u.photoRemove}</button>
+      </div>
+      {ocr.state === 'reading' && <p role="status"><progress max={1} value={ocr.progress} aria-label={u.readingPhoto} /> {u.readingPhoto} {Math.round(ocr.progress * 100)} %</p>}
+      {ocr.state === 'done' && <p role="status" className="gate ok">{fill(u.photoRead, { n: ocr.found })}</p>}
+      {ocr.state === 'failed' && <p role="alert" className="gate">{u.photoFailed}</p>}
     </figure>}
 
     <h3>{u.entries}</h3>
@@ -90,28 +113,31 @@ function EntryRow({ e, all, lang, onUpdate, onRemove }: {
   const [editing, setEditing] = useState(false);
   const [date, setDate] = useState(e.date);
   const [product, setProduct] = useState(e.product);
+  const [verified, setVerified] = useState<BookletEntry['verified']>(e.verified ?? 'stamp');
   const flags = flagsFor(e, all);
   const hit = recognised(e);
   const blocking = needsReview(e);
   const validEdit = DATE_RE.test(date) && product.trim().length > 0;
   return <tr className={blocking ? 'needs-review' : e.legible === false ? 'unreadable' : ''}>
-    <td>{editing ? <input aria-label={u.entryDate} value={date} placeholder="YYYY-MM-DD" onChange={x => setDate(x.target.value)} /> : swissDate(e.date)}</td>
+    <td>{editing ? <input aria-label={u.entryDate} value={date} placeholder="YYYY-MM-DD" onChange={x => setDate(x.target.value)} /> : (swissDate(e.date) || '—')}</td>
     <td>{editing
       ? <input aria-label={u.entryProduct} list="known-products" value={product} onChange={x => setProduct(x.target.value)} />
       : <>{e.legible === false ? '—' : e.product || '—'}{hit && <div className="sub">{u.recognisedAs} {hit.product.antigens.join(' + ')}</div>}</>}</td>
     <td className="raw">{e.raw}</td>
-    <td>{e.verified ? u.verifiedOpt[e.verified] : '—'}</td>
+    <td>{editing
+      ? <select aria-label={u.entryVerified} value={verified} onChange={x => setVerified(x.target.value as BookletEntry['verified'])}>{VERIFIED.map(v => <option key={v} value={v}>{u.verifiedOpt[v]}</option>)}</select>
+      : e.verified ? u.verifiedOpt[e.verified] : '—'}</td>
     <td><span className="flags">{flags.map(f => <span key={f} className={`flag flag-${f}`}>{u[FLAG_TEXT[f]]}</span>)}</span></td>
     <td className="actions">
       {editing ? <>
-        <button type="button" disabled={!validEdit} onClick={() => { onUpdate({ date, product: product.trim(), legible: true, reviewed: true }); setEditing(false); }}>{u.save}</button>
-        <button type="button" onClick={() => { setDate(e.date); setProduct(e.product); setEditing(false); }}>{u.cancel}</button>
+        <button type="button" disabled={!validEdit} onClick={() => { onUpdate({ date, product: product.trim(), verified, legible: true, reviewed: true }); setEditing(false); }}>{u.save}</button>
+        <button type="button" onClick={() => { setDate(e.date); setProduct(e.product); setVerified(e.verified ?? 'stamp'); setEditing(false); }}>{u.cancel}</button>
       </> : <>
-        {blocking && e.legible !== false && hit && <button type="button" onClick={() => onUpdate({ legible: true, reviewed: true })}>{u.confirm}</button>}
+        {blocking && e.legible !== false && hit && e.date && <button type="button" onClick={() => onUpdate({ legible: true, reviewed: true })}>{u.confirm}</button>}
         <button type="button" onClick={() => setEditing(true)}>{u.correct}</button>
         {e.legible !== false && <button type="button" onClick={() => onUpdate({ legible: false, reviewed: true })}>{u.cantRead}</button>}
         {blocking && e.legible === false && <button type="button" onClick={() => onUpdate({ reviewed: true })}>{u.confirm}</button>}
-        {e.origin === 'pharmacist' && <button type="button" onClick={onRemove}>{u.delete}</button>}
+        {e.origin !== 'reader' && <button type="button" onClick={onRemove}>{u.delete}</button>}
       </>}
     </td>
   </tr>;

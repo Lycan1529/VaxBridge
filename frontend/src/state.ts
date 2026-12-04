@@ -15,7 +15,7 @@ export interface Patient {
 export interface ReviewEntry extends BookletEntry {
   id: number;
   reviewed: boolean;
-  origin: 'reader' | 'pharmacist';
+  origin: 'reader' | 'pharmacist' | 'photo';
 }
 
 export interface BookletState {
@@ -24,6 +24,7 @@ export interface BookletState {
   birthDate: string;
   entries: ReviewEntry[];
   photoUrl: string | null; // object URL, memory only
+  photo: Blob | null;      // the uploaded image, memory only
 }
 
 export interface Settings { canton: string; date: string }
@@ -31,7 +32,7 @@ export interface Settings { canton: string; date: string }
 export const emptyPatient = (): Patient => ({
   age: null, birthDate: null, vaccines: [], facts: { risk: {} }, history: null, historyName: null, started: Date.now(),
 });
-export const emptyBooklet = (): BookletState => ({ source: 'empty', label: '', birthDate: '', entries: [], photoUrl: null });
+export const emptyBooklet = (): BookletState => ({ source: 'empty', label: '', birthDate: '', entries: [], photoUrl: null, photo: null });
 export const defaultSettings = (): Settings => ({ canton: 'ZH', date: REFERENCE_DATE });
 
 /** Structured counter query, or null while age/vaccines are missing. */

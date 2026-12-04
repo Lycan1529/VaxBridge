@@ -115,6 +115,9 @@ legend { font-size: 13px; font-weight: 600; color: var(--muted); padding: 0; mar
 .srcline { font-size: 12px; }
 
 .photo { margin: 0; display: flex; flex-direction: column; gap: 6px; max-width: 520px; }
+.photo-actions { display: flex; align-items: center; gap: 10px; }
+.flag-noDate { background: var(--ask-bg); color: var(--ask); }
+.flag-photo { background: var(--doc-bg); color: var(--doc); }
 .photo img { max-width: 100%; border: 1px solid var(--line); border-radius: 8px; }
 .table-wrap { overflow-x: auto; }
 .entries { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid var(--line); border-radius: 10px; font-size: 14px; }
