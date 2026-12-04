@@ -1,7 +1,7 @@
 # GSK Vaccine Navigator
 Engineering foundation for GSK × START Hack League Zurich 2026. A multilingual vaccination decision-support prototype for Swiss pharmacists.
 
-**Hackathon prototype with fictional data. Decisions come from the team's rules engine (engine/); OCR is not implemented. Never use it for patient care.**
+**Foundation only. No clinical recommendations, verified rules, OCR or insurance decisions are implemented. Never use this scaffold for patient care.**
 
 ## Quick start
 Requires Node.js 22.12+ and Python 3.12+. Run from the repository root:
@@ -9,10 +9,7 @@ Requires Node.js 22.12+ and Python 3.12+. Run from the repository root:
 npm --prefix frontend ci
 npm --prefix frontend run dev -- --host 127.0.0.1
 ```
-Open the local Vite URL for development.
-
-**Offline counter build (no server):** `npm --prefix frontend run build`, then open `frontend/dist/index.html` directly in Chrome (works with Wi-Fi off). The decision engine lives in [engine/](engine/README.md); check it with `node engine/tests/run.js`.
-The app (counter assistant, booklet reader, patient info) runs in German, French and English, keeps everything in memory and sends nothing.
+Open the local Vite URL. The shell presents the three planned modules in German or French; it does not collect patient data.
 
 ## Validation
 ```sh

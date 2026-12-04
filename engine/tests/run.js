@@ -129,6 +129,14 @@ const counterCases = [
 group = 'Counter questions (incl. traps, change-one-fact, canton edge cases)';
 for (const [name, q, exp] of counterCases) check(name, verdicts(q), exp);
 
+// cantonal source quality: the tool must say when the cantonal basis is weaker and where to check
+group = 'Counter questions (incl. traps, change-one-fact, canton edge cases)';
+function notesOf(q, v) { return nav.counter(q).results.find(x => x.vaccine === v).notes.map(n => n.code); }
+check('GL flu: older cantonal text flagged', notesOf({ date: AFTER, age: 70, canton: 'GL', vaccines: ['influenza'], facts: {} }, 'influenza').includes('CANTON_OLDER_TEXT'), true);
+check('TG RSV: general cantonal text flagged', notesOf({ date: AFTER, age: 78, canton: 'TG', vaccines: ['rsv'], facts: {} }, 'rsv').includes('CANTON_GENERAL_TEXT'), true);
+check('AI flu: pharmaSuisse-only flagged', notesOf({ date: AFTER, age: 70, canton: 'AI', vaccines: ['influenza'], facts: {} }, 'influenza').includes('CANTON_PS_ONLY'), true);
+check('ZH flu: confirmed cantonal text, no source warning', notesOf({ date: AFTER, age: 70, canton: 'ZH', vaccines: ['influenza'], facts: {} }, 'influenza').filter(c => /^CANTON_/.test(c)), []);
+
 // together line
 const tog = nav.counter({ date: AFTER, age: 70, canton: 'ZH', vaccines: ['influenza', 'covid19', 'rsv'], facts: { risk: { rsv_high: true } } }).together;
 check('Flu + COVID + RSV together allowed with RSV citation', [tog.value, tog.cite.includes('coadmin_rsv')], ['yes', true]);

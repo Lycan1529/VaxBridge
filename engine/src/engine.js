@@ -373,6 +373,9 @@
         if (cov.value === 'yes') notes.push(msg('FRANCHISE_EXEMPT', {}, ['franchise']));
         if (can.differsFromPharmaSuisse) notes.push(msg('CANTON_DIFFERS', { canton: input.canton }, can.cite));
         if (/pharmaSuisse only/.test(can.confidence || '')) notes.push(msg('CANTON_PS_ONLY', { canton: input.canton }, can.cite));
+        // Cantonal table: older or general cantonal texts are less certain -> tell the pharmacist where to check.
+        if (/older cantonal text/.test(can.confidence || '')) notes.push(msg('CANTON_OLDER_TEXT', { canton: input.canton, date: can.source && can.source.date }, can.cite));
+        if (/cantonal text is general/.test(can.confidence || '')) notes.push(msg('CANTON_GENERAL_TEXT', { canton: input.canton }, can.cite));
 
         // verdict
         var verdict;

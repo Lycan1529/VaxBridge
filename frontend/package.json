@@ -10,9 +10,9 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "vitest run",
+    "test": "node ../engine/tests/run.js && vitest run",
     "test:engine": "node ../engine/tests/run.js",
-    "test:all": "npm run test:engine && npm test && npm run build"
+    "test:all": "npm test && npm run build"
   },
   "dependencies": {
     "react": "^19.2.0",
