@@ -64,10 +64,9 @@ Checks: `npm --prefix frontend test` (engine accuracy + frontend tests), `npm --
 | Source list in engine/data/rules.json against 04_Sources_metadata.xlsx | Title, publisher, version/date and URL agree for D01–D05 and T01; all retrieved 02.12.2026 (data freeze) |
 | file:// with all network blocked | Full journey OK except OCR (clear notice); 0 requests, 0 errors |
 
-Not yet tested: the real data-pack booklet scans (B1–B5), a screen reader, the presentation device. Quote check against the PDFs needs the D01–D05 files locally.
+Not yet tested: a screen reader, the presentation device.
 
 ## Open items
 - OCR is an assistant, not a reader: on real handwriting most dates must still be typed by the pharmacist. For the live demo use the B1–B5 demo booklets (instant) and show one photo of B5 (stickers) to demonstrate the review step.
-- D01–D05 PDFs to run `engine/scripts/check_quotes.py`; 04_Sources_metadata.xlsx for publication dates.
 - Patient-explainer texts on disease and side effects need reviewed sources.
 - Italian (bonus).
