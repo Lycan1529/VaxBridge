@@ -38,7 +38,7 @@ export function createControlledPatientQa({scope,catalogue,invoke,authorise=()=>
  if(scope!=='authorised_fictional_demo'||typeof invoke!=='function'||typeof authorise!=='function'||!Number.isInteger(timeout_ms)||timeout_ms<1||timeout_ms>20000||!Number.isInteger(max_concurrent)||max_concurrent<1||max_concurrent>5)throw Error('INVALID_QA_CONFIGURATION');
  const data=JSON.parse(JSON.stringify(catalogue||{})),active=new Map();
  const refs=new Map((Array.isArray(data.citations)?data.citations:[]).filter(c=>c&&isText(c.citation_id)).map(c=>[c.citation_id,c]));
- const response=(binding,reason)=>({ok:true,answerable:false,answer:'',reason,claim_ids:[],citation_ids:[],binding,personalised_output_gate:NO_GO,clinical_approval:'not_approved'});
+ const response=(binding,reason)=>({ok:true,answerable:false,answer:'',reason,claim_ids:[],citation_ids:[],channel_permissions:{local_display:true,print:false,qr:false},binding,personalised_output_gate:NO_GO,clinical_approval:'not_approved'});
  function supported(c,r){
   if(c.personalised!==false||c.content_review!=='reviewed_education'||c.language_review?.[r.language]!=='reviewed'||!isText(c.wording?.[r.language])||c.permissions?.local_display!==true||c.permissions?.external_processing!==true||!r.vaccines.includes(c.vaccine)||c.topic!==r.topic)return false;
   if(c.product_ref&&c.product_ref!==r.product_ref)return false;
@@ -71,7 +71,7 @@ export function createControlledPatientQa({scope,catalogue,invoke,authorise=()=>
    if(active.get(r.session_id)!==job||controller.signal.aborted)return response(binding,'STALE_OR_CANCELLED');
    if(raw?.answerable!==true||!Array.isArray(raw.claim_ids)||!raw.claim_ids.length||raw.claim_ids.length>8||new Set(raw.claim_ids).size!==raw.claim_ids.length)return response(binding,'UNSUPPORTED_ANSWER');
    const selected=raw.claim_ids.map(id=>eligible.find(c=>c.claim_id===id));if(selected.some(c=>!c))return response(binding,'UNSUPPORTED_ANSWER');
-   return {...response(binding,'REVIEWED_GENERAL_INFORMATION'),answerable:true,answer:selected.map(c=>c.wording[r.language]).join('\n'),claim_ids:selected.map(c=>c.claim_id),citation_ids:[...new Set(selected.flatMap(c=>c.citation_ids))],scope:'general_education_only'};
+   return {...response(binding,'REVIEWED_GENERAL_INFORMATION'),answerable:true,answer:selected.map(c=>c.wording[r.language]).join('\n'),claim_ids:selected.map(c=>c.claim_id),citation_ids:[...new Set(selected.flatMap(c=>c.citation_ids))],scope:'general_education_only',channel_permissions:{local_display:true,print:selected.every(c=>c.permissions.print===true),qr:selected.every(c=>c.permissions.qr===true)}};
   }catch{return response(binding,timedOut?'TIMEOUT':controller.signal.aborted?'STALE_OR_CANCELLED':'PROVIDER_UNAVAILABLE');}
   finally{clearTimeout(timer);controller.signal.removeEventListener('abort',abort);signal?.removeEventListener('abort',cancel);if(active.get(r.session_id)===job)active.delete(r.session_id);}
  }
