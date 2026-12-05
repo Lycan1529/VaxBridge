@@ -62,3 +62,6 @@ Eight-category private review coverage prepared: 22 disabled candidates / 24 top
 
 ## Task09D education gap handoff
 Complete product-specific FI API representations retrieved/hashed for six products; five supplied candidates reconciled into27disabled private claims. Revaxis/MenQuadfi researched separately; publication precision, current-status/availability uncertainty and PDF transport blockage explicit. Maximum-age scope guard added to existing helper. Actual reviews/permissions and integrated acceptance still block activation. See qa/TASK09D_EDUCATION_GAPS.md.
+
+## Expanded booklet dataset
+Private28image inventory prepared (12original/16added), with checksums and team-lead fictional-workflow confirmation includingR1/R2. Independent development expectations prepared; proposed9image Fenrir holdout untouched by Codex. Reservation/prior exposure, second-reader review and integrated Task04execution pending. See qa/EXPANDED_BOOKLET_DATASET.md. Education catalogue frozen; personal NO-GO unchanged.
