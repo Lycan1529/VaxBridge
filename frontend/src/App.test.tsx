@@ -313,6 +313,18 @@ describe('booklet photo reading', () => {
   });
 });
 
+describe('light and dark display', () => {
+  it('switches the page between light and dark from the header (memory only)', () => {
+    render(<App />);
+    const group = screen.getByRole('radiogroup', { name: 'Darstellung' });
+    fireEvent.click(within(group).getByRole('radio', { name: 'Dunkel' }));
+    expect(document.documentElement.dataset.theme).toBe('dark');
+    expect(within(group).getByRole('radio', { name: 'Dunkel' })).toHaveAttribute('aria-checked', 'true');
+    fireEvent.click(within(group).getByRole('radio', { name: 'Hell' }));
+    expect(document.documentElement.dataset.theme).toBe('light');
+  });
+});
+
 describe('timeline review with photos', () => {
   it('a photo row needs its place in the booklet: marked on the page, then confirmed as corrected and handed over through the timeline contract', async () => {
     render(<App />);

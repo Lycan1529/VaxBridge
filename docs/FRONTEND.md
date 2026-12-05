@@ -211,6 +211,10 @@ Switching: on with `CLAUDE_VERIFY=on` (same credentials and model as the cross-c
 questions off while keeping the cross-check. Without the laptop server the window still works, without questions.
 Infovac texts appear only where `scripts/fetch_patient_info.py` was run (not committed); English has links only.
 
+## Light / dark display (05.12.2026)
+
+A "Hell / Dunkel" switch sits in the header next to the language menu. It starts from the device setting and is kept in memory only (nothing stored). The patient window takes over the choice; print is always light.
+
 ## Vaccination timeline review ("Missing Chapter", 05.12.2026)
 
 The booklet tab now shows **"Impfverlauf prüfen"**: every extracted entry as a card on a vertical timeline, oldest

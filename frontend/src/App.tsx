@@ -8,6 +8,7 @@ import { Booklet } from './features/booklet/Booklet';
 import { Explainer } from './features/explainer/Explainer';
 import { Icon, type IconName } from './components/Icon';
 import { LangMenu } from './components/LangMenu';
+import { deviceTheme, ThemeToggle, type Theme } from './components/ThemeToggle';
 import { DateField } from './components/DateField';
 
 type Tab = 'counter' | 'booklet' | 'explainer';
@@ -24,6 +25,8 @@ export function App() {
   const results = useAssessment(patient, settings);
 
   useEffect(() => { document.documentElement.lang = lang; }, [lang]);
+  const [theme, setTheme] = useState<Theme>(deviceTheme);
+  useEffect(() => { document.documentElement.dataset.theme = theme; }, [theme]);
   useEffect(() => { const id = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(id); }, []);
 
   const newPatient = () => {
@@ -89,6 +92,7 @@ export function App() {
           <label className="ctl"><span>{u.date}</span>
             <DateField value={settings.date} required label={u.date} placeholder={u.datePlaceholder} onChange={d => d && setSettings({ ...settings, date: d })} />
           </label>
+          <ThemeToggle value={theme} onChange={setTheme} label={u.theme} light={u.themeLight} dark={u.themeDark} />
           <LangMenu value={lang} onChange={setLang} label={u.language} />
         </div>
       </header>

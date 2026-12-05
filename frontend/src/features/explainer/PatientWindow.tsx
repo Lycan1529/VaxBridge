@@ -42,6 +42,7 @@ export function openPatientWindow(title: string): { win: Window; root: HTMLEleme
     }).join('\n');
     doc.head.appendChild(style);
     doc.documentElement.lang = document.documentElement.lang;
+    if (document.documentElement.dataset.theme) doc.documentElement.dataset.theme = document.documentElement.dataset.theme;
     const vp = doc.createElement('meta'); vp.name = 'viewport'; vp.content = 'width=device-width, initial-scale=1'; vp.dataset.copied = ''; doc.head.appendChild(vp);
     doc.body.className = 'patient-window-body';
     doc.body.replaceChildren();
