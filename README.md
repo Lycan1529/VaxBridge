@@ -33,6 +33,8 @@ VaxBridge brings these elements together while preserving professional oversight
 
 ## Core Features
 
+The following describes the intended integrated demonstration scope. Individual components exist on development branches; integration and independent acceptance are still in progress.
+
 ### 01 — The Missing Chapter
 
 Transform paper vaccination booklets into temporary, interactive vaccination timelines.
@@ -43,7 +45,7 @@ Transform paper vaccination booklets into temporary, interactive vaccination tim
 - Professional confirmation, correction and rejection.
 - Explicit uncertainty and missing-information handling.
 - 30-second scan-to-timeline processing target.
-- 60-second maximum processing deadline, requiring unfinished work to stop or usable manual review to be available; actual-device verification remains pending.
+- 60-second maximum processing deadline: unfinished work must stop or provide usable manual review; actual-device verification remains pending.
 
 ### 02 — Pharmacist Copilot
 
@@ -58,14 +60,16 @@ Evidence-led vaccination decision support designed for professional consultation
 
 ### 03 — Patient Explainer
 
-Make vaccination information easier to understand during a pharmacist-led consultation. The standalone patient portal is excluded from the final integration scope.
+Make vaccination information easier to understand during a pharmacist-led consultation.
 
-- Claude-powered conversational assistance.
+- Controlled Claude-powered conversational assistance.
 - Evidence-grounded vaccination education.
 - Benefits and possible side effects.
 - General insurance information.
 - Multilingual explanations.
 - Explicit acknowledgement of insufficient evidence.
+
+The Patient Explainer is part of the professional consultation, not a standalone patient portal. Educational catalogue candidates remain disabled until individually cleared.
 
 ## Vaccination Coverage
 
@@ -82,28 +86,25 @@ VaxBridge addresses eight vaccination categories:
 | Meningococcal | Meningococcal disease |
 | RSV | Respiratory syncytial virus |
 
-The interface supports German, French, English and Italian. Individual educational claims and decision outputs remain subject to evidence availability and verification.
+The interface targets German, French, English and Italian. Individual educational claims and decision outputs remain subject to evidence availability and verification.
 
 ## Architecture
 
-VaxBridge separates conversational intelligence, evidence management, decision logic and professional verification. The diagram below shows the intended integration; it does not establish that all connections have passed independent acceptance.
+VaxBridge separates conversational intelligence, evidence management, decision logic and professional verification. The diagram describes the intended integrated architecture.
 
 ```mermaid
 flowchart TD
     A[Professional Workspace] --> B[Missing Chapter]
     A --> C[Pharmacist Copilot]
     A --> D[Patient Explainer]
-
     B --> E[AI-assisted Extraction]
     E --> F[Professional Verification]
     F --> G[Validated Decision Adapter]
     C --> G
-
     D --> H[Controlled Claude Q&A]
     G --> I[Evidence and Rules Registry]
     H --> J[Reviewed Education Catalogue]
     J --> I
-
     G --> K[Release Safety Boundary]
     H --> K
     K --> L[Professional Review and Patient Explanation]
@@ -175,9 +176,9 @@ npm --prefix frontend ci
 npm --prefix frontend run dev -- --host 127.0.0.1
 ```
 
-Open the local URL displayed by Vite. The UI available depends on the checked-out branch; the corrected integrated candidate and its exact revision are coordinated through [Issue #7](https://github.com/Lycan1529/gsk-vaccine-navigator/issues/7).
+Open the local URL displayed by Vite. The exact corrected integrated candidate is coordinated through [Issue #7](https://github.com/Lycan1529/VaxBridge/issues/7).
 
-The complete demonstration requires the authorised private evidence bundle and configuration documented in the final integration handoff. Restricted source files and credentials are not included in the repository. Keep evidence bundles, source documents, booklet images and derived restricted datasets outside Git and public application assets. See the [private-bundle handoff](integration/PRIVATE_DEMO_HANDOFF.md) and [adapter integration instructions](integration/README-demo.md).
+These commands start the checked-out frontend, not necessarily the final integrated candidate. The complete demonstration requires the authorised private evidence bundle and configuration documented in the final integration handoff. Restricted source files and credentials are not included in the repository. Do not enable external processing outside the explicitly authorised fictional demonstration scope. Keep source documents, booklet images, evidence bundles and derived restricted datasets outside Git and public application assets.
 
 ### Engineering Validation
 
@@ -204,11 +205,20 @@ npm --prefix frontend run build
 - [Rules specification](docs/RULES_SPEC.md)
 - [Technical contracts](schemas/README.md)
 - [Testing and verification](docs/TESTING.md)
-- [Independent QA framework](docs/qa/README.md)
-- [Integration status and critical defects](docs/qa/TASK08_ALIGNMENT.md)
-- [Booklet performance measurement](docs/qa/BOOKLET_PERFORMANCE.md)
 - [Decision log](docs/DECISION_LOG.md)
 - [Demonstration plan](docs/DEMO_PLAN.md)
+
+### Engineering and integration references
+
+- [Data ingestion and validation](docs/TASK_02B_REPORT.md)
+- [Evidence registry](docs/EVIDENCE_REGISTRY.md)
+- [Runtime integration](docs/JS_RUNTIME_INTEGRATION.md)
+- [Private demonstration adapter](integration/README-demo.md)
+- [Private evidence-bundle handoff](integration/PRIVATE_DEMO_HANDOFF.md)
+- [Booklet performance measurement](docs/qa/BOOKLET_PERFORMANCE.md)
+- [Conversational extension](docs/CONVERSATIONAL_EXTENSION.md)
+- [Integration alignment and outstanding defects](docs/qa/TASK08_ALIGNMENT.md)
+- [Independent acceptance framework](docs/qa/README.md)
 
 ## Project Status
 
@@ -223,6 +233,17 @@ The 30-second processing target and 60-second deadline are engineering requireme
 Educational catalogue candidates are not automatically approved content. Individual source, content, language and channel-permission requirements must be satisfied before activation.
 
 Only authorised fictional demonstration data and permitted evidence content may be processed. This application must not be used for real patient care.
+
+Keep the repository private. Restricted source material, booklet images, credentials and private runtime bundles must not be committed.
+
+## Team & Contributions
+
+| Team member | Contributions |
+|---|---|
+| **Jeffrey Alor** — Team Lead | Product strategy, business and technical architecture, backend and decision-support development, AI governance, integration coordination and quality assurance. |
+| **Ewoenam Koku Agbe** | Frontend engineering, UI/UX, AI-assisted document recognition, conversational AI integration and application development. |
+| **Jedidiah John Doku** | Clinical evidence research, knowledge-base preparation, source analysis and vaccination information research. |
+| **Wilson Amornortey Doku** | Research, business development, product storytelling, presentation design and demonstration preparation. |
 
 ## Built For
 
