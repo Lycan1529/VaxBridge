@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { aiRows, compareReadings, readingsMatch, sameProduct, type AiEntry } from './secondReader';
+import { aiRows, compareReadings, dateInLine, readingsMatch, sameProduct, type AiEntry } from './secondReader';
 
 const ai = (date: string | null, product: string | null): AiEntry => ({ date, product, text: `${date} ${product}`, legible: true });
 
@@ -50,10 +50,26 @@ describe('using the cross-check reading', () => {
   });
 
   it('turns lines into rows without inventing a day: a month-only date becomes year-only and uncertain', () => {
-    expect(aiRows([ai('1997-09', 'MMR'), { date: null, product: 'FSME Immun', text: '?.1.16 FSME Immun', legible: false }, ai('2015-05-08', 'FSME-Immun')])).toEqual([
+    expect(aiRows([ai('1997-09', 'MMR'), { date: null, product: 'FSME Immun', text: '?.1.16 FSME Immun', legible: false }, ai('2015-05-08', 'FSME-Immun')], 2026)).toEqual([
       { date: '1997', product: 'MMR', raw: '1997-09 MMR', legible: 'uncertain' },
       { date: '', product: 'FSME Immun', raw: '?.1.16 FSME Immun', legible: 'uncertain' },
       { date: '2015-05-08', product: 'FSME-Immun', raw: '2015-05-08 FSME-Immun', legible: true },
     ]);
+  });
+});
+
+describe('a date written in the line', () => {
+  it('fills an empty date from the copied line, day first, with the century from the booklet date', () => {
+    expect(aiRows([{ date: null, product: 'FSME-Immun', text: '3.4.15 FSME-Immun 0,5 ml Erwachsene', legible: true }], 2026)[0])
+      .toMatchObject({ date: '2015-04-03', legible: true });
+    expect(dateInLine('28.5.93 MMR-Vax', 2026)).toBe('1993-05-28');
+    expect(dateInLine('12.09.1997 MMR', 2026)).toBe('1997-09-12');
+    expect(dateInLine('19.1.16 FSME Immun', 2026)).toBe('2016-01-19');
+  });
+  it('never makes a date out of something that is not one', () => {
+    expect(dateInLine('?.1.16 FSME Immun', 2026)).toBe('');
+    expect(dateInLine('31.2.15 Boostrix', 2026)).toBe('');
+    expect(dateInLine('Lot 1.2.345 Exp 03.2017', 2026)).toBe('');
+    expect(dateInLine('FSME-Immun 0,5 ml', 2026)).toBe('');
   });
 });

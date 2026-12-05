@@ -299,3 +299,7 @@ legend { padding: 0; margin-bottom: 12px; font-size: 19px; font-weight: 650; let
   .handout { box-shadow: none; padding: 0; max-width: none; }
   .handout .info details > summary { list-style: none; }
 }
+
+/* a review tap without initials points at the initials field */
+.ctl.ask input { outline: 3px solid var(--orange, #f36633); outline-offset: 2px; }
+.gate.ask { outline: 2px solid var(--orange, #f36633); }

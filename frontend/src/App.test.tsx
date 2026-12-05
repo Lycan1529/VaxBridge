@@ -94,10 +94,17 @@ describe('booklet review', () => {
   }
   const rows = () => Array.from(document.querySelectorAll<HTMLElement>('table.entries tbody tr'));
 
-  it('needs the reviewer initials before anything can be confirmed', () => {
+  it('needs the reviewer initials before anything can be confirmed: a tap without them asks for them', () => {
     openBooklet('B1');
     expect(screen.getByText(/Kürzel der prüfenden Person/)).toBeInTheDocument();
-    expect(within(rows()[0]).getByRole('button', { name: 'Bestätigen' })).toBeDisabled();
+    const confirm = within(rows()[0]).getByRole('button', { name: 'Bestätigen' });
+    expect(confirm).toBeEnabled();
+    fireEvent.click(confirm);
+    expect(rows()[0].dataset.review).toBe('pending'); // nothing recorded without initials
+    expect(document.activeElement).toBe(screen.getByLabelText('Prüfende Person (Kürzel)'));
+    fireEvent.change(screen.getByLabelText('Prüfende Person (Kürzel)'), { target: { value: 'AB' } });
+    fireEvent.click(within(rows()[0]).getByRole('button', { name: 'Bestätigen' }));
+    expect(rows()[0].dataset.review).toBe('confirmed');
   });
 
   it('every line stays pending until confirmed or marked "does not count"; then it can be used, with no status shown here', () => {

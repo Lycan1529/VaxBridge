@@ -86,14 +86,27 @@ export function compareReadings(rows: Pick<ReviewEntry, 'id' | 'date' | 'product
   return { checks, extra: free.map(k => ai[k]) };
 }
 
+/** The first day-first date written in a line (d.m.yy or dd.mm.yyyy) as YYYY-MM-DD, or '' if there is none. */
+export function dateInLine(text: string, thisYear: number): string {
+  const m = /(?:^|[^\d.])(\d{1,2})\.(\d{1,2})\.(\d{4}|\d{2})(?![\d.])/.exec(text);
+  if (!m) return '';
+  const day = +m[1], month = +m[2];
+  let year = +m[3];
+  if (m[3].length === 2) year += 2000 + year > thisYear ? 1900 : 2000;
+  if (month < 1 || month > 12 || day < 1 || day > new Date(Date.UTC(year, month, 0)).getUTCDate()) return '';
+  return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+}
+
 /**
- * Claude's lines as booklet rows. A date read only to the month (YYYY-MM) is kept as the year, which the rules
- * treat as "year only"; the full line stays in the original text. Anything Claude was unsure of is "uncertain".
+ * Claude's lines as booklet rows. If Claude left the date empty but the line it copied has a date written in it
+ * (e.g. "3.4.15 FSME-Immun"), that date is used. A date read only to the month (YYYY-MM) is kept as the year,
+ * which the rules treat as "year only"; no day is ever filled in. Anything Claude was unsure of is "uncertain".
  */
-export function aiRows(ai: AiEntry[]): BookletEntry[] {
+export function aiRows(ai: AiEntry[], thisYear: number): BookletEntry[] {
   return ai.map(a => {
     const month = !!a.date && /^\d{4}-\d{2}$/.test(a.date);
-    return { date: month ? a.date!.slice(0, 4) : a.date ?? '', product: a.product ?? '', raw: a.text, legible: a.legible && !month ? true : 'uncertain' };
+    const date = month ? a.date!.slice(0, 4) : a.date || dateInLine(a.text, thisYear);
+    return { date, product: a.product ?? '', raw: a.text, legible: a.legible && !month ? true : 'uncertain' };
   });
 }
 

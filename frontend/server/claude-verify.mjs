@@ -47,10 +47,12 @@ const PROMPT = `This photo shows one or two pages of a Swiss vaccination booklet
 Transcribe every vaccination entry you can see, one entry per dose line, in reading order.
 Rules:
 - Copy what is there. Never complete, correct or guess a date or a vaccine name.
-- Date: two-digit years in booklets mean 19xx or 20xx as the context shows; write YYYY-MM-DD only when day, month and year are all readable, YYYY-MM or YYYY when only that part is readable, null when unreadable.
+- Date: booklets write dates as d.m.yy or dd.mm.yyyy (day first). Whenever a line has a date written in it, give it in the date field as YYYY-MM-DD; do not leave the date null when the date is written in the line.
+- Two-digit years: write the full year, 20yy if that is not later than today's year, else 19yy (e.g. 3.4.15 is 2015-04-03, 28.5.93 is 1993-05-28). Writing out a two-digit year is not uncertainty.
+- Write YYYY-MM or YYYY only when the day or the month itself cannot be read, and null only when no date is written or it cannot be read at all.
 - Product: the vaccine name as written or as printed on the sticker (brand or abbreviation), without lot numbers or expiry dates.
 - Do not list headings, column titles, lot numbers, expiry dates, stamps or signatures as entries.
-- Set legible to false whenever any part of the date or product is uncertain.`;
+- legible: true when every character of the date and the vaccine name can be read; false only when a character had to be guessed (smudged, cut off, overwritten).`;
 
 export class VerifyError extends Error {
   constructor(code) { super(code); this.code = code; }

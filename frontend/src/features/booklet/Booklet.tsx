@@ -38,6 +38,10 @@ export function Booklet({ lang, booklet, settings, onChange, onUpdate, onCanton,
   const pending = booklet.entries.filter(needsReview);
   const ready = pending.length === 0 && booklet.entries.length > 0;
   const reviewer = settings.reviewer.trim();
+  // Confirm / Correct / Does not count are recorded with initials: a tap without them asks for them instead of doing nothing
+  const reviewerInput = useRef<HTMLInputElement>(null);
+  const [askInitials, setAskInitials] = useState(false);
+  const needReviewer = () => { setAskInitials(true); reviewerInput.current?.scrollIntoView?.({ block: 'center', behavior: 'smooth' }); reviewerInput.current?.focus(); };
   const stamp = () => new Date().toISOString();
 
   const loadSource = (source: string) => {
@@ -59,7 +63,7 @@ export function Booklet({ lang, booklet, settings, onChange, onUpdate, onCanton,
     const ai = useAi ? secondRead(photo).then(r => ({ r }), (e: Error) => ({ e })) : null;
     /** Claude's reading of this photo as pending rows (birth date only fills an EMPTY field). */
     const useAiReading = (r: { birthDate: string | null; entries: AiEntry[] }, replace: ReviewEntry[], agreed: Record<number, SecondCheck> = {}) => {
-      const rows = fromPhoto(aiRows(r.entries));
+      const rows = fromPhoto(aiRows(r.entries, +settings.date.slice(0, 4)));
       // a line both readers read the same way keeps its "same in cross-check" mark
       const matched = new Map(Object.values(agreed).flatMap(c => c.status === 'agree' ? [[c.ai, c] as const] : []));
       rows.forEach((row, i) => { const c = matched.get(r.entries[i]); if (c) row.second = c; });
@@ -133,8 +137,8 @@ export function Booklet({ lang, booklet, settings, onChange, onUpdate, onCanton,
       <label className="ctl"><span>{u.birthDate}</span>
         <input type="date" value={booklet.birthDate} onChange={e => onChange({ ...booklet, birthDate: e.target.value })} />
       </label>
-      <label className="ctl"><span>{u.reviewer}</span>
-        <input value={settings.reviewer} maxLength={12} placeholder={u.reviewerPlaceholder} autoComplete="off" onChange={e => onReviewer(e.target.value)} />
+      <label className={`ctl${askInitials && !reviewer ? ' ask' : ''}`}><span>{u.reviewer}</span>
+        <input ref={reviewerInput} value={settings.reviewer} maxLength={12} placeholder={u.reviewerPlaceholder} autoComplete="off" onChange={e => onReviewer(e.target.value)} />
       </label>
       <label className="ctl file"><span>{u.photo}</span>
         <input type="file" accept="image/*" onChange={e => {
@@ -144,7 +148,6 @@ export function Booklet({ lang, booklet, settings, onChange, onUpdate, onCanton,
       </label>
     </div>
     <p className="hint">{aiAvailable ? u.photoHintAi : u.photoHint}</p>
-    {!reviewer && booklet.entries.length > 0 && <p className="gate" role="status">{u.reviewerNeeded}</p>}
     {booklet.photoUrl && <figure className="photo">
       <img src={booklet.photoUrl} alt={u.photo} />
       <div className="photo-actions">
@@ -157,15 +160,16 @@ export function Booklet({ lang, booklet, settings, onChange, onUpdate, onCanton,
     </figure>}
 
     <h3>{u.entries}</h3>
+    {!reviewer && booklet.entries.length > 0 && <p className={`gate${askInitials ? ' ask' : ''}`} role="status">{u.reviewerNeeded}</p>}
     {booklet.entries.length > 0 && <div className="table-wrap"><table className="entries">
       <thead><tr><th>{u.entryDate}</th><th>{u.entryProduct}</th><th>{u.entryRaw}</th><th>{u.entryVerified}</th><th>{u.entryState}</th><th>{u.entryActions}</th></tr></thead>
-      <tbody>{booklet.entries.map(e => <EntryRow key={e.id} e={e} all={booklet.entries} lang={lang} reviewer={reviewer}
+      <tbody>{booklet.entries.map(e => <EntryRow key={e.id} e={e} all={booklet.entries} lang={lang} reviewer={reviewer} onNeedReviewer={needReviewer}
         onConfirm={() => updateEntry(e.id, { review: 'confirmed', legible: true, reviewedBy: reviewer, reviewedAt: stamp() })}
         onReject={legible => updateEntry(e.id, { review: 'rejected', reviewedBy: reviewer, reviewedAt: stamp(), ...(legible === false ? { legible: false } : {}) })}
         onCorrect={after => updateEntry(e.id, x => corrected(x, after, reviewer, stamp()))}
         onRemove={() => removeEntry(e.id)} />)}</tbody>
     </table></div>}
-    <AddEntry lang={lang} disabled={!reviewer} onAdd={e => onChange({ ...booklet, entries: [...booklet.entries, newPharmacistEntry(e, reviewer, stamp())] })} />
+    <AddEntry lang={lang} reviewer={!!reviewer} onNeedReviewer={needReviewer} onAdd={e => onChange({ ...booklet, entries: [...booklet.entries, newPharmacistEntry(e, reviewer, stamp())] })} />
 
     {booklet.entries.length > 0 && (pending.length
       ? <p className="gate" role="status">{fill(u.reviewGate, { n: pending.length })}</p>
@@ -188,8 +192,8 @@ function ExtractionRecord({ entries, lang }: { entries: ReviewEntry[]; lang: Lan
   </details>;
 }
 
-function EntryRow({ e, all, lang, reviewer, onConfirm, onReject, onCorrect, onRemove }: {
-  e: ReviewEntry; all: ReviewEntry[]; lang: Lang; reviewer: string;
+function EntryRow({ e, all, lang, reviewer, onNeedReviewer, onConfirm, onReject, onCorrect, onRemove }: {
+  e: ReviewEntry; all: ReviewEntry[]; lang: Lang; reviewer: string; onNeedReviewer: () => void;
   onConfirm: () => void; onReject: (legible?: false) => void; onCorrect: (after: Pick<BookletEntry, 'date' | 'product' | 'verified'>) => void; onRemove: () => void;
 }) {
   const u = UI_TEXT[lang];
@@ -202,6 +206,7 @@ function EntryRow({ e, all, lang, reviewer, onConfirm, onReject, onCorrect, onRe
   const pending = needsReview(e);
   const validEdit = DATE_RE.test(date) && product.trim().length > 0;
   const can = !!reviewer;
+  const signed = (f: () => void) => () => (can ? f() : onNeedReviewer());
   return <tr className={pending ? 'needs-review' : e.review === 'rejected' ? 'unreadable' : ''} data-review={e.review}>
     <td>{editing ? <input aria-label={u.entryDate} value={date} placeholder="YYYY-MM-DD" onChange={x => setDate(x.target.value)} /> : (swissDate(e.date) || '—')}</td>
     <td>{editing
@@ -216,13 +221,13 @@ function EntryRow({ e, all, lang, reviewer, onConfirm, onReject, onCorrect, onRe
       {pending && e.second && <SecondBadge c={e.second} lang={lang} />}</td>
     <td className="actions">
       {editing ? <>
-        <button type="button" disabled={!validEdit || !can} onClick={() => { onCorrect({ date, product: product.trim(), verified: verified || undefined }); setEditing(false); }}>{u.save}</button>
+        <button type="button" disabled={!validEdit} onClick={signed(() => { onCorrect({ date, product: product.trim(), verified: verified || undefined }); setEditing(false); })}>{u.save}</button>
         <button type="button" onClick={() => { setDate(e.date); setProduct(e.product); setVerified(e.verified ?? ''); setEditing(false); }}>{u.cancel}</button>
       </> : <>
-        {pending && e.legible !== false && <button type="button" disabled={!can} onClick={onConfirm}>{u.confirm}</button>}
-        <button type="button" disabled={!can} onClick={() => setEditing(true)}>{u.correct}</button>
-        {e.review !== 'rejected' && <button type="button" disabled={!can} onClick={() => onReject()}>{u.doesNotCount}</button>}
-        {e.review !== 'rejected' && e.legible !== false && <button type="button" disabled={!can} onClick={() => onReject(false)}>{u.cantRead}</button>}
+        {pending && e.legible !== false && <button type="button" onClick={signed(onConfirm)}>{u.confirm}</button>}
+        <button type="button" onClick={signed(() => setEditing(true))}>{u.correct}</button>
+        {e.review !== 'rejected' && <button type="button" onClick={signed(() => onReject())}>{u.doesNotCount}</button>}
+        {e.review !== 'rejected' && e.legible !== false && <button type="button" onClick={signed(() => onReject(false))}>{u.cantRead}</button>}
         {e.origin !== 'reader' && <button type="button" onClick={onRemove}>{u.delete}</button>}
       </>}
     </td>
@@ -252,7 +257,7 @@ function Trace({ e, lang }: { e: ReviewEntry; lang: Lang }) {
   </details>;
 }
 
-function AddEntry({ lang, onAdd, disabled }: { lang: Lang; onAdd: (e: BookletEntry) => void; disabled: boolean }) {
+function AddEntry({ lang, onAdd, reviewer, onNeedReviewer }: { lang: Lang; onAdd: (e: BookletEntry) => void; reviewer: boolean; onNeedReviewer: () => void }) {
   const u = UI_TEXT[lang];
   const [date, setDate] = useState('');
   const [product, setProduct] = useState('');
@@ -262,6 +267,7 @@ function AddEntry({ lang, onAdd, disabled }: { lang: Lang; onAdd: (e: BookletEnt
   return <form className="add-entry" onSubmit={ev => {
     ev.preventDefault();
     if (!valid) return;
+    if (!reviewer) { onNeedReviewer(); return; }
     onAdd({ date, product: product.trim(), raw: product.trim(), page, verified });
     setDate(''); setProduct('');
   }}>
@@ -271,6 +277,6 @@ function AddEntry({ lang, onAdd, disabled }: { lang: Lang; onAdd: (e: BookletEnt
     <label><span>{u.entryProduct}</span><input list="known-products" value={product} onChange={e => setProduct(e.target.value)} /></label>
     <label><span>{u.entryPage}</span><select value={page} onChange={e => setPage(e.target.value)}>{PAGES.map(p => <option key={p} value={p}>{u.pageOpt[p]}</option>)}</select></label>
     <label><span>{u.entryVerified}</span><select value={verified} onChange={e => setVerified(e.target.value as BookletEntry['verified'])}>{VERIFIED.map(v => <option key={v} value={v}>{u.verifiedOpt[v]}</option>)}</select></label>
-    <button type="submit" disabled={!valid || disabled}>{u.add}</button>
+    <button type="submit" disabled={!valid}>{u.add}</button>
   </form>;
 }
