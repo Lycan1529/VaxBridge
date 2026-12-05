@@ -10,7 +10,7 @@ import type { BookletEntry } from '../../integration/types';
 import type { ReviewEntry } from '../../state';
 import { engine } from '../../integration/engine';
 
-export interface AiEntry { date: string | null; product: string | null; text: string; legible: boolean }
+export interface AiEntry { date: string | null; product: string | null; text: string; legible: boolean; confirmation?: 'stamp' | 'signature' | 'none' | null }
 export interface SecondReading { model: string; birthDate: string | null; entries: AiEntry[] }
 /** agree: same date and same vaccine; differs: Claude read this line differently; missing: Claude found no such line */
 export type SecondCheck = { status: 'agree'; ai: AiEntry } | { status: 'differs'; ai: AiEntry } | { status: 'missing' };
@@ -101,12 +101,16 @@ export function dateInLine(text: string, thisYear: number): string {
  * Claude's lines as booklet rows. If Claude left the date empty but the line it copied has a date written in it
  * (e.g. "3.4.15 FSME-Immun"), that date is used. A date read only to the month (YYYY-MM) is kept as the year,
  * which the rules treat as "year only"; no day is ever filled in. Anything Claude was unsure of is "uncertain".
+ * The stamp or signature Claude saw fills the Confirmation column; when it could not tell, the column stays empty.
  */
 export function aiRows(ai: AiEntry[], thisYear: number): BookletEntry[] {
   return ai.map(a => {
     const month = !!a.date && /^\d{4}-\d{2}$/.test(a.date);
     const date = month ? a.date!.slice(0, 4) : a.date || dateInLine(a.text, thisYear);
-    return { date, product: a.product ?? '', raw: a.text, legible: a.legible && !month ? true : 'uncertain' };
+    const row: BookletEntry = { date, product: a.product ?? '', raw: a.text, legible: a.legible && !month ? true : 'uncertain' };
+    // stamp / signature as Claude saw it; shown in the Confirmation column and checked by the pharmacist with the row
+    if (a.confirmation) row.verified = a.confirmation;
+    return row;
   });
 }
 

@@ -19,6 +19,7 @@ const MAX_BODY = 15 * 1024 * 1024;           // base64 photo, already shrunk by 
 const WINDOW_MS = 10 * 60 * 1000, MAX_CALLS = 40; // the preview may be reachable on the Wi-Fi: cap use of the key
 const MEDIA = new Set(['image/jpeg', 'image/png', 'image/webp']);
 const DATE = /^\d{4}(-\d{2}(-\d{2})?)?$/;
+const CONFIRM = new Set(['stamp', 'signature', 'none']);
 
 export const SCHEMA = {
   type: 'object',
@@ -31,12 +32,13 @@ export const SCHEMA = {
       items: {
         type: 'object',
         additionalProperties: false,
-        required: ['date', 'product', 'text', 'legible'],
+        required: ['date', 'product', 'text', 'legible', 'confirmation'],
         properties: {
           date: { type: ['string', 'null'], description: 'Vaccination date exactly as far as readable: YYYY-MM-DD, YYYY-MM or YYYY; null if unreadable' },
           product: { type: ['string', 'null'], description: 'Vaccine name exactly as written or printed on the sticker; null if unreadable' },
           text: { type: 'string', description: 'The whole line as written, for the pharmacist' },
-          legible: { type: 'boolean', description: 'false if any part of date or product had to be guessed' },
+          legible: { type: 'boolean', description: 'false only if a character of the date or product had to be guessed' },
+          confirmation: { type: ['string', 'null'], enum: ['stamp', 'signature', 'none', null], description: 'stamp if a doctor/pharmacy stamp or printed practice name covers this line, signature if only a signature, none if the line clearly has neither, null if you cannot tell' },
         },
       },
     },
@@ -52,6 +54,7 @@ Rules:
 - Write YYYY-MM or YYYY only when the day or the month itself cannot be read, and null only when no date is written or it cannot be read at all.
 - Product: the vaccine name as written or as printed on the sticker (brand or abbreviation), without lot numbers or expiry dates.
 - Do not list headings, column titles, lot numbers, expiry dates, stamps or signatures as entries.
+- confirmation: whether this line is confirmed by a stamp (doctor, practice or pharmacy stamp), only a signature, clearly neither (none), or you cannot tell (null). A stamp that covers several lines counts for each of them.
 - legible: true when every character of the date and the vaccine name can be read; false only when a character had to be guessed (smudged, cut off, overwritten).`;
 
 export class VerifyError extends Error {
@@ -68,7 +71,7 @@ export function sanitize(raw) {
     birthDate: birth && /^\d{4}-\d{2}-\d{2}$/.test(birth) ? birth : null,
     entries: entries.map(e => {
       const date = str(e?.date, 10);
-      return { date: date && DATE.test(date) ? date : null, product: str(e?.product, 80), text: str(e?.text, 200) ?? '', legible: e?.legible === true };
+      return { date: date && DATE.test(date) ? date : null, product: str(e?.product, 80), text: str(e?.text, 200) ?? '', legible: e?.legible === true, confirmation: CONFIRM.has(e?.confirmation) ? e.confirmation : null };
     }).filter(e => e.date || e.product),
   };
 }

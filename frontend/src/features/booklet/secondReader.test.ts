@@ -73,3 +73,12 @@ describe('a date written in the line', () => {
     expect(dateInLine('FSME-Immun 0,5 ml', 2026)).toBe('');
   });
 });
+
+describe('stamp or signature', () => {
+  it('fills the Confirmation column only with what Claude saw', () => {
+    const [a, b, c] = aiRows([{ ...ai('2016-01-19', 'FSME Immun'), confirmation: 'stamp' }, { ...ai('1997-09-12', 'MMR'), confirmation: null }, { ...ai('2015-04-03', 'FSME-Immun'), confirmation: 'none' }], 2026);
+    expect(a.verified).toBe('stamp');
+    expect('verified' in b).toBe(false);
+    expect(c.verified).toBe('none');
+  });
+});

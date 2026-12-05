@@ -68,6 +68,7 @@ The header carries a PROTOTYP badge, and the footer says the tool is not for pat
 - After such a replacement, later pages of the same booklet are read by Claude alone, which is faster. If Claude cannot be reached, the device reads as before.
 - A month-only date (YYYY-MM) becomes year-only and "uncertain"; no day is ever filled in.
 - If Claude leaves the date empty but the line it copied has a day-first date in it (e.g. "3.4.15 FSME-Immun"), that date is used. Impossible dates (31.2.) and partial ones ("?.1.16") are never turned into a date.
+- Claude also reports whether each line is covered by a stamp, only a signature, neither, or cannot tell. That fills the Confirmation column, which the counter needs: only stamped or signed doses count. When Claude cannot tell, the column stays empty and the pharmacist sets it with Correct.
 - Claude is told that writing out a two-digit year (93 → 1993) is not uncertainty. "Uncertain" now means a character had to be guessed.
 - Confirm, Correct, Does not count and Can't read are always tappable. Without reviewer initials, a tap records nothing; it jumps to the initials field and marks it.
 - Nothing is confirmed automatically: every row stays pending until the pharmacist confirms, corrects or rejects it.
@@ -143,6 +144,16 @@ Follows Codex's independent review (PR #4) and the team lead's P0 instruction. O
 | No diagnosis | Only "a doctor is needed for this case" with the reason from D03 | Engine reason codes |
 | Privacy | Memory only; "New patient" wipes; no storage, network, analytics, CDN; OCR data not cached | Privacy source scan; e2e: 0 requests, empty storage and IndexedDB |
 | Live jury test: change one fact / switch language | Changed cards and rows are highlighted; language switch marks nothing | App test "highlights exactly what changed" |
+
+## Booklet → counter check (B1, Meier Laura, born 14.03.1992, ZH, age 34)
+Expected counter answers when every row is confirmed with a stamp:
+- Pages 3–4 only (MMR 1993/1997, FSME-Immun 03.04.2015, 08.05.2015, 19.01.2016):
+  - TBE: booster due since 19.01.2026; self-pay on 05.12.2026, covered on 15.01.2027.
+  - DTP: no dose documented, so refer to a doctor.
+  - Influenza: optional, self-pay.
+  - The other five: not recommended at 34 with no risk factor.
+- All pages: DTP becomes up to date (Boostrix 22.05.2017, next 2037); TBE as above.
+- A row without stamp or signature, or not confirmed, makes that vaccine "Need info".
 
 ## Live demo script (about 3 minutes, prototype answers)
 **Before going on stage:** run from `feature/frontend`:

@@ -32,8 +32,8 @@ describe('Claude second reader (laptop server)', () => {
     const r = await call(mw, { body: photo });
     expect(r.status).toBe(200);
     expect(r.json).toEqual({ ok: true, model: MODEL, birthDate: '2007-05-02', entries: [
-      { date: '2008-01-31', product: 'Infanrix hexa', text: '31.01.08 Infanrix hexa', legible: true },
-      { date: null, product: 'X', text: 'bad date', legible: true },
+      { date: '2008-01-31', product: 'Infanrix hexa', text: '31.01.08 Infanrix hexa', legible: true, confirmation: null },
+      { date: null, product: 'X', text: 'bad date', legible: true, confirmation: null },
     ] });
     const req = (create.mock.calls[0] as unknown as [any])[0];
     expect(req.model).toBe('claude-opus-5-5');
@@ -53,6 +53,7 @@ describe('Claude second reader (laptop server)', () => {
 
   it('sanitize drops malformed input', () => {
     expect(sanitize(null)).toEqual({ birthDate: null, entries: [] });
-    expect(sanitize({ entries: [{ date: '2019', product: 'Menveo', text: 5, legible: 'yes' }] }).entries).toEqual([{ date: '2019', product: 'Menveo', text: '', legible: false }]);
+    expect(sanitize({ entries: [{ date: '2019', product: 'Menveo', text: 5, legible: 'yes', confirmation: 'approved' }] }).entries).toEqual([{ date: '2019', product: 'Menveo', text: '', legible: false, confirmation: null }]);
+    expect(sanitize({ entries: [{ date: '2019-01-02', product: 'Menveo', text: 'x', legible: true, confirmation: 'stamp' }] }).entries[0].confirmation).toBe('stamp');
   });
 });
