@@ -403,3 +403,47 @@ legend { padding: 0; margin-bottom: 12px; font-size: 15px; font-weight: 600; col
   .pw-item { break-inside: avoid; }
   .pw-qa li, .pw-qr { break-inside: avoid; }
 }
+
+/* ---- Vaccination timeline review (booklet tab) ---- */
+.timeline { list-style: none; margin: 12px 0; padding: 0 0 0 22px; position: relative; }
+.timeline::before { content: ""; position: absolute; left: 7px; top: 6px; bottom: 6px; width: 2px; background: var(--line-2); }
+.tl-item { position: relative; margin: 0 0 10px; }
+.tl-dot { position: absolute; left: -20px; top: 16px; width: 12px; height: 12px; border-radius: 50%; background: var(--surface); border: 2px solid var(--line-2); }
+.tl-card { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--line-2); border-radius: var(--r); padding: 10px 14px; }
+.state-confirmed .tl-card, .state-corrected .tl-card { border-left-color: var(--green); }
+.state-confirmed .tl-dot, .state-corrected .tl-dot { border-color: var(--green); background: var(--green); }
+.state-needs_review .tl-card { border-left-color: var(--accent); }
+.state-unclear .tl-card, .state-information_missing .tl-card { border-left-color: var(--warn); }
+.state-unclear .tl-dot, .state-information_missing .tl-dot { border-color: var(--warn); }
+.state-rejected .tl-card { border-left-color: var(--grey); background: var(--grey-bg); }
+.state-rejected .tl-label { text-decoration: line-through; color: var(--muted); }
+.tl-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
+.tl-date { font-family: var(--mono); font-size: 15px; min-width: 96px; }
+.tl-label { font-weight: 600; flex: 1 1 200px; }
+.tl-label small { font-weight: 400; color: var(--muted); }
+.tl-badge { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 4px; border: 1px solid currentColor; white-space: nowrap; }
+.badge-confirmed, .badge-corrected { color: var(--green); background: var(--green-bg); }
+.badge-needs_review { color: var(--accent); background: var(--accent-bg); }
+.badge-unclear, .badge-information_missing { color: var(--warn); background: var(--warn-bg); }
+.badge-rejected { color: var(--grey); background: var(--surface); }
+.tl-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 4px; font-size: 13px; color: var(--ink-2); }
+.tl-used { color: var(--green); font-weight: 600; }
+.tl-blockers { margin: 6px 0 0; font-size: 13px; color: var(--warn); }
+.tl-note, .tl-second { margin: 4px 0 0; font-size: 13px; }
+.tl-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; align-items: center; }
+.tl-detail { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); display: grid; gap: 10px; }
+.tl-detail h4 { margin: 0 0 4px; font-size: 14px; }
+.tl-source { display: grid; gap: 6px; max-width: 640px; }
+.tl-crop, .tl-page { position: relative; overflow: hidden; width: 100%; border: 1px solid var(--line-2); border-radius: var(--r-sm); background: var(--raised); }
+.tl-crop { max-height: 220px; }
+.tl-page { max-width: 520px; }
+.tl-page.selecting { cursor: crosshair; touch-action: none; outline: 2px dashed var(--accent); }
+.tl-crop img, .tl-page img { position: absolute; max-width: none; user-select: none; -webkit-user-select: none; pointer-events: none; }
+.tl-mark { position: absolute; border: 2px solid var(--brand); background: rgba(243, 102, 51, 0.12); border-radius: 2px; pointer-events: none; }
+.tl-facts { margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px 16px; font-size: 14px; }
+.tl-facts dt { color: var(--muted); font-size: 12px; }
+.tl-facts dd { margin: 0; }
+.tl-edit { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
+.tl-edit label, .tl-notes { display: grid; gap: 2px; font-size: 13px; color: var(--ink-2); }
+.tl-notes input { max-width: 520px; }
+@media print { .tl-actions, .tl-notes, .tl-edit { display: none; } }

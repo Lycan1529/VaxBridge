@@ -211,6 +211,48 @@ Switching: on with `CLAUDE_VERIFY=on` (same credentials and model as the cross-c
 questions off while keeping the cross-check. Without the laptop server the window still works, without questions.
 Infovac texts appear only where `scripts/fetch_patient_info.py` was run (not committed); English has links only.
 
+## Vaccination timeline review ("Missing Chapter", 05.12.2026)
+
+The booklet tab now shows **"Impfverlauf prüfen"**: every extracted entry as a card on a vertical timeline, oldest
+full date first; year-only and undated entries last (no day is ever invented).
+
+- **Card:** date, vaccine as read (+ recognised antigens), state badge, source page, the reader's own confidence
+  (or "unknown"; never a clinical probability), stamp/signature, and why it cannot be confirmed yet.
+- **Six states:** Bestätigt / Korrigiert / Zu prüfen / Unklar / Verworfen / Angaben fehlen, the states of the shared
+  contract `integration/booklet-timeline.mjs` (Codex-owned, copied unchanged from 74c39be with `sha256.mjs` and
+  `.d.mts`). The start state follows the contract: no full date or no vaccine → information missing; unreadable →
+  unclear; else needs review. Only confirmed and corrected entries are history (`review` is derived from the state).
+- **Source detail ("Quelle"):** the highlighted crop cut out of the original photo, the whole page with the place
+  marked, the extracted text, why the entry exists (device OCR, Claude cross-check, demo transcript, typed), the
+  original reading, confidence, and the full action history.
+- **Where the place comes from:** device OCR keeps each line's real bounding box (sticker + date line joined as one
+  box). Claude now returns a `region` per line (fractions of the photo; sanitised on the server). It is labelled
+  "estimated by Claude – please check". Rows without a place cannot be confirmed: "Stelle markieren" lets the
+  pharmacist drag the place on the page. That counts as a correction.
+- **Actions:** Bestätigen, Korrigieren (date, vaccine, stamp/signature; "Korrektur bestätigen" records the edit and
+  the separate "corrected" review in one explicit step, if nothing is still open), Unklar, Angaben fehlen,
+  Zählt nicht (rejected), and an optional note per action. Initials are now **optional** (user's task, 05.12.2026).
+  Without them the time is still recorded; with photos the contract records a session reference.
+- **Confirm is blocked** when the date is not a full date, the vaccine is missing or is not one of the 8 assessed
+  groups (MMR, hepatitis, HPV → mark "does not count"; it stays visible), there is no stamp/signature, the line is
+  unreadable, or (with photos) page, place or text are missing. These are the contract's evidence checks.
+- **Every photo is kept in memory** for the consultation (not just the latest). All are revoked on new person or
+  another booklet. Nothing is stored.
+- **Handoff to the counter:** with photos, "use in counter" rebuilds the contract's review from the original
+  readings, replays every recorded correction and review in time order, and calls `prepareHandoff`. Only if it is
+  `ready_for_assessment` is the history linked to the counter. The handoff record (review metadata, exclusions)
+  is kept next to the booklet and each used entry shows "In Beurteilung verwendet". Any unresolved row, or a
+  duplicate, blocks the handoff and the reasons are listed. All rows rejected → "Keine dokumentierte Impfung
+  gefunden" + "Fehlende Einträge beweisen nicht, dass nicht geimpft wurde."
+- **Demo transcriptions (no photo)** use the same states and evidence checks except page/place. A visible note says
+  they cannot be traced to a place in a booklet.
+
+Limitations: `recordAssessmentUse` is not called (the counter cannot yet return a receipt that proves the adapter
+consumed exactly that set); "used" means "in the handoff". Claude's regions are estimates; the device OCR box is
+only as good as the line detection. The crop is shown to the pharmacist, but crop accuracy is not tested
+automatically. Legibility mapping: an uncertain reading with text counts as legible for the contract; the pharmacist
+checks it on the crop before confirming (to be agreed with Codex).
+
 ## Counter → overview → patient view (06.12.2026)
 
 - **Counter:** one line per vaccine (name + answer, plus "overdue" if any). No sources here, so the page stays short.

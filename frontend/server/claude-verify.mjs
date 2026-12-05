@@ -35,12 +35,13 @@ export const SCHEMA = {
       items: {
         type: 'object',
         additionalProperties: false,
-        required: ['date', 'product', 'text', 'legible', 'confirmation'],
+        required: ['date', 'product', 'text', 'legible', 'confirmation', 'region'],
         properties: {
           date: { type: ['string', 'null'], description: 'Vaccination date exactly as far as readable: YYYY-MM-DD, YYYY-MM or YYYY; null if unreadable' },
           product: { type: ['string', 'null'], description: 'Vaccine name exactly as written or printed on the sticker; null if unreadable' },
           text: { type: 'string', description: 'The whole line as written, for the pharmacist' },
           legible: { type: 'boolean', description: 'false only if a character of the date or product had to be guessed' },
+          region: { type: ['string', 'null'], description: 'Where this line is on the whole photo: "x,y,width,height" as fractions 0-1 of the photo width/height, top-left origin, tight around the date and vaccine name of this line; null if unsure' },
           confirmation: { type: 'string', enum: ['stamp', 'signature', 'none', 'unknown'], description: 'stamp if a doctor/pharmacy stamp or printed practice name covers this line, signature if only a signature, none if the line clearly has neither, unknown if you cannot tell' },
         },
       },
@@ -58,6 +59,7 @@ Rules:
 - Product: the vaccine name as written or as printed on the sticker (brand or abbreviation), without lot numbers or expiry dates.
 - Do not list headings, column titles, lot numbers, expiry dates, stamps or signatures as entries.
 - confirmation: whether this line is confirmed by a stamp (doctor, practice or pharmacy stamp), only a signature, clearly neither (none), or you cannot tell (unknown). A stamp that covers several lines counts for each of them.
+- region: a tight box around this line on the whole photo (fractions of the photo), so the pharmacist can see where it was read; null if you cannot place it.
 - legible: true when every character of the date and the vaccine name can be read; false only when a character had to be guessed (smudged, cut off, overwritten).`;
 
 export class VerifyError extends Error {
@@ -65,6 +67,16 @@ export class VerifyError extends Error {
 }
 
 const str = (v, n) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, n) : null);
+
+/** "x,y,width,height" (fractions of the photo) → a box inside the photo, else null. Never trusted beyond that shape. */
+export function region(v) {
+  if (typeof v !== 'string') return null;
+  const n = v.split(',').map(s => Number(s.trim()));
+  if (n.length !== 4 || n.some(x => !Number.isFinite(x))) return null;
+  const [x, y, width, height] = n;
+  if (x < 0 || y < 0 || width <= 0 || height <= 0 || x + width > 1.0001 || y + height > 1.0001) return null;
+  return { x, y, width: Math.min(width, 1 - x), height: Math.min(height, 1 - y) };
+}
 
 /** Keep only well-formed fields: the browser never receives anything but short strings and booleans. */
 export function sanitize(raw) {
@@ -74,7 +86,7 @@ export function sanitize(raw) {
     birthDate: birth && /^\d{4}-\d{2}-\d{2}$/.test(birth) ? birth : null,
     entries: entries.map(e => {
       const date = str(e?.date, 10);
-      return { date: date && DATE.test(date) ? date : null, product: str(e?.product, 80), text: str(e?.text, 200) ?? '', legible: e?.legible === true, confirmation: CONFIRM.has(e?.confirmation) ? e.confirmation : null };
+      return { date: date && DATE.test(date) ? date : null, product: str(e?.product, 80), text: str(e?.text, 200) ?? '', legible: e?.legible === true, confirmation: CONFIRM.has(e?.confirmation) ? e.confirmation : null, region: region(e?.region) };
     }).filter(e => e.date || e.product),
   };
 }

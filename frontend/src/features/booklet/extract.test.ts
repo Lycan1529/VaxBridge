@@ -30,8 +30,8 @@ describe('booklet text extraction', () => {
   it('marks every candidate uncertain and unconfirmed, keeps raw text, skips empty lines', () => {
     const c = extractCandidates(['Impfausweis', '14.09.2006 Boostrix Polio', '?.06.2013 Dukor.. 2x', ''], 2026);
     expect(c).toEqual([
-      { date: '2006-09-14', product: 'Boostrix Polio', raw: '14.09.2006 Boostrix Polio', legible: 'uncertain', photoPage: null, photoY: null },
-      { date: '2013', product: '', raw: '?.06.2013 Dukor.. 2x', legible: 'uncertain', photoPage: null, photoY: null },
+      { date: '2006-09-14', product: 'Boostrix Polio', raw: '14.09.2006 Boostrix Polio', legible: 'uncertain', photoPage: null, photoY: null, box: null, confidence: null },
+      { date: '2013', product: '', raw: '?.06.2013 Dukor.. 2x', legible: 'uncertain', photoPage: null, photoY: null, box: null, confidence: null },
     ]);
   });
 });
@@ -63,7 +63,7 @@ describe('reading a photographed booklet page', () => {
   it('skips headings, table headers, footers and sticker expiry dates', () => {
     const r = readBookletText(['Diphtherie · Tetanus · Pertussis · Poliomyelitis', 'Datum Impfstoff / Handelsname / Ch.-B. Stempel und Unterschrift',
       'EXP: 08.2016 9937292028897', 'FICTIONAL - START Hack League Zurich 2026 - not a real document 2', '1996 dT'], 2026);
-    expect(r.entries).toEqual([{ date: '1996', product: 'dT', raw: '1996 dT', page: 'dtp', legible: 'uncertain', photoPage: null, photoY: null }]);
+    expect(r.entries).toEqual([{ date: '1996', product: 'dT', raw: '1996 dT', page: 'dtp', legible: 'uncertain', photoPage: null, photoY: null, box: null, confidence: null }]);
   });
 
   it('reads the birth date and does not trust dose dates before it', () => {

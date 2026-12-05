@@ -7,6 +7,7 @@
  */
 import { KNOWN_PRODUCT_NAMES, PRODUCT_ANTIGENS } from '../../integration/engine';
 import type { BookletEntry } from '../../integration/types';
+import type { Box } from './ocr';
 
 // any letter counts as a letter (ô, â, ï …): otherwise "Côte" splits into "c te" and "te" looks like a vaccine
 const norm = (s: string) => s.toLowerCase().replace(/[®™]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
@@ -95,15 +96,22 @@ const fixDigits = (line: string) => line.replace(/(?<![A-Za-z])[\dlIoO|]{1,2}[.,
   tok => tok.replace(/[lI|]/g, '1').replace(/[oO]/g, '0').replace(/,/g, '.'));
 const YEAR_ONLY_ZONE = 12; // a year alone counts only in the date column, at the start of the line
 
-export type PhotoEntry = BookletEntry & { photoPage: number | null; photoY: number | null };
+export type PhotoEntry = BookletEntry & { photoPage: number | null; photoY: number | null; box?: Box | null; confidence?: number | null };
 export interface PhotoReading { entries: PhotoEntry[]; birthDate: string | null }
 /** A text line, optionally with its position (see ocr.ts). Plain strings are joined only when clearly one sticker. */
-export type TextLine = string | { text: string; page: number; y: number };
+export type TextLine = string | { text: string; page: number; y: number; box?: Box; confidence?: number | null };
 
 /** Half a table row on a booklet page (rows are ~8 % of the page height). Lines closer than this are on the same row. */
 const SAME_ROW = 0.035;
 
-interface Row extends BookletEntry { at?: { page: number; y: number }; seq: number; used?: boolean }
+interface Row extends BookletEntry { at?: { page: number; y: number }; box?: Box; conf?: number | null; seq: number; used?: boolean }
+/** The smallest region holding both (a sticker and the handwritten date on the same row). */
+const union = (a?: Box, b?: Box): Box | undefined => {
+  if (!a || !b) return a ?? b;
+  const x = Math.min(a.x, b.x), y = Math.min(a.y, b.y);
+  return { x, y, width: Math.max(a.x + a.width, b.x + b.width) - x, height: Math.max(a.y + a.height, b.y + b.height) - y };
+};
+const lower = (a?: number | null, b?: number | null) => (a == null || b == null ? null : Math.min(a, b));
 
 const antigensOf = (r: Row) => PRODUCT_ANTIGENS[r.product] ?? [];
 /** Same vaccine family: one has no product, or one product's antigens include the other's (dTpa ⊂ Boostrix, ROR ⊂ Priorix). */
@@ -160,7 +168,7 @@ export function readBookletText(lines: TextLine[], referenceYear: number, knownB
     const product = findProduct(clean);
     if (!date && !product) return;
     rows.push({ date: date ?? '', product: product?.name ?? '', raw: line, ...(page ? { page } : {}), legible: 'uncertain', // OCR cannot tell a stamp or signature: left unknown
-      seq, ...(typeof l === 'string' ? {} : { at: { page: l.page, y: l.y } }) });
+      seq, ...(typeof l === 'string' ? {} : { at: { page: l.page, y: l.y }, box: l.box, conf: l.confidence ?? null }) });
   });
 
   const out: Row[] = [];
@@ -175,7 +183,7 @@ export function readBookletText(lines: TextLine[], referenceYear: number, knownB
     if (!best) continue;
     const name = richer(brand, best);
     out.push({ ...best, product: name.product, raw: [brand, best].sort((a, b) => a.seq - b.seq).map(r => r.raw).join(' / '),
-      seq: Math.min(brand.seq, best.seq), at: brand.at ?? best.at });
+      seq: Math.min(brand.seq, best.seq), at: brand.at ?? best.at, box: union(brand.box, best.box), conf: lower(brand.conf, best.conf) });
     brand.used = best.used = true;
   }
   for (const r of rows) {
@@ -188,8 +196,8 @@ export function readBookletText(lines: TextLine[], referenceYear: number, knownB
 
   const birth = knownBirthDate || birthDate;
   // the position on the photo is kept so the pharmacist can trace each candidate back to where it was read
-  const entries = out.map(({ at, seq: _seq, used: _used, ...e }) => {
-    const placed = { ...e, photoPage: at?.page ?? null, photoY: at?.y ?? null };
+  const entries = out.map(({ at, box, conf, seq: _seq, used: _used, ...e }) => {
+    const placed = { ...e, photoPage: at?.page ?? null, photoY: at?.y ?? null, box: box ?? null, confidence: conf ?? null };
     return (birth && e.date && e.date.length === 10 && e.date < birth) ? { ...placed, date: '' } : placed;
   });
   return { entries, birthDate };

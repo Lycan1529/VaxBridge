@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { aiRows, compareReadings, dateInLine, readingsMatch, sameProduct, type AiEntry } from './secondReader';
+import { aiRows, compareReadings, dateInLine, onPage, readingsMatch, sameProduct, type AiEntry } from './secondReader';
 
 const ai = (date: string | null, product: string | null): AiEntry => ({ date, product, text: `${date} ${product}`, legible: true });
 
@@ -51,9 +51,9 @@ describe('using the cross-check reading', () => {
 
   it('turns lines into rows without inventing a day: a month-only date becomes year-only and uncertain', () => {
     expect(aiRows([ai('1997-09', 'MMR'), { date: null, product: 'FSME Immun', text: '?.1.16 FSME Immun', legible: false }, ai('2015-05-08', 'FSME-Immun')], 2026)).toEqual([
-      { date: '1997', product: 'MMR', raw: '1997-09 MMR', legible: 'uncertain' },
-      { date: '', product: 'FSME Immun', raw: '?.1.16 FSME Immun', legible: 'uncertain' },
-      { date: '2015-05-08', product: 'FSME-Immun', raw: '2015-05-08 FSME-Immun', legible: true },
+      { date: '1997', product: 'MMR', raw: '1997-09 MMR', legible: 'uncertain', photoPage: null, photoY: null, box: null, confidence: null },
+      { date: '', product: 'FSME Immun', raw: '?.1.16 FSME Immun', legible: 'uncertain', photoPage: null, photoY: null, box: null, confidence: null },
+      { date: '2015-05-08', product: 'FSME-Immun', raw: '2015-05-08 FSME-Immun', legible: true, photoPage: null, photoY: null, box: null, confidence: null },
     ]);
   });
 });
@@ -80,5 +80,11 @@ describe('stamp or signature', () => {
     expect(a.verified).toBe('stamp');
     expect('verified' in b).toBe(false);
     expect(c.verified).toBe('none');
+  });
+
+  it('places Claude\'s region on the right page of a spread', () => {
+    expect(onPage({ x: 0.6, y: 0.4, width: 0.2, height: 0.05 }, true)).toMatchObject({ photoPage: 1, box: { x: expect.closeTo(0.2, 5), width: expect.closeTo(0.4, 5) } });
+    expect(onPage({ x: 0.1, y: 0.4, width: 0.2, height: 0.05 }, false)).toMatchObject({ photoPage: 0, box: { x: 0.1, width: 0.2 } });
+    expect(onPage(null, true)).toEqual({ photoPage: null, photoY: null, box: null });
   });
 });

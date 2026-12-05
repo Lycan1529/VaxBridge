@@ -8,7 +8,7 @@ const base: ContextInput = {
 };
 let id = 1;
 const entry = (e: Partial<ReviewEntry>): ReviewEntry => ({
-  id: id++, date: '2020-05-01', product: 'Boostrix', origin: 'reader', review: 'pending',
+  id: id++, date: '2020-05-01', product: 'Boostrix', origin: 'reader', review: 'pending', state: 'needs_review', actions: [],
   original: { date: '2020-05-01', product: 'Boostrix', raw: '' }, corrections: [], ...e,
 });
 

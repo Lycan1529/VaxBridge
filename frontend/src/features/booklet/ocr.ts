@@ -37,10 +37,13 @@ function stretchContrast(ctx: CanvasRenderingContext2D, width: number, height: n
   ctx.putImageData(img, 0, 0);
 }
 
+/** A landscape photo is a two-page spread: read (and shown) as a left and a right page. */
+export const isSpread = (width: number, height: number) => width > height * 1.2;
+
 /** One canvas per booklet page: two for a landscape spread, one otherwise. */
 export async function preparePages(image: Blob): Promise<HTMLCanvasElement[]> {
   const bitmap = await createImageBitmap(image);
-  const spread = bitmap.width > bitmap.height * 1.2;
+  const spread = isSpread(bitmap.width, bitmap.height);
   const pageWidth = spread ? Math.floor(bitmap.width / 2) : bitmap.width;
   const scale = Math.min(3, TARGET_HEIGHT / bitmap.height);
   const pages = (spread ? [0, pageWidth] : [0]).map(left => {
@@ -58,7 +61,9 @@ export async function preparePages(image: Blob): Promise<HTMLCanvasElement[]> {
 }
 
 /** One OCR text line with where it sits: booklet page index within the photo and vertical centre (0 top … 1 bottom). */
-export interface OcrLine { text: string; page: number; y: number }
+export interface OcrLine { text: string; page: number; y: number; box?: Box; confidence?: number | null }
+/** A region on one booklet page, as fractions of that page (0 … 1, top left origin). */
+export interface Box { x: number; y: number; width: number; height: number }
 
 /*
  * Readers are loaded once and kept for the session (memory only, nothing cached on disk): loading the engine
@@ -96,7 +101,10 @@ export async function readBookletPhoto(image: Blob, onProgress?: (fraction: numb
       const lines: OcrLine[] = [];
       for (const l of data.lines ?? []) {
         const text = l.text.trim();
-        if (text) lines.push({ text, page: index, y: (l.bbox.y0 + l.bbox.y1) / 2 / page.height });
+        if (!text) continue;
+        // where the line sits on this page (the region shown to the pharmacist) and the reader's own score for it
+        const box = { x: l.bbox.x0 / page.width, y: l.bbox.y0 / page.height, width: (l.bbox.x1 - l.bbox.x0) / page.width, height: (l.bbox.y1 - l.bbox.y0) / page.height };
+        lines.push({ text, page: index, y: (l.bbox.y0 + l.bbox.y1) / 2 / page.height, box, confidence: typeof l.confidence === 'number' ? l.confidence / 100 : null });
       }
       return lines;
     } finally {

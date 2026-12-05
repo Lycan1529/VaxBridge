@@ -28,6 +28,7 @@ export function App() {
 
   const newPatient = () => {
     if (booklet.photoUrl) URL.revokeObjectURL(booklet.photoUrl);
+    booklet.photos.forEach(p => URL.revokeObjectURL(p.url)); // booklet photos are memory only and end with the person
     setPatient(emptyPatient()); setBooklet(emptyBooklet()); setTab('counter');
   };
   const useInCounter = (_entries: ReviewEntry[]) => {

@@ -7,6 +7,7 @@ import { readBookletPhoto } from './features/booklet/ocr';
 vi.mock('./features/booklet/ocr', () => ({
   readBookletPhoto: vi.fn(async () => ['Impfausweis Tetanus', '14.09.2006 Boostrix Polio', '?.06.2013 Dukor.. 2x']),
   warmUpOcr: vi.fn(),
+  isSpread: (w: number, h: number) => w > h * 1.2,
 }));
 
 const verdicts = () => Array.from(document.querySelectorAll<HTMLElement>('[data-verdict]')).map(e => e.dataset.verdict);
@@ -21,6 +22,11 @@ function gskExample() {
   fireEvent.click(screen.getByRole('button', { name: 'Grippe (Influenza)' }));
   fireEvent.click(screen.getByRole('button', { name: /Herpes Zoster/ }));
 }
+/** Confirm a timeline row if it can be confirmed, else mark it "does not count" (the pharmacist's two ways to close a row). */
+const closeRow = (row: HTMLElement) => {
+  const c = within(row).queryByRole('button', { name: 'Bestätigen' }) as HTMLButtonElement | null;
+  fireEvent.click(c && !c.disabled ? c : within(row).getByRole('button', { name: 'Zählt nicht' }));
+};
 const answer = (group: RegExp, option: string) => fireEvent.click(within(screen.getByRole('radiogroup', { name: group })).getByRole('radio', { name: option }));
 
 describe('counter assistant (prototype: rules approved for prototype testing by GSK)', () => {
@@ -106,54 +112,91 @@ describe('booklet review', () => {
     fireEvent.click(screen.getByRole('tab', { name: 'Impfausweis' }));
     fireEvent.change(screen.getByRole('combobox', { name: 'Impfausweis' }), { target: { value: id } });
   }
-  const rows = () => Array.from(document.querySelectorAll<HTMLElement>('table.entries tbody tr'));
+  const rows = () => Array.from(document.querySelectorAll<HTMLElement>('ol.timeline > li'));
 
-  it('needs the reviewer initials before anything can be confirmed: a tap without them asks for them', () => {
+  it('shows the entries as a timeline in date order; initials are optional and recorded when given', () => {
     openBooklet('B1');
-    expect(screen.getByText(/Kürzel der prüfenden Person/)).toBeInTheDocument();
-    const confirm = within(rows()[0]).getByRole('button', { name: 'Bestätigen' });
-    expect(confirm).toBeEnabled();
-    fireEvent.click(confirm);
-    expect(rows()[0].dataset.review).toBe('pending'); // nothing recorded without initials
-    expect(document.activeElement).toBe(screen.getByLabelText('Prüfende Person (Kürzel)'));
-    fireEvent.change(screen.getByLabelText('Prüfende Person (Kürzel)'), { target: { value: 'AB' } });
+    expect(screen.getByRole('heading', { name: 'Impfverlauf prüfen' })).toBeInTheDocument();
+    expect(screen.getByTestId('no-images')).toHaveTextContent('Kein Foto');
+    const dates = rows().map(r => r.querySelector('.tl-date')!.textContent);
+    expect(dates.slice(0, 3)).toEqual(['16.06.1992', '20.08.1992', '22.10.1992']);
+    expect(dates.indexOf('28.05.1993')).toBeLessThan(dates.indexOf('05.11.1993')); // MMR sorted in among the others
     fireEvent.click(within(rows()[0]).getByRole('button', { name: 'Bestätigen' }));
     expect(rows()[0].dataset.review).toBe('confirmed');
+    expect(within(rows()[0]).getByTestId('tl-state')).toHaveTextContent('Bestätigt');
+    fireEvent.change(screen.getByLabelText('Prüfende Person (Kürzel)'), { target: { value: 'AB' } });
+    fireEvent.click(within(rows()[1]).getByRole('button', { name: 'Unklar' }));
+    expect(rows()[1].dataset.state).toBe('unclear');
+    expect(rows()[1].dataset.review).toBe('pending'); // unclear is not history
+    fireEvent.click(within(rows()[1]).getByRole('button', { name: 'Quelle' }));
+    expect(rows()[1].querySelector('.trace')!.textContent).toMatch(/Unklar \(von AB\)/);
+  });
+
+  it('a line outside the 8 assessed vaccines, or with only a year, cannot be confirmed: the reason is shown', () => {
+    openBooklet('B4');
+    const y1996 = rows().find(r => /1996/.test(r.textContent ?? ''))!;
+    expect(within(y1996).getByRole('button', { name: 'Bestätigen' })).toBeDisabled();
+    expect(within(y1996).getByTestId('tl-blockers')).toHaveTextContent('Datum unvollständig');
+    expect(y1996.dataset.state).toBe('information_missing');
+    const twinrix = rows().find(r => /Twinrix 720/.test(r.textContent ?? ''))!;
+    expect(within(twinrix).getByTestId('tl-blockers')).toHaveTextContent('Keine der 8 geprüften Impfungen');
+  });
+
+  it('"information missing" holds the hand-over back; only confirmed and corrected lines go on', () => {
+    openBooklet('B4');
+    for (const row of rows()) closeRow(row);
+    fireEvent.click(within(rows().find(r => /1996/.test(r.textContent ?? ''))!).getByRole('button', { name: 'Unklar' }));
+    expect(screen.queryByRole('button', { name: /Schalter-Assistenten verwenden/ })).toBeNull();
+    expect(screen.getByText(/müssen geprüft werden/)).toBeInTheDocument();
+  });
+
+  it('every line rejected: "no documented vaccination found", and absence of evidence is not absence of vaccination', () => {
+    openBooklet('B2');
+    for (const row of rows()) fireEvent.click(within(row).getByRole('button', { name: 'Zählt nicht' }));
+    expect(screen.getByTestId('none-found')).toHaveTextContent('Keine dokumentierte Impfung gefunden');
+    expect(screen.getByTestId('none-found')).toHaveTextContent('beweisen nicht');
+    expect(screen.queryByRole('button', { name: /Schalter-Assistenten verwenden/ })).toBeNull();
   });
 
   it('every line stays pending until confirmed or marked "does not count"; then it can be used, with no status shown here', () => {
     openBooklet('B4');
     fireEvent.change(screen.getByLabelText('Prüfende Person (Kürzel)'), { target: { value: 'AB' } });
     expect(screen.getByText(/müssen geprüft werden/)).toBeInTheDocument();
-    for (const row of rows()) {
-      const confirm = within(row).queryByRole('button', { name: 'Bestätigen' });
-      fireEvent.click(confirm ?? within(row).getByRole('button', { name: 'Zählt nicht' }));
-    }
+    for (const row of rows()) closeRow(row);
     expect(screen.getByText('Alle Einträge sind geprüft.')).toBeInTheDocument();
     expect(document.querySelector('[data-status]')).toBeNull();          // no native status table
     expect(rows().every(r => r.dataset.review !== 'pending')).toBe(true);
     fireEvent.click(screen.getByRole('button', { name: /Schalter-Assistenten verwenden/ }));
     expect(document.querySelector('.banner')).not.toBeNull();
-    // the confirmed year-only 1996 dT entry is not completed to 1 January: tetanus stays unresolved, FSME is answered
     fireEvent.click(screen.getByRole('button', { name: /FSME/ }));
-    fireEvent.click(screen.getByRole('button', { name: /Diphtherie/ }));
     answer(/Schwanger/, 'Nein'); answer(/Immun/, 'Nein');
     fireEvent.click(screen.getByRole('button', { name: 'Keine bekannt' }));
     expect(card('tbe').dataset.verdict).toBe('GIVE_SELFPAY');
-    expect(card('dtp').dataset.verdict).toBe('NEED_INFO');
   });
 
   it('keeps the original reading and records a correction with initials', () => {
     openBooklet('B3');
     fireEvent.change(screen.getByLabelText('Prüfende Person (Kürzel)'), { target: { value: 'CD' } });
-    const row = rows().find(r => /1968/.test(r.textContent ?? ''))!;
-    fireEvent.click(within(row).getByRole('button', { name: 'Korrigieren' }));
-    fireEvent.change(within(row).getByLabelText('Datum'), { target: { value: '1968-06-01' } });
-    fireEvent.click(within(row).getByRole('button', { name: 'Übernehmen' }));
-    const trace = row.querySelector('.trace')!.textContent!;
-    expect(trace).toMatch(/Ursprünglich gelesen: 1968 · Tetanus/);
-    expect(trace).toMatch(/Korrigiert von CD/);
-    expect(trace).toMatch(/1968 · Tetanus → 1968-06-01 · Tetanus/);
+    const row = () => rows().find(r => /Tetanus/.test(r.textContent ?? ''))!;
+    fireEvent.click(within(row()).getByRole('button', { name: 'Korrigieren' }));
+    fireEvent.change(within(row()).getByLabelText('Datum'), { target: { value: '01.06.1968' } });
+    fireEvent.click(within(row()).getByRole('button', { name: 'Korrektur bestätigen' }));
+    expect(row().textContent).toMatch(/Ursprünglich gelesen1968 · Tetanus/);
+    expect(row().querySelector('.trace')!.textContent).toMatch(/Korrigieren \(von CD\): 1968 · Tetanus → 1968-06-01 · Tetanus/);
+    // a patient report has no stamp: even with the date corrected the line is not confirmed (the correction is kept)
+    expect(row().dataset.state).toBe('needs_review');
+    expect(within(row()).getByTestId('tl-blockers')).toHaveTextContent('Stempel/Unterschrift nicht erfasst');
+  });
+
+  it('a corrected line that has nothing left open becomes "corrected" (separate from "confirmed")', () => {
+    openBooklet('B1');
+    const row = () => rows().find(r => /2017/.test(r.textContent ?? ''))!;
+    fireEvent.click(within(row()).getByRole('button', { name: 'Korrigieren' }));
+    fireEvent.change(within(row()).getByLabelText('Datum'), { target: { value: '23.05.2017' } });
+    fireEvent.click(within(row()).getByRole('button', { name: 'Korrektur bestätigen' }));
+    const r = rows().find(x => /23\.05\.2017/.test(x.textContent ?? ''))!;
+    expect(r.dataset.state).toBe('corrected');
+    expect(r.dataset.review).toBe('confirmed');
   });
 });
 
@@ -163,19 +206,18 @@ describe('handed-over history stays in step with the booklet (RT11)', () => {
     fireEvent.click(screen.getByRole('tab', { name: 'Impfausweis' }));
     fireEvent.change(screen.getByRole('combobox', { name: 'Impfausweis' }), { target: { value: 'B4' } });
     fireEvent.change(screen.getByLabelText('Prüfende Person (Kürzel)'), { target: { value: 'AB' } });
-    const rows = () => Array.from(document.querySelectorAll<HTMLElement>('table.entries tbody tr'));
-    for (const row of rows()) fireEvent.click(within(row).queryByRole('button', { name: 'Bestätigen' }) ?? within(row).getByRole('button', { name: 'Zählt nicht' }));
+    const rows = () => Array.from(document.querySelectorAll<HTMLElement>('ol.timeline > li'));
+    for (const row of rows()) closeRow(row);
     fireEvent.click(screen.getByRole('button', { name: /Schalter-Assistenten verwenden/ }));
-    fireEvent.click(screen.getByRole('button', { name: /Diphtherie/ }));
+    fireEvent.click(screen.getByRole('button', { name: /FSME/ }));
     answer(/Schwanger/, 'Nein'); answer(/Immun/, 'Nein');
     fireEvent.click(screen.getByRole('button', { name: 'Keine bekannt' }));
-    expect(card('dtp').dataset.verdict).toBe('NEED_INFO');   // the confirmed year-only 1996 entry blocks tetanus
-    // back to the booklet: the 1996 entry now "does not count"
+    const before = card('tbe').textContent;
+    // back to the booklet: both Encepur doses now "do not count"
     fireEvent.click(screen.getByRole('tab', { name: 'Impfausweis' }));
-    const y1996 = rows().find(r => /1996/.test(r.textContent ?? ''))!;
-    fireEvent.click(within(y1996).getByRole('button', { name: 'Zählt nicht' }));
+    for (const r of rows().filter(r => /Encepur/.test(r.textContent ?? ''))) fireEvent.click(within(r).getByRole('button', { name: 'Zählt nicht' }));
     fireEvent.click(screen.getByRole('tab', { name: 'Schalter-Assistent' }));
-    expect(card('dtp').dataset.verdict).not.toBe('NEED_INFO');
+    expect(card('tbe').textContent).not.toBe(before);
   });
 
   it('when the booklet holds the answers back, the counter says why and leads back to the booklet', () => {
@@ -184,7 +226,7 @@ describe('handed-over history stays in step with the booklet (RT11)', () => {
     fireEvent.change(screen.getByRole('combobox', { name: 'Impfausweis' }), { target: { value: 'B1' } });
     fireEvent.change(screen.getByLabelText('Geburtsdatum'), { target: { value: '' } }); // as after a scan with no birth date read
     fireEvent.change(screen.getByLabelText('Prüfende Person (Kürzel)'), { target: { value: 'AB' } });
-    for (const row of Array.from(document.querySelectorAll<HTMLElement>('table.entries tbody tr'))) fireEvent.click(within(row).getByRole('button', { name: 'Bestätigen' }));
+    for (const row of Array.from(document.querySelectorAll<HTMLElement>('ol.timeline > li'))) closeRow(row);
     fireEvent.click(screen.getByRole('button', { name: /Schalter-Assistenten verwenden/ }));
     fireEvent.change(screen.getByRole('spinbutton'), { target: { value: '34' } });
     fireEvent.click(screen.getByRole('button', { name: /Zeckenenzephalitis|FSME/ }));
@@ -206,7 +248,7 @@ describe('handed-over history stays in step with the booklet (RT11)', () => {
     fireEvent.click(screen.getByRole('tab', { name: 'Impfausweis' }));
     fireEvent.change(screen.getByRole('combobox', { name: 'Impfausweis' }), { target: { value: 'B1' } });
     fireEvent.change(screen.getByLabelText('Prüfende Person (Kürzel)'), { target: { value: 'AB' } });
-    for (const row of Array.from(document.querySelectorAll<HTMLElement>('table.entries tbody tr'))) fireEvent.click(within(row).getByRole('button', { name: 'Zählt nicht' }));
+    for (const row of Array.from(document.querySelectorAll<HTMLElement>('ol.timeline > li'))) closeRow(row);
     fireEvent.click(screen.getByRole('button', { name: /Schalter-Assistenten verwenden/ }));
     expect(document.querySelector('.banner')).not.toBeNull();
     fireEvent.click(screen.getByRole('tab', { name: 'Impfausweis' }));
@@ -223,7 +265,7 @@ describe('age and birth date', () => {
     fireEvent.click(screen.getByRole('tab', { name: 'Impfausweis' }));
     fireEvent.change(screen.getByRole('combobox', { name: 'Impfausweis' }), { target: { value: 'B1' } });
     fireEvent.change(screen.getByLabelText('Prüfende Person (Kürzel)'), { target: { value: 'AB' } });
-    for (const row of Array.from(document.querySelectorAll<HTMLElement>('table.entries tbody tr'))) fireEvent.click(within(row).getByRole('button', { name: 'Zählt nicht' }));
+    for (const row of Array.from(document.querySelectorAll<HTMLElement>('ol.timeline > li'))) closeRow(row);
     fireEvent.click(screen.getByRole('button', { name: /Schalter-Assistenten verwenden/ }));
     expect(screen.queryByRole('alert')).toBeNull();
     fireEvent.change(screen.getByLabelText('Schnelleingabe'), { target: { value: '119' } });
@@ -247,11 +289,11 @@ describe('booklet photo reading', () => {
     globalThis.URL.createObjectURL = vi.fn(() => 'blob:photo');
     globalThis.URL.revokeObjectURL = vi.fn();
     fireEvent.change(screen.getByLabelText('Foto des Impfausweises'), { target: { files: [new File(['x'], 'b.png', { type: 'image/png' })] } });
-    fireEvent.click(screen.getByRole('button', { name: 'Foto lesen (auf dem Gerät)' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Foto lesen (auf dem Gerät)' }));
     fireEvent.click(screen.getByRole('button', { name: 'Neue Person' }));
     await act(async () => { finish([{ text: '14.09.2006 Boostrix Polio', page: 0, y: 0.5 }]); });
     fireEvent.click(screen.getByRole('tab', { name: 'Impfausweis' }));
-    expect(document.querySelectorAll('table.entries tbody tr')).toHaveLength(0);
+    expect(document.querySelectorAll('ol.timeline > li')).toHaveLength(0);
     expect(document.querySelector('figure.photo')).toBeNull();
   });
 
@@ -262,12 +304,48 @@ describe('booklet photo reading', () => {
     globalThis.URL.revokeObjectURL = vi.fn();
     const file = new File(['x'], 'booklet.png', { type: 'image/png' });
     fireEvent.change(screen.getByLabelText('Foto des Impfausweises'), { target: { files: [file] } });
-    fireEvent.click(screen.getByRole('button', { name: 'Foto lesen (auf dem Gerät)' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Foto lesen (auf dem Gerät)' }));
     expect(await screen.findByText(/3 Zeile\(n\) erkannt/)).toBeInTheDocument();
-    const rows = document.querySelectorAll<HTMLElement>('table.entries tbody tr');
+    const rows = document.querySelectorAll<HTMLElement>('ol.timeline > li');
     expect(rows).toHaveLength(3);
     expect(Array.from(rows).every(r => within(r).queryByText('Aus Foto gelesen') && r.dataset.review === 'pending')).toBe(true);
     expect(Array.from(rows).some(r => within(r).queryByText('Ohne Stempel'))).toBe(false);
+  });
+});
+
+describe('timeline review with photos', () => {
+  it('a photo row needs its place in the booklet: marked on the page, then confirmed as corrected and handed over through the timeline contract', async () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('tab', { name: 'Impfausweis' }));
+    globalThis.URL.createObjectURL = vi.fn(() => 'blob:photo');
+    globalThis.URL.revokeObjectURL = vi.fn();
+    fireEvent.change(screen.getByLabelText(/Impfausweis fotografieren/), { target: { files: [new File(['x'], 'p.jpg', { type: 'image/jpeg' })] } });
+    expect(await screen.findByText(/3 Zeile\(n\) erkannt/)).toBeInTheDocument();
+    expect(screen.queryByTestId('no-images')).toBeNull();
+    const rows = () => Array.from(document.querySelectorAll<HTMLElement>('ol.timeline > li'));
+    const boostrix = () => rows().find(r => /Boostrix/.test(r.textContent ?? ''))!;
+    expect(within(boostrix()).getByRole('button', { name: 'Bestätigen' })).toBeDisabled();
+    expect(within(boostrix()).getByTestId('tl-blockers')).toHaveTextContent('Stelle fehlt');
+    // the reader saw no stamp: record it with a correction, then mark the place on the page
+    fireEvent.click(within(boostrix()).getByRole('button', { name: 'Korrigieren' }));
+    fireEvent.change(within(boostrix()).getByLabelText('Bestätigung'), { target: { value: 'stamp' } });
+    fireEvent.click(within(boostrix()).getByRole('button', { name: 'Korrektur bestätigen' }));
+    expect(boostrix().dataset.state).toBe('needs_review'); // the place is still missing
+    fireEvent.click(within(boostrix()).getByRole('button', { name: 'Stelle markieren' }));
+    const page = within(boostrix()).getByTestId('tl-page');
+    fireEvent.pointerDown(page, { clientX: 0.1, clientY: 0.3, pointerId: 1 });
+    fireEvent.pointerMove(page, { clientX: 0.7, clientY: 0.36, pointerId: 1 });
+    fireEvent.pointerUp(page, { clientX: 0.7, clientY: 0.36, pointerId: 1 });
+    expect(within(boostrix()).getByTestId('tl-crop')).toBeInTheDocument();
+    expect(boostrix().textContent).toMatch(/von der Apotheke markiert/);
+    fireEvent.click(within(boostrix()).getByRole('button', { name: 'Bestätigen' }));
+    expect(boostrix().dataset.state).toBe('corrected');
+    for (const r of rows().filter(r => r !== boostrix())) fireEvent.click(within(r).getByRole('button', { name: 'Zählt nicht' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Impfausweis' }));
+    fireEvent.click(screen.getByRole('button', { name: /Schalter-Assistenten verwenden/ }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Impfausweis' }));
+    expect(screen.getByTestId('handoff-done')).toHaveTextContent('1 Einträge an die Beurteilung übergeben, 2 ausgeschlossen');
+    expect(within(boostrix()).getByText('In Beurteilung verwendet')).toBeInTheDocument();
   });
 });
 
@@ -288,7 +366,7 @@ describe('booklet camera', () => {
     fireEvent.change(screen.getByLabelText(/Nächste Seite fotografieren/), { target: { files: [new File(['y'], 'page2.jpg', { type: 'image/jpeg' })] } });
     await screen.findByText(/3 Zeile\(n\) erkannt/);
     await act(async () => {});
-    const rows = document.querySelectorAll<HTMLElement>('table.entries tbody tr');
+    const rows = document.querySelectorAll<HTMLElement>('ol.timeline > li');
     expect(rows).toHaveLength(6);
     expect(Array.from(rows).every(r => r.dataset.review === 'pending')).toBe(true);
   });
@@ -312,7 +390,7 @@ describe('booklet pages read in parallel', () => {
     expect(screen.getByText(/Foto wird gelesen/)).toBeInTheDocument(); // page 1 still being read
     await act(async () => { waiting[0]([{ text: '14.09.2006 Boostrix Polio', page: 0, y: 0.5 }]); });
     expect(await screen.findByText(/2 Zeile\(n\) erkannt/)).toBeInTheDocument();
-    expect(document.querySelectorAll('table.entries tbody tr')).toHaveLength(2);
+    expect(document.querySelectorAll('ol.timeline > li')).toHaveLength(2);
   });
 });
 
@@ -340,9 +418,9 @@ describe('booklet cross-check (Claude)', () => {
       expect(screen.queryByRole('checkbox')).toBeNull();
       fireEvent.change(screen.getByLabelText(/Impfausweis fotografieren/), { target: { files: [new File(['x'], 'p.jpg', { type: 'image/jpeg' })] } });
       // the device read 3 lines (one heading, one undated); the cross-check read 2: its reading is used
-      await waitFor(() => expect(document.querySelectorAll('table.entries tbody tr')).toHaveLength(2));
+      await waitFor(() => expect(document.querySelectorAll('ol.timeline > li')).toHaveLength(2));
       expect(JSON.parse(posts[0])).toEqual({ image: 'QUJD', mediaType: 'image/jpeg' }); // the shape the laptop server reads
-      const rows = () => Array.from(document.querySelectorAll<HTMLElement>('table.entries tbody tr'));
+      const rows = () => Array.from(document.querySelectorAll<HTMLElement>('ol.timeline > li'));
       expect(rows()[0]).toHaveTextContent('Boostrix Polio');
       expect(rows()[0].querySelector('[data-second="agree"]')).not.toBeNull(); // both readers read this line the same
       expect(rows()[1]).toHaveTextContent('Menveo');
@@ -376,7 +454,7 @@ describe('booklet cross-check (Claude)', () => {
       await screen.findByText(/an einen KI-Dienst/);
       fireEvent.change(screen.getByLabelText(/Impfausweis fotografieren/), { target: { files: [new File(['x'], 'p.jpg', { type: 'image/jpeg' })] } });
       expect(await screen.findByTestId('cross-check-failed')).toHaveTextContent('api_400');
-      expect(document.querySelectorAll('table.entries tbody tr')).toHaveLength(3);
+      expect(document.querySelectorAll('ol.timeline > li')).toHaveLength(3);
     } finally { vi.unstubAllGlobals(); ctx.mockRestore(); jpg.mockRestore(); }
   });
 

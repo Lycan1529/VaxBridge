@@ -9,8 +9,12 @@
 import type { BookletEntry } from '../../integration/types';
 import type { ReviewEntry } from '../../state';
 import { engine } from '../../integration/engine';
+import type { Box } from './ocr';
+import type { PhotoEntry } from './extract';
 
-export interface AiEntry { date: string | null; product: string | null; text: string; legible: boolean; confirmation?: 'stamp' | 'signature' | 'none' | 'unknown' | null }
+export interface AiEntry { date: string | null; product: string | null; text: string; legible: boolean; confirmation?: 'stamp' | 'signature' | 'none' | 'unknown' | null;
+  /** where Claude says it read the line, as fractions of the WHOLE photo (an estimate: the pharmacist checks or redraws it) */
+  region?: Box | null }
 export interface SecondReading { model: string; birthDate: string | null; entries: AiEntry[] }
 /** agree: same date and same vaccine; differs: Claude read this line differently; missing: Claude found no such line */
 export type SecondCheck = { status: 'agree'; ai: AiEntry } | { status: 'differs'; ai: AiEntry } | { status: 'missing' };
@@ -103,15 +107,25 @@ export function dateInLine(text: string, thisYear: number): string {
  * which the rules treat as "year only"; no day is ever filled in. Anything Claude was unsure of is "uncertain".
  * The stamp or signature Claude saw fills the Confirmation column; when it could not tell, the column stays empty.
  */
-export function aiRows(ai: AiEntry[], thisYear: number): BookletEntry[] {
+export function aiRows(ai: AiEntry[], thisYear: number, spread = false): (BookletEntry & Partial<PhotoEntry>)[] {
   return ai.map(a => {
     const month = !!a.date && /^\d{4}-\d{2}$/.test(a.date);
     const date = month ? a.date!.slice(0, 4) : a.date || dateInLine(a.text, thisYear);
     const row: BookletEntry = { date, product: a.product ?? '', raw: a.text, legible: a.legible && !month ? true : 'uncertain' };
     // stamp / signature as Claude saw it; shown in the Confirmation column and checked by the pharmacist with the row
     if (a.confirmation === 'stamp' || a.confirmation === 'signature' || a.confirmation === 'none') row.verified = a.confirmation;
-    return row;
+    return { ...row, ...onPage(a.region, spread), confidence: null };
   });
+}
+
+/** Claude's region on the whole photo → the booklet page it is on (left/right of a spread) and the box on that page. */
+export function onPage(r: Box | null | undefined, spread: boolean): Pick<PhotoEntry, 'photoPage' | 'photoY' | 'box'> {
+  if (!r) return { photoPage: null, photoY: null, box: null };
+  if (!spread) return { photoPage: 0, photoY: r.y + r.height / 2, box: r };
+  const page = r.x + r.width / 2 < 0.5 ? 0 : 1;
+  const left = Math.max(0, r.x * 2 - page), right = Math.min(1, (r.x + r.width) * 2 - page);
+  if (right <= left) return { photoPage: page, photoY: r.y + r.height / 2, box: null };
+  return { photoPage: page, photoY: r.y + r.height / 2, box: { x: left, y: r.y, width: right - left, height: r.height } };
 }
 
 /** True when the two readings of one photo match line for line (nothing differs, nothing missing, nothing extra). */
