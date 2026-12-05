@@ -249,6 +249,53 @@ describe('booklet camera', () => {
   });
 });
 
+describe('booklet second reader (Claude, verification only)', () => {
+  it('is offered only when the laptop server has it on; compares, never confirms', async () => {
+    const posts: string[] = [];
+    vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
+      if (url.endsWith('api/verify/status')) return new Response(JSON.stringify({ enabled: true, model: 'claude-opus-5-5' }));
+      posts.push(String(init?.body));
+      return new Response(JSON.stringify({ ok: true, model: 'claude-opus-5-5', birthDate: null, entries: [
+        { date: '2006-09-14', product: 'Boostrix Polio', text: '14.09.06 Boostrix Polio', legible: true },
+        { date: '2021-03-02', product: 'Menveo', text: '02.03.21 Menveo', legible: true },
+      ] }));
+    }));
+    vi.stubGlobal('createImageBitmap', async () => ({ width: 3000, height: 2000, close() {} }));
+    const ctx = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({ drawImage() {} } as never);
+    const jpg = vi.spyOn(HTMLCanvasElement.prototype, 'toDataURL').mockReturnValue('data:image/jpeg;base64,QUJD');
+    try {
+      render(<App />);
+      fireEvent.click(screen.getByRole('tab', { name: 'Impfausweis' }));
+      globalThis.URL.createObjectURL = vi.fn(() => 'blob:photo');
+      globalThis.URL.revokeObjectURL = vi.fn();
+      const toggle = await screen.findByRole('checkbox', { name: /Zweitprüfung mit Claude/ });
+      expect(toggle).not.toBeChecked(); // off until the pharmacist switches it on
+      fireEvent.click(toggle);
+      fireEvent.change(screen.getByLabelText(/Impfausweis fotografieren/), { target: { files: [new File(['x'], 'p.jpg', { type: 'image/jpeg' })] } });
+      expect(await screen.findByText(/Zweitprüfung: 1 gleich/)).toBeInTheDocument();
+      expect(JSON.parse(posts[0])).toEqual({ image: 'QUJD', mediaType: 'image/jpeg' }); // the shape the laptop server reads
+      expect(document.querySelectorAll('[data-second="agree"]')).toHaveLength(1);
+      expect(screen.getByRole('region', { name: /Nur von Claude gelesen \(1\)/ })).toHaveTextContent('Menveo');
+      const rows = document.querySelectorAll<HTMLElement>('table.entries tbody tr');
+      expect(Array.from(rows).every(r => r.dataset.review === 'pending')).toBe(true); // agreement confirms nothing
+    } finally {
+      vi.unstubAllGlobals(); ctx.mockRestore(); jpg.mockRestore();
+    }
+  });
+
+  it('without the laptop server (file:// or switched off) nothing changes and no photo is sent', async () => {
+    const f = vi.fn(async (_url: string) => new Response(JSON.stringify({ enabled: false })));
+    vi.stubGlobal('fetch', f);
+    try {
+      render(<App />);
+      fireEvent.click(screen.getByRole('tab', { name: 'Impfausweis' }));
+      await act(async () => {});
+      expect(screen.queryByRole('checkbox', { name: /Zweitprüfung/ })).toBeNull();
+      expect(f.mock.calls.every(c => String(c[0]).endsWith('api/verify/status'))).toBe(true);
+    } finally { vi.unstubAllGlobals(); }
+  });
+});
+
 describe('patient explainer', () => {
   it('prints no answer while a question is open', () => {
     gskExample();

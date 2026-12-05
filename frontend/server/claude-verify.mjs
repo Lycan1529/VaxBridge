@@ -1,0 +1,157 @@
+/*
+ * Second reader for booklet photos, run on the LAPTOP inside the Vite dev/preview server (never in the browser).
+ *
+ * Scope (GSK authorised the team on 05.12.2026 to use Anthropic's Claude API to verify data read from the
+ * booklet, as reported by the user; team-lead confirmation is requested on issue #7):
+ * - only for prototype testing with the fictional booklets of the GSK data pack;
+ * - Claude reads the photo independently; the tablet compares that reading with its own on-device reading;
+ * - nothing is decided here: every row stays pending until the pharmacist confirms it.
+ *
+ * Off unless the operator starts the server with CLAUDE_VERIFY=on. Credentials come from the usual
+ * Anthropic chain (ANTHROPIC_API_KEY in the shell or in frontend/.env.local, which git ignores, or an
+ * `ant auth login` profile). The key never reaches the browser. Photos and readings are not logged or stored.
+ */
+import Anthropic from '@anthropic-ai/sdk';
+import { loadEnv } from 'vite';
+
+export const MODEL = 'claude-opus-5-5';
+const MAX_BODY = 15 * 1024 * 1024;           // base64 photo, already shrunk by the tablet
+const WINDOW_MS = 10 * 60 * 1000, MAX_CALLS = 40; // the preview may be reachable on the Wi-Fi: cap use of the key
+const MEDIA = new Set(['image/jpeg', 'image/png', 'image/webp']);
+const DATE = /^\d{4}(-\d{2}(-\d{2})?)?$/;
+
+export const SCHEMA = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['birth_date', 'entries'],
+  properties: {
+    birth_date: { type: ['string', 'null'], description: 'Date of birth if printed or written on these pages: YYYY-MM-DD, else null' },
+    entries: {
+      type: 'array',
+      items: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['date', 'product', 'text', 'legible'],
+        properties: {
+          date: { type: ['string', 'null'], description: 'Vaccination date exactly as far as readable: YYYY-MM-DD, YYYY-MM or YYYY; null if unreadable' },
+          product: { type: ['string', 'null'], description: 'Vaccine name exactly as written or printed on the sticker; null if unreadable' },
+          text: { type: 'string', description: 'The whole line as written, for the pharmacist' },
+          legible: { type: 'boolean', description: 'false if any part of date or product had to be guessed' },
+        },
+      },
+    },
+  },
+};
+
+const PROMPT = `This photo shows one or two pages of a Swiss vaccination booklet (fictional test data).
+Transcribe every vaccination entry you can see, one entry per dose line, in reading order.
+Rules:
+- Copy what is there. Never complete, correct or guess a date or a vaccine name.
+- Date: two-digit years in booklets mean 19xx or 20xx as the context shows; write YYYY-MM-DD only when day, month and year are all readable, YYYY-MM or YYYY when only that part is readable, null when unreadable.
+- Product: the vaccine name as written or as printed on the sticker (brand or abbreviation), without lot numbers or expiry dates.
+- Do not list headings, column titles, lot numbers, expiry dates, stamps or signatures as entries.
+- Set legible to false whenever any part of the date or product is uncertain.`;
+
+export class VerifyError extends Error {
+  constructor(code) { super(code); this.code = code; }
+}
+
+const str = (v, n) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, n) : null);
+
+/** Keep only well-formed fields: the browser never receives anything but short strings and booleans. */
+export function sanitize(raw) {
+  const entries = Array.isArray(raw?.entries) ? raw.entries.slice(0, 80) : [];
+  const birth = str(raw?.birth_date, 10);
+  return {
+    birthDate: birth && /^\d{4}-\d{2}-\d{2}$/.test(birth) ? birth : null,
+    entries: entries.map(e => {
+      const date = str(e?.date, 10);
+      return { date: date && DATE.test(date) ? date : null, product: str(e?.product, 80), text: str(e?.text, 200) ?? '', legible: e?.legible === true };
+    }).filter(e => e.date || e.product),
+  };
+}
+
+/** One independent transcription of one photo. */
+export async function transcribe(client, image, mediaType) {
+  const response = await client.beta.messages.create({
+    model: MODEL,
+    max_tokens: 16000,
+    betas: ['server-side-fallback-2026-07-01'],
+    fallbacks: 'default',
+    thinking: { type: 'adaptive' },
+    output_config: { effort: 'medium', format: { type: 'json_schema', schema: SCHEMA } },
+    messages: [{
+      role: 'user',
+      content: [
+        { type: 'image', source: { type: 'base64', media_type: mediaType, data: image } },
+        { type: 'text', text: PROMPT },
+      ],
+    }],
+  });
+  if (response.stop_reason === 'refusal') throw new VerifyError('refused');
+  if (response.stop_reason === 'max_tokens') throw new VerifyError('incomplete');
+  const text = response.content.filter(b => b.type === 'text').map(b => b.text).join('');
+  try { return sanitize(JSON.parse(text)); } catch { throw new VerifyError('unreadable_answer'); }
+}
+
+function readBody(req) {
+  return new Promise((resolve, reject) => {
+    let size = 0; const chunks = [];
+    req.on('data', c => { size += c.length; if (size > MAX_BODY) { reject(new VerifyError('too_large')); req.destroy(); } else chunks.push(c); });
+    req.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
+    req.on('error', reject);
+  });
+}
+
+const send = (res, status, body) => { res.statusCode = status; res.setHeader('content-type', 'application/json'); res.setHeader('cache-control', 'no-store'); res.end(JSON.stringify(body)); };
+
+/** The middleware: GET …/api/verify/status and POST …/api/verify. Exported for tests. */
+export function verifyMiddleware({ enabled, makeClient }) {
+  let client = null;
+  const calls = [];
+  return async (req, res, next) => {
+    const path = (req.url || '').split('?')[0];
+    if (!path.endsWith('/api/verify') && !path.endsWith('/api/verify/status')) return next();
+    if (path.endsWith('/status')) return send(res, 200, { enabled, model: enabled ? MODEL : null });
+    if (req.method !== 'POST') return send(res, 405, { ok: false, error: 'method' });
+    if (!enabled) return send(res, 404, { ok: false, error: 'disabled' });
+    // only the app's own pages may call this (a browser sends Origin on cross-site POSTs)
+    const origin = req.headers.origin;
+    if (origin && new URL(origin).host !== req.headers.host) return send(res, 403, { ok: false, error: 'origin' });
+    const now = Date.now();
+    while (calls.length && now - calls[0] > WINDOW_MS) calls.shift();
+    if (calls.length >= MAX_CALLS) return send(res, 429, { ok: false, error: 'busy' });
+    calls.push(now);
+    try {
+      const body = JSON.parse(await readBody(req));
+      if (typeof body?.image !== 'string' || !MEDIA.has(body?.mediaType)) throw new VerifyError('bad_request');
+      client ??= makeClient();
+      return send(res, 200, { ok: true, model: MODEL, ...(await transcribe(client, body.image, body.mediaType)) });
+    } catch (e) {
+      // no photo, reading or key in any log: only the kind of failure
+      const code = e instanceof VerifyError ? e.code
+        : e instanceof Anthropic.AuthenticationError ? 'auth'
+        : e instanceof Anthropic.RateLimitError ? 'rate_limited'
+        : e instanceof Anthropic.APIConnectionError ? 'offline'
+        : e instanceof Anthropic.APIError ? `api_${e.status}`
+        : e instanceof SyntaxError ? 'bad_request' : 'failed';
+      return send(res, code === 'bad_request' || code === 'too_large' ? 400 : 502, { ok: false, error: code });
+    }
+  };
+}
+
+/** Vite plugin: mounts the middleware on the dev and preview servers only when CLAUDE_VERIFY=on. */
+export function claudeVerify() {
+  let mw = null;
+  return {
+    name: 'claude-verify',
+    configResolved(config) {
+      const env = loadEnv(config.mode, config.envDir || config.root, '');
+      const enabled = env.CLAUDE_VERIFY === 'on';
+      const apiKey = env.ANTHROPIC_API_KEY || undefined;
+      mw = verifyMiddleware({ enabled, makeClient: () => (apiKey ? new Anthropic({ apiKey }) : new Anthropic()) });
+    },
+    configureServer(server) { server.middlewares.use(mw); },
+    configurePreviewServer(server) { server.middlewares.use(mw); },
+  };
+}

@@ -211,6 +211,18 @@ legend { padding: 0; margin-bottom: 12px; font-size: 19px; font-weight: 650; let
 .scan-text { display: flex; flex-direction: column; gap: 2px; }
 .scan-text strong { font-family: var(--display); font-size: 1.35rem; }
 .scan-text small { font-size: .95rem; opacity: .92; }
+.second-toggle { margin-top: 12px; display: flex; flex-direction: column; gap: 4px; max-width: 640px; }
+.second-toggle label { display: flex; align-items: center; gap: 10px; font-weight: 600; min-height: 44px; }
+.second-toggle input { width: 24px; height: 24px; accent-color: var(--orange); }
+.second-toggle small { color: var(--muted, #6b5f58); }
+.second-status { font-weight: 600; color: var(--violet, #5b3fa3); }
+.second { display: inline-flex; align-items: center; gap: 4px; margin-top: 6px; padding: 3px 10px; border-radius: 999px; font-size: .85rem; font-weight: 600; }
+.second.agree { background: #e3f3ea; color: #1d6b43; }
+.second.differs { background: #fff1d6; color: #8a5300; }
+.second.missing { background: #eee8e4; color: #5d5049; }
+.second-extra { margin: 14px 0; padding: 14px 18px; border-radius: 14px; background: #fff7ef; border: 1px dashed #e8b48f; }
+.second-extra h4 { margin: 0 0 8px; }
+.second-extra ul { margin: 0; padding-left: 18px; }
 .photo { margin: 0; display: flex; flex-direction: column; gap: 10px; max-width: 560px; }
 .photo-actions { display: flex; align-items: center; gap: 10px; }
 .photo img { max-width: 100%; border-radius: var(--r-sm); }

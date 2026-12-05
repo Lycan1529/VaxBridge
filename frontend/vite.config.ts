@@ -1,5 +1,6 @@
 import { defineConfig, type Plugin } from 'vitest/config';
 import react from '@vitejs/plugin-react';
+import { claudeVerify } from './server/claude-verify.mjs';
 
 /**
  * The counter app must open offline straight from the file system (file://, no server).
@@ -24,7 +25,7 @@ function fileProtocolHtml(): Plugin {
 
 export default defineConfig({
   base: './',
-  plugins: [react(), fileProtocolHtml()],
+  plugins: [react(), fileProtocolHtml(), claudeVerify()],
   server: { host: '127.0.0.1', fs: { allow: ['..'] } },
   preview: { host: '127.0.0.1' },
   build: {

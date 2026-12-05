@@ -10,11 +10,22 @@ describe('privacy by design', () => {
   it('scans the frontend sources', () => { expect(sources.length).toBeGreaterThan(8); });
   it.each([
     ['browser storage', /localStorage|sessionStorage|indexedDB|document\.cookie/],
-    ['network calls', /\bfetch\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource/],
+    ['network calls other than the second reader', /XMLHttpRequest|sendBeacon|WebSocket|EventSource/],
     ['external fonts or CDNs', /@import|fonts\.googleapis|<script[^>]+src="https?:|<link[^>]+href="https?:/],
     ['console logging', /console\.(log|info|debug)/],
   ])('frontend source contains no %s', (_name, re) => {
     expect(sources.filter(([, s]) => re.test(s)).map(([p]) => p)).toEqual([]);
+  });
+});
+
+describe('the only network request', () => {
+  it('is the second reader in features/booklet/secondReader.ts, to this app\'s own ./api/verify', () => {
+    const callers = sources.filter(([, s]) => /\bfetch\(/.test(s)).map(([p]) => p);
+    expect(callers).toEqual(['./features/booklet/secondReader.ts']);
+    const src = sources.find(([p]) => p.endsWith('secondReader.ts'))![1];
+    const targets = [...src.matchAll(/\bfetch\((api\('[^']*'\)|[^,)]*)/g)].map(m => m[1].trim());
+    expect(targets).toEqual(["api('api/verify/status')", "api('api/verify')"]);
+    expect(src).toMatch(/const api = \(path: string\) => new URL\(path, document\.baseURI\)\.href;/);
   });
 });
 

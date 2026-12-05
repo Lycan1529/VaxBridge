@@ -1,3 +1,4 @@
+import type { AiEntry, SecondCheck } from './features/booklet/secondReader';
 /* In-memory consultation state. Never persisted: no localStorage, sessionStorage, cookies or logging. */
 import { REFERENCE_DATE } from './integration/engine';
 import type { BookletEntry, Tri, VaccineId } from './integration/types';
@@ -38,6 +39,8 @@ export interface ReviewEntry extends BookletEntry {
   /** where it was read: photo page (0, 1 …) and line position (0 top … 1 bottom); null when typed */
   photoPage?: number | null;
   photoY?: number | null;
+  /** second reader (Claude) result for a photo row: a hint for the pharmacist, never a confirmation */
+  second?: SecondCheck;
 }
 
 export interface BookletState {
@@ -49,9 +52,11 @@ export interface BookletState {
   entries: ReviewEntry[];
   photoUrl: string | null; // object URL, memory only
   photo: Blob | null;      // the uploaded image, memory only
+  /** lines only the second reader found (not added as rows) */
+  secondExtra?: AiEntry[];
 }
 
-export interface Settings { canton: string; date: string; reviewer: string }
+export interface Settings { canton: string; date: string; reviewer: string; /** pharmacist switched on the Claude second reader */ secondReader?: boolean }
 
 export const emptyPatient = (): Patient => ({
   age: null, birthDate: null, vaccines: [], pregnant: undefined, immunodeficient: undefined, hasBooklet: undefined,
