@@ -11,7 +11,7 @@ describe('patient sheet', () => {
     expect(s.possible.map(i => i.vaccine)).toEqual(['influenza', 'tbe']);
     expect(s.others.map(i => i.vaccine)).toEqual(['zoster']);
     expect(s.possible[0].timing[0].text).toMatch(/next season starts in autumn/);
-    expect(s.possible[1].timing.map(t => t.text).join(' ')).toMatch(/3 doses.*Due from 19\.01\.2026/);
+    expect(s.possible[1].timing.map(t => t.text).join(' ')).toMatch(/3 doses.*Overdue since 19\.01\.2026/);
     expect(s.together?.text).toMatch(/not live vaccines/);
     expect(s.together?.cite).toBeTruthy();
     const text = sheetText(s);

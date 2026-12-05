@@ -156,7 +156,7 @@ export function Counter({ lang, patient, settings, results, onChange, onSettings
           </div>}
           {results.results.some(r => r.reason === 'HISTORY_UNRESOLVED') && <BookletCheck lang={lang} patient={patient} onOpenBooklet={onOpenBooklet} />}
           <div className="results">
-            {results.results.map(r => <ResultCard key={r.vaccine} r={r} lang={lang} canton={settings.canton} />)}
+            {results.results.map(r => <ResultCard key={r.vaccine} r={r} lang={lang} canton={settings.canton} date={settings.date} />)}
           </div>
           {results.together && <div className="together"><strong>{u.together}</strong> {t(lang, 'together', results.together.code)} <Citations ids={results.together.cite} lang={lang} /></div>}
         </>}

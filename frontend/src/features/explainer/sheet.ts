@@ -29,7 +29,7 @@ function timing(r: ProtoItem, lang: Lang, date: string): Line[] {
   if (r.vaccine === 'influenza') out.push({ text: `${p.fluTiming} ${season}`, cite: cite('flu_cov_65') });
   if (r.vaccine === 'covid19') out.push({ text: `${p.covidTiming} ${season}`, cite: cite('covid_rec_65') });
   if (r.vaccine === 'tbe') out.push({ text: p.tbeTiming, cite: cite('tbe_schedule') });
-  if (r.history?.due) out.push({ text: `${p.dueFrom} ${swissDate(r.history.due)}.` });
+  if (r.history?.due) out.push({ text: `${r.history.due < date ? p.overdueSince : p.dueFrom} ${swissDate(r.history.due)}.` });
   return out;
 }
 

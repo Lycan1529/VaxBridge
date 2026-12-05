@@ -11,7 +11,7 @@ export interface PatientText {
   possibleTitle: string; noneTitle: string; otherTitle: string;
   costCovered: string; costSelf: string;
   benefitsTitle: string; downsidesTitle: string; benefitsFromInfovac: string; noInfoText: string;
-  timingTitle: string; fluTiming: string; covidTiming: string; seasonNow: string; seasonSoon: string; tbeTiming: string; dueFrom: string;
+  timingTitle: string; fluTiming: string; covidTiming: string; seasonNow: string; seasonSoon: string; tbeTiming: string; dueFrom: string; overdueSince: string;
   togetherTitle: string; togetherYes: string; togetherOne: string;
   glossaryTitle: string; glossary: [string, string][];
   chatTitle: string; chatHint: string; chatPlaceholder: string; ask: string; asking: string; chatOff: string; chatFailed: string;
@@ -30,7 +30,7 @@ export const PATIENT_TEXT: Record<Lang, PatientText> = {
     benefitsTitle: 'Wovor die Impfung schützt (Nutzen)', downsidesTitle: 'Mögliche Nebenwirkungen (Nachteile)', benefitsFromInfovac: 'Text wörtlich von Infovac', noInfoText: 'Ausführliche Informationen zu Krankheit und Nebenwirkungen:',
     timingTitle: 'Wann', fluTiming: 'Die Grippeimpfung wird einmal pro Jahr für die Grippesaison gegeben.', covidTiming: 'Die Covid-19-Impfung wird einmal pro Jahr im Herbst oder Winter gegeben.',
     seasonNow: 'Die Saison (Herbst/Winter) ist jetzt.', seasonSoon: 'Die nächste Saison beginnt im Herbst (ab September).',
-    tbeTiming: 'Für einen vollen Schutz braucht es 3 Dosen, danach alle 10 Jahre eine Auffrischung.', dueFrom: 'Fällig ab',
+    tbeTiming: 'Für einen vollen Schutz braucht es 3 Dosen, danach alle 10 Jahre eine Auffrischung.', dueFrom: 'Fällig ab', overdueSince: 'Überfällig seit',
     togetherTitle: 'Zwei Impfungen am selben Tag?', togetherYes: 'Ja, das ist möglich: Es sind keine Lebendimpfstoffe, deshalb braucht es keinen Abstand. Sie werden an verschiedenen Stellen gespritzt (z. B. linker und rechter Arm).', togetherOne: 'Heute ist nur eine Impfung möglich.',
     glossaryTitle: 'Wörter einfach erklärt',
     glossary: [
@@ -59,7 +59,7 @@ export const PATIENT_TEXT: Record<Lang, PatientText> = {
     benefitsTitle: 'Contre quoi le vaccin protège (bénéfice)', downsidesTitle: 'Effets secondaires possibles (inconvénients)', benefitsFromInfovac: 'Texte repris mot pour mot d’Infovac', noInfoText: 'Informations détaillées sur la maladie et les effets secondaires :',
     timingTitle: 'Quand', fluTiming: 'Le vaccin contre la grippe se fait une fois par an pour la saison de la grippe.', covidTiming: 'Le vaccin contre le Covid-19 se fait une fois par an, en automne ou en hiver.',
     seasonNow: 'La saison (automne/hiver) est maintenant.', seasonSoon: 'La prochaine saison commence en automne (dès septembre).',
-    tbeTiming: 'Une protection complète demande 3 doses, puis un rappel tous les 10 ans.', dueFrom: 'À faire dès le',
+    tbeTiming: 'Une protection complète demande 3 doses, puis un rappel tous les 10 ans.', dueFrom: 'À faire dès le', overdueSince: 'En retard depuis le',
     togetherTitle: 'Deux vaccins le même jour ?', togetherYes: 'Oui, c’est possible : ce ne sont pas des vaccins vivants, donc aucun intervalle n’est nécessaire. Ils sont injectés à des endroits différents (p. ex. bras gauche et bras droit).', togetherOne: 'Un seul vaccin est possible aujourd’hui.',
     glossaryTitle: 'Les mots expliqués simplement',
     glossary: [
@@ -88,7 +88,7 @@ export const PATIENT_TEXT: Record<Lang, PatientText> = {
     benefitsTitle: 'What the vaccine protects against (benefit)', downsidesTitle: 'Possible side effects (downsides)', benefitsFromInfovac: 'Text word for word from Infovac', noInfoText: 'Detailed information on the disease and side effects:',
     timingTitle: 'When', fluTiming: 'The flu vaccine is given once a year for the flu season.', covidTiming: 'The Covid-19 vaccine is given once a year in autumn or winter.',
     seasonNow: 'The season (autumn/winter) is now.', seasonSoon: 'The next season starts in autumn (from September).',
-    tbeTiming: 'Full protection needs 3 doses, then a booster every 10 years.', dueFrom: 'Due from',
+    tbeTiming: 'Full protection needs 3 doses, then a booster every 10 years.', dueFrom: 'Due from', overdueSince: 'Overdue since',
     togetherTitle: 'Two vaccines on the same day?', togetherYes: 'Yes, that is possible: these are not live vaccines, so no gap is needed. They are injected in different places (for example the left and right arm).', togetherOne: 'Only one vaccination is possible today.',
     glossaryTitle: 'Words explained simply',
     glossary: [
@@ -117,7 +117,7 @@ export const PATIENT_TEXT: Record<Lang, PatientText> = {
     benefitsTitle: 'Da cosa protegge il vaccino (beneficio)', downsidesTitle: 'Possibili effetti collaterali (svantaggi)', benefitsFromInfovac: 'Testo ripreso parola per parola da Infovac', noInfoText: 'Informazioni dettagliate sulla malattia e sugli effetti collaterali:',
     timingTitle: 'Quando', fluTiming: 'Il vaccino antinfluenzale si fa una volta all’anno per la stagione influenzale.', covidTiming: 'Il vaccino contro il Covid-19 si fa una volta all’anno in autunno o in inverno.',
     seasonNow: 'La stagione (autunno/inverno) è adesso.', seasonSoon: 'La prossima stagione inizia in autunno (da settembre).',
-    tbeTiming: 'Per una protezione completa servono 3 dosi, poi un richiamo ogni 10 anni.', dueFrom: 'Da fare dal',
+    tbeTiming: 'Per una protezione completa servono 3 dosi, poi un richiamo ogni 10 anni.', dueFrom: 'Da fare dal', overdueSince: 'In ritardo dal',
     togetherTitle: 'Due vaccini nello stesso giorno?', togetherYes: 'Sì, è possibile: non sono vaccini vivi, quindi non serve un intervallo. Vengono iniettati in punti diversi (p. es. braccio sinistro e destro).', togetherOne: 'Oggi è possibile una sola vaccinazione.',
     glossaryTitle: 'Le parole spiegate in modo semplice',
     glossary: [

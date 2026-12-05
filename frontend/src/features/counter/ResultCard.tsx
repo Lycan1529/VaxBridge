@@ -16,7 +16,7 @@ const TONE: Record<string, 'pos' | 'neg' | 'open' | 'neutral'> = {
 };
 
 /** One vaccine: the engine's answer, the four separately sourced rule layers, and who approved the rules. */
-export function ResultCard({ r, lang, canton }: { r: ProtoItem; lang: Lang; canton: string }) {
+export function ResultCard({ r, lang, canton, date }: { r: ProtoItem; lang: Lang; canton: string; date?: string }) {
   const u = UI_TEXT[lang];
   const doctorReasons = r.layers.doctor.reasons || [];
   const tone = (k: string, v: string) => (k === 'doctor' ? (v === 'yes' ? 'neg' : v === 'no' ? 'pos' : 'open') : TONE[v] ?? 'neutral');
@@ -44,6 +44,9 @@ export function ResultCard({ r, lang, canton }: { r: ProtoItem; lang: Lang; cant
         </li>;
       })}
     </ul>
+    {/* display only: the due date comes from the rules; a date before today's consultation date is shown as overdue */}
+    {r.history?.due && date && r.history.due < date && ['BOOSTER_DUE', 'CATCH_UP', 'DUE'].includes(r.history.status) &&
+      <p className="overdue" data-testid="overdue" role="status"><Icon name="clock" size={18} /> {fill(u.overdue, { date: swissDate(r.history.due) })}</p>}
     {doctorReasons.length > 0 && <MsgList items={doctorReasons} group="reason" lang={lang} className="notes doctor" />}
     {r.history && <CalcSteps steps={r.history.calc} lang={lang}
       summary={t(lang, 'status', r.history.status) + (r.history.due ? ` · ${u.due} ${swissDate(r.history.due)}` : '')} />}

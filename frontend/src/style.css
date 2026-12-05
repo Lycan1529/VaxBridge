@@ -356,3 +356,5 @@ legend { padding: 0; margin-bottom: 12px; font-size: 19px; font-weight: 650; let
   .pw-item { break-inside: avoid; background: #fff; }
   .pw-qa li, .pw-qr { break-inside: avoid; }
 }
+/* overdue booster/catch-up: visible on the card, not folded into the calculation */
+.overdue { display: flex; align-items: center; gap: 8px; margin: 0 18px 8px; padding: 8px 12px; border-radius: 10px; background: var(--peach); color: var(--orange-ink); font-weight: 650; font-size: 15px; }

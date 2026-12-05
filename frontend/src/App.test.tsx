@@ -188,6 +188,7 @@ describe('handed-over history stays in step with the booklet (RT11)', () => {
     fireEvent.click(screen.getByRole('tab', { name: 'Schalter-Assistent' }));
     expect(screen.queryByTestId('booklet-check')).toBeNull();
     expect(card('tbe').dataset.verdict).toBe('GIVE_SELFPAY'); // booster due since 19.01.2026, self-pay before 2027
+    expect(within(card('tbe')).getByTestId('overdue')).toHaveTextContent('Überfällig seit 19.01.2026');
   });
 
   it('loading another booklet drops the handed-over history instead of keeping a stale copy', () => {
