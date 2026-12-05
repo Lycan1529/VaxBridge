@@ -47,7 +47,6 @@ legend { font-size: 13px; font-weight: 700; letter-spacing: .03em; text-transfor
 .lang { display: flex; padding: 3px; gap: 2px; background: #fff; border: 1px solid var(--line-2); border-radius: 12px; }
 .lang button { min-height: 42px; min-width: 46px; padding: 4px 10px; border: 0; border-radius: 9px; font-weight: 700; font-size: 15px; }
 .top > .controls > button.ghost { background: var(--ink); border-color: var(--ink); color: #fff; font-weight: 700; min-height: 48px; padding: 8px 18px; }
-.top > .controls > button.ghost::before { content: "＋ "; }
 
 .tabs { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 4px 0 14px; }
 .tabs [role="tablist"] { display: flex; gap: 4px; padding: 4px; background: #fff; border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); overflow-x: auto; }
@@ -92,7 +91,9 @@ legend { font-size: 13px; font-weight: 700; letter-spacing: .03em; text-transfor
 .panel > legend + * { clear: left; }
 .tile { position: relative; min-height: 52px; padding: 6px 10px 6px 38px; text-align: left; font-weight: 600; font-size: 15px; line-height: 1.2; border-radius: 12px; }
 .tile::before { content: ""; position: absolute; left: 12px; top: 50%; width: 18px; height: 18px; margin-top: -9px; border: 2px solid var(--line-2); border-radius: 6px; background: #fff; }
-.tile[aria-pressed="true"]::before { content: "✓"; display: grid; place-items: center; border-color: #fff; color: var(--accent); font-size: 13px; font-weight: 900; }
+.tile[aria-pressed="true"]::before { border-color: #fff; }
+/* the check mark is drawn with borders: generated TEXT would become part of the button's accessible name */
+.tile[aria-pressed="true"]::after { content: ""; position: absolute; left: 18px; top: 50%; width: 6px; height: 11px; margin-top: -7px; border: solid var(--accent); border-width: 0 3px 3px 0; transform: rotate(45deg); }
 
 .safety { display: flex; flex-direction: column; gap: 8px; }
 .tri { display: grid; grid-template-columns: minmax(0, 1fr) repeat(3, minmax(76px, 104px)); align-items: center; gap: 6px; padding: 2px 0; }
@@ -100,8 +101,9 @@ legend { font-size: 13px; font-weight: 700; letter-spacing: .03em; text-transfor
 .safety .tri + .tri { margin-top: 6px; }
 .tri + .tri { border-top: 1px solid #eef2f0; padding-top: 10px; }
 .tri-label { font-weight: 650; }
-.tri-label::after { content: " ?"; color: var(--muted); font-weight: 400; }
-.tri.is-done .tri-label::after { content: " ✓"; color: var(--ok); font-weight: 800; }
+.tri-label { position: relative; padding-left: 16px; }
+.tri-label::before { content: ""; position: absolute; left: 0; top: 50%; width: 9px; height: 9px; margin-top: -5px; border-radius: 50%; background: var(--ask); }
+.tri.is-done .tri-label::before { background: var(--ok); }
 .tri-opt { min-height: 50px; padding: 6px 8px; font-weight: 650; }
 .tri-opt[aria-checked="true"].tri-true { background: var(--bad); border-color: var(--bad); color: #fff; }
 .tri-opt[aria-checked="true"].tri-false { background: var(--ok); border-color: var(--ok); color: #fff; }

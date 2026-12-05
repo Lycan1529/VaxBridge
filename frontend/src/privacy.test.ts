@@ -28,3 +28,13 @@ describe('single assessment boundary', () => {
   });
 });
 
+
+describe('stable accessible names', () => {
+  // Browsers add CSS-generated text to a button's accessible name (e.g. "✓Grippe"), which breaks
+  // exact-name lookups in the QA runners and changes what screen readers announce. Draw icons instead.
+  it('the stylesheet generates no text content', () => {
+    const css = sources.filter(([p]) => p.endsWith('.css'));
+    expect(css.length).toBeGreaterThan(0);
+    expect(css.filter(([, s]) => /content:\s*(["'])(?!\1)/.test(s)).map(([p]) => p)).toEqual([]);
+  });
+});
