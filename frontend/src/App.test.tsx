@@ -38,6 +38,10 @@ describe('counter assistant (prototype: rules approved for prototype testing by 
     expect(within(card('influenza')).getByText(/Für Prototyp-Tests freigegeben von GSK am 05\.12\.2026/)).toBeInTheDocument();
     expect(within(card('influenza')).getAllByRole('group').length + card('influenza').querySelectorAll('.cite').length).toBeGreaterThan(0);
     expect(screen.getByText('6/6')).toBeInTheDocument();
+    // the canton's own conditions are shown openly on the card, at the canton row, not folded away
+    const cond = within(card('influenza')).getByTestId('canton-conditions');
+    expect(cond.closest('[data-layer="canton"]')).not.toBeNull();
+    expect(cond).toHaveTextContent(/Vor dem Impfen prüfen \(Bedingungen ZH\).*autoimmune disease/);
   });
 
   it('one changed fact changes the answer: a flu risk condition makes it covered; pregnancy sends to the doctor', () => {

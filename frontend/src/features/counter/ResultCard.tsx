@@ -37,16 +37,19 @@ export function ResultCard({ r, lang, canton }: { r: ProtoItem; lang: Lang; cant
           <span className="layer-name">{t(lang, 'layer', k)}</span>
           <span className="layer-val">{t(lang, 'value', l.value)}</span>
           <Citations ids={l.cite} lang={lang} />
+          {/* the canton's own conditions sit where the permission is shown, not folded away: the pharmacist checks them before vaccinating */}
+          {k === 'canton' && r.layers.canton.generalConditions && <p className="cond" data-testid="canton-conditions">
+            <strong>{fill(u.cantonCheck, { canton })}</strong> <span lang="en">{r.layers.canton.generalConditions}</span>
+          </p>}
         </li>;
       })}
     </ul>
     {doctorReasons.length > 0 && <MsgList items={doctorReasons} group="reason" lang={lang} className="notes doctor" />}
     {r.history && <CalcSteps steps={r.history.calc} lang={lang}
       summary={t(lang, 'status', r.history.status) + (r.history.due ? ` · ${u.due} ${swissDate(r.history.due)}` : '')} />}
-    {(r.notes.length > 0 || r.layers.canton.generalConditions) && <details className="more">
-      <summary>{fill(u.moreNotes, { n: String(r.notes.length + (r.layers.canton.generalConditions ? 1 : 0)) })}</summary>
+    {r.notes.length > 0 && <details className="more">
+      <summary>{fill(u.moreNotes, { n: String(r.notes.length) })}</summary>
       <MsgList items={r.notes} group="note" lang={lang} />
-      {r.layers.canton.generalConditions && <p className="cond"><strong>{u.cantonConditions} {canton}:</strong> <span lang="en">{r.layers.canton.generalConditions}</span></p>}
     </details>}
     <footer className="approval">
       {r.approval

@@ -158,6 +158,7 @@ Checked against two public design checklists: unslop by Damir Sokolovsky (CC BY 
 - No coloured glow under the scan button. "Booklet available: yes" is no longer red, which is kept for pregnancy and immunodeficiency.
 - Template middle dots removed from copy. The footer no longer says "nothing leaves the device", which stopped being true once photos go to Claude.
 - The empty counter shows one quiet figure, `Query` from hairline (MIT, https://github.com/lucasmarkes/hairline, pinned at 0.5.1, no dependencies), instead of an icon.
+- Each card shows the canton's own conditions in the "allowed in this canton" row, under "Check before vaccinating", instead of folded under Notes. For Zurich they include contraindications and autoimmune disease, which the app does not ask about. The text comes from the source data and is in English only.
 - Astryx (Meta's design system) was reviewed but not adopted: replacing the components the day before the demo is too large a change.
 
 ## Booklet → counter check (B1, Meier Laura, born 14.03.1992, ZH, age 34)

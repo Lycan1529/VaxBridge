@@ -187,6 +187,8 @@ legend { padding: 0; margin-bottom: 12px; font-size: 19px; font-weight: 650; let
 .more .notes { padding-left: 18px; }
 .calc ol { margin: 6px 0 0; padding-left: 22px; font-size: 14px; }
 .cond { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+.layer .cond { grid-column: 2 / -1; margin: 8px 0 2px; padding: 8px 12px; border-radius: 10px; background: var(--peach-2); border: 1px solid rgba(166, 61, 18, .2); color: var(--ink); font-size: 14px; line-height: 1.45; }
+.layer .cond strong { display: block; margin-bottom: 2px; color: var(--orange-ink); font-weight: 650; }
 .approval { margin-top: auto; padding: 10px 18px 14px; border-top: 1px dashed var(--line-2); font-size: 13.5px; }
 .approval summary { cursor: pointer; display: flex; align-items: center; gap: 8px; color: var(--green); font-weight: 700; min-height: 30px; }
 .approval-basis { margin: 6px 0 0; color: var(--muted); }
