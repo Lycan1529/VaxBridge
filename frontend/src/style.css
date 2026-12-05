@@ -272,7 +272,9 @@ legend { padding: 0; margin-bottom: 12px; font-size: 19px; font-weight: 650; let
   .tri { grid-template-columns: 1fr 1fr 1fr; }
   .tri-label { grid-column: 1 / -1; }
 }
+.proto-label { display: inline-block; margin: 0 0 14px; padding: 4px 12px; border-radius: 999px; background: var(--peach); color: var(--orange-ink); font-weight: 600; font-size: .9rem; }
 @media print {
+  .proto-label { border: 1px solid #a63d12; }
   .no-print, .rail, .top, .foot { display: none !important; }
   .app { display: block; }
   body, :root { background: #fff; }

@@ -241,5 +241,8 @@ describe('patient explainer', () => {
     expect(screen.getByText('Kann heute in der Apotheke geimpft werden – die Kosten tragen Sie selbst.')).toBeInTheDocument();
     expect(screen.getByText('Für Sie derzeit nicht routinemässig empfohlen.')).toBeInTheDocument();
     expect(screen.getByText(/Regelwerk, das GSK für Tests dieses Prototyps freigegeben hat/)).toBeInTheDocument();
+    // the printed sheet itself says prototype / not for patient care (header and footer are not printed)
+    expect(screen.getByTestId('proto-label').closest('.handout')).not.toBeNull();
+    expect(screen.getByTestId('proto-label')).toHaveTextContent('Nicht für die Patientenversorgung');
   });
 });

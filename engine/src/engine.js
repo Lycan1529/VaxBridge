@@ -453,6 +453,8 @@
       return {
         input: { date: input.date, age: age, canton: input.canton, vaccines: input.vaccines },
         authorisation: auth,
+        // prototype authorisation is never qualified clinical approval (team-lead demo scope, 05.12.2026)
+        clinical_approval: 'not_approved',
         results: results,
         together: together(input.vaccines),
         questions: uniq([].concat.apply([], results.map(function (r) { return r.questions; }))),

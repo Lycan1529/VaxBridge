@@ -197,6 +197,7 @@ for (const id of Object.keys(expectedBooklets)) {
   const proto = nav.counter({ ...q, mode: 'prototype' });
   check('prototype mode with the recorded authorisation: the draft becomes the verdict', [proto.results[0].verdict, proto.results[0].blockedBy], [used.draft.verdict, []]);
   check('the verdict carries who authorised it', [proto.results[0].approval.organisation, proto.results[0].approval.scope, proto.authorisation.date], ['GSK', 'prototype_testing', data.rules.prototypeAuthorisation.date]);
+  check('prototype authorisation never sets qualified clinical approval', [proto.clinical_approval, nav.counter(q).clinical_approval], ['not_approved', 'not_approved']);
   check('an authorisation dated after the assessment does not apply', nav.counter({ ...q, date: '2026-12-04', mode: 'prototype' }).results[0].verdict, 'NEED_INFO');
   const variant = (mut, label) => {
     const rules = JSON.parse(JSON.stringify(data.rules)); mut(rules);

@@ -31,6 +31,7 @@ export function Explainer({ uiLang, results, settings }: { uiLang: Lang; results
       <button type="button" className="primary" onClick={() => window.print()}><Icon name="print" size={20} /> {u.print}</button>
     </div>
     <article className="handout" lang={lang}>
+      <p className="proto-label" data-testid="proto-label">{UI_TEXT[lang].prototypeBadge} · {UI_TEXT[lang].prototypeNote}</p>
       <h2 id="explainer-title">{p.explainerTitle}</h2>
       <p className="meta">{fill(p.explainerFor, { date: swissDate(settings.date), canton: cantonName })}</p>
       {results.results.map(r => <section key={r.vaccine} className={`hand-item verdict-${r.verdict}`}>

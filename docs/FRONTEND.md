@@ -43,12 +43,12 @@ Per-citation `rules.approvals` are still ignored, so forged records do nothing.
 - the history calculation;
 - at the bottom, "Für Prototyp-Tests freigegeben von GSK · 05.12.2026", which opens the basis text.
 
-The header carries a PROTOTYP badge, and the footer says the tool is not for patient care. The patient sheet shows the plain verdict per vaccine, but only once no question is open.
+The header carries a PROTOTYP badge, and the footer says the tool is not for patient care. The printed patient sheet carries its own prototype label. The engine output always has `clinical_approval: "not_approved"` (team-lead demo scope, e9a4caa). The patient sheet shows the plain verdict per vaccine, but only once no question is open.
 
 **Boundary change (needs Codex / team lead).** Codex's v1 adapter (`integration/js-v1-adapter.mjs`, byte-identical) cannot show answers by design, so the answers come from one direct native call in `frontend/src/integration/v1.ts` (`prototypeAssess`, always with `mode: 'prototype'`). It is still the only module that calls the engine (source test). Codex's RT10 "0 direct native calls" will therefore report one call.
 
 **Evidence (05.12.2026).**
-- `node engine/tests/run.js` passes 1038/1038. This includes:
+- `node engine/tests/run.js` passes 1039/1039. This includes:
   - the prototype-gate checks: every invalid authorisation stays closed; questions, pending booklet lines and forged approvals still block;
   - a use-case regression set.
 - Vitest passes 74/74, and the build passes.
@@ -132,7 +132,7 @@ Fallback: if the patient texts were not fetched, the sheet shows links only.
 **Message:** a counter assistant that answers in under 30 seconds, from rules GSK authorised for this prototype, with a source for every line, and that still says "I don't know" when it lacks a fact.
 
 **Numbers you can say (05.12.2026):**
-- 1038 of 1038 engine checks pass.
+- 1039 of 1039 engine checks pass.
 - 74 frontend tests pass.
 - 61 of 61 quotes are found word for word in D01 to D05.
 - The cantonal table is identical to the xlsx (208 rows).
