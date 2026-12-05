@@ -303,3 +303,7 @@ legend { padding: 0; margin-bottom: 12px; font-size: 19px; font-weight: 650; let
 /* a review tap without initials points at the initials field */
 .ctl.ask input { outline: 3px solid var(--orange, #f36633); outline-offset: 2px; }
 .gate.ask { outline: 2px solid var(--orange, #f36633); }
+
+/* why the booklet holds the answers back, and the way to fix it */
+.booklet-check ul { margin: .4rem 0 .8rem; padding-left: 1.2rem; }
+.booklet-check li { margin: .2rem 0; }

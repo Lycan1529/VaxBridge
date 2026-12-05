@@ -88,7 +88,7 @@ export function App() {
         </div>
       </header>
       <main><div id={`panel-${tab}`} role="tabpanel" aria-labelledby={`tab-${tab}`}>
-        {tab === 'counter' && <Counter lang={lang} patient={patient} settings={settings} results={results} onChange={setPatient} onSettings={setSettings} />}
+        {tab === 'counter' && <Counter lang={lang} patient={patient} settings={settings} results={results} onChange={setPatient} onSettings={setSettings} onOpenBooklet={() => setTab('booklet')} />}
         {tab === 'booklet' && <Booklet lang={lang} booklet={booklet} settings={settings} onChange={setBooklet} onUpdate={setBooklet}
           onCanton={c => setSettings(s => ({ ...s, canton: c }))} onReviewer={r => setSettings(s => ({ ...s, reviewer: r }))} onUseInCounter={useInCounter} />}
         {tab === 'explainer' && <Explainer key={lang} uiLang={lang} results={results} settings={settings} />}

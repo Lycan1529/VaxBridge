@@ -8,6 +8,7 @@ import { fill, RISK_FACTORS, UI_TEXT } from '../../i18n/ui';
 import { parseQuick } from './quickInput';
 import { contextInput, type Patient, type Settings } from '../../state';
 import { ResultCard } from './ResultCard';
+import { needsReview } from '../booklet/review';
 
 /** Answers for the selected vaccines (prototype mode: rules approved for prototype testing by GSK). */
 export function useAssessment(patient: Patient, settings: Settings): ProtoOutcome | null {
@@ -18,9 +19,9 @@ export function useAssessment(patient: Patient, settings: Settings): ProtoOutcom
 /** Questions the form itself asks; any other engine question is asked in the result column. */
 const FORM_QUESTIONS = new Set(['PREGNANT', 'IMMUNODEFICIENT', 'HAS_BOOKLET']);
 
-export function Counter({ lang, patient, settings, results, onChange, onSettings }: {
+export function Counter({ lang, patient, settings, results, onChange, onSettings, onOpenBooklet }: {
   lang: Lang; patient: Patient; settings: Settings; results: ProtoOutcome | null;
-  onChange: (p: Patient) => void; onSettings: (s: Settings) => void;
+  onChange: (p: Patient) => void; onSettings: (s: Settings) => void; onOpenBooklet?: () => void;
 }) {
   const u = UI_TEXT[lang];
   const [quick, setQuick] = useState('');
@@ -152,6 +153,7 @@ export function Counter({ lang, patient, settings, results, onChange, onSettings
               </span>
             </div>)}
           </div>}
+          {results.results.some(r => r.reason === 'HISTORY_UNRESOLVED') && <BookletCheck lang={lang} patient={patient} onOpenBooklet={onOpenBooklet} />}
           <div className="results">
             {results.results.map(r => <ResultCard key={r.vaccine} r={r} lang={lang} canton={settings.canton} />)}
           </div>
@@ -160,6 +162,27 @@ export function Counter({ lang, patient, settings, results, onChange, onSettings
       </aside>
     </div>
   </section>;
+}
+
+/** Why the booklet holds the answers back, in plain words, with the way to fix it. */
+function BookletCheck({ lang, patient, onOpenBooklet }: { lang: Lang; patient: Patient; onOpenBooklet?: () => void }) {
+  const u = UI_TEXT[lang];
+  const h = patient.history ?? [];
+  const live = h.filter(e => e.review !== 'rejected');
+  const pending = h.filter(needsReview).length;
+  const unreadable = live.filter(e => e.legible === false).length;
+  const unstamped = live.filter(e => e.review === 'confirmed' && e.verified !== 'stamp' && e.verified !== 'signature').length;
+  const causes = [
+    !patient.birthDate && u.bookletNoBirth,
+    pending > 0 && fill(u.bookletPending, { n: pending }),
+    unreadable > 0 && fill(u.bookletUnreadable, { n: unreadable }),
+    unstamped > 0 && fill(u.bookletUnstamped, { n: unstamped }),
+  ].filter(Boolean) as string[];
+  return <div className="alert booklet-check" role="status" data-testid="booklet-check">
+    <strong>{u.bookletCheckTitle}</strong>
+    <ul>{(causes.length ? causes : [u.bookletOther]).map(c => <li key={c}>{c}</li>)}</ul>
+    {onOpenBooklet && <button type="button" className="primary" onClick={onOpenBooklet}>{u.openBooklet}</button>}
+  </div>;
 }
 
 function v1AgeText(u: (typeof UI_TEXT)[Lang], reason: string) {

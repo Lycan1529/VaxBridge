@@ -25,7 +25,7 @@ export function ResultCard({ r, lang, canton }: { r: ProtoItem; lang: Lang; cant
       <span className="ico" aria-hidden="true"><Icon name={ICON[r.verdict] ?? 'question'} /></span>
       <div className="card-title">
         <h3 id={`v-${r.vaccine}`} className="vname">{t(lang, 'vaccine', r.vaccine)}</h3>
-        <p className="verdict">{t(lang, 'verdict', r.verdict)}</p>
+        <p className="verdict">{r.reason === 'HISTORY_UNRESOLVED' ? u.bookletCheckTitle : t(lang, 'verdict', r.verdict)}</p>
         {r.reason && <p className="reason">{t(lang, 'reason', r.reason)}</p>}
       </div>
     </header>

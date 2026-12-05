@@ -164,6 +164,28 @@ describe('handed-over history stays in step with the booklet (RT11)', () => {
     expect(card('dtp').dataset.verdict).not.toBe('NEED_INFO');
   });
 
+  it('when the booklet holds the answers back, the counter says why and leads back to the booklet', () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('tab', { name: 'Impfausweis' }));
+    fireEvent.change(screen.getByRole('combobox', { name: 'Impfausweis' }), { target: { value: 'B1' } });
+    fireEvent.change(screen.getByLabelText('Geburtsdatum'), { target: { value: '' } }); // as after a scan with no birth date read
+    fireEvent.change(screen.getByLabelText('Prüfende Person (Kürzel)'), { target: { value: 'AB' } });
+    for (const row of Array.from(document.querySelectorAll<HTMLElement>('table.entries tbody tr'))) fireEvent.click(within(row).getByRole('button', { name: 'Bestätigen' }));
+    fireEvent.click(screen.getByRole('button', { name: /Schalter-Assistenten verwenden/ }));
+    fireEvent.change(screen.getByRole('spinbutton'), { target: { value: '34' } });
+    fireEvent.click(screen.getByRole('button', { name: /Zeckenenzephalitis|FSME/ }));
+    answer(/Schwanger/, 'Nein'); answer(/Immun/, 'Nein');
+    fireEvent.click(screen.getByRole('button', { name: 'Keine bekannt' }));
+    const check = screen.getByTestId('booklet-check');
+    expect(check).toHaveTextContent('Geburtsdatum fehlt');
+    expect(card('tbe')).toHaveTextContent('Impfausweis zuerst prüfen'); // not "one more answer needed"
+    fireEvent.click(within(check).getByRole('button', { name: 'Zum Impfausweis' }));
+    fireEvent.change(screen.getByLabelText('Geburtsdatum'), { target: { value: '1992-03-14' } });
+    fireEvent.click(screen.getByRole('tab', { name: 'Schalter-Assistent' }));
+    expect(screen.queryByTestId('booklet-check')).toBeNull();
+    expect(card('tbe').dataset.verdict).toBe('GIVE_SELFPAY'); // booster due since 19.01.2026, self-pay before 2027
+  });
+
   it('loading another booklet drops the handed-over history instead of keeping a stale copy', () => {
     render(<App />);
     fireEvent.click(screen.getByRole('tab', { name: 'Impfausweis' }));
