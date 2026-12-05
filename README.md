@@ -226,6 +226,15 @@ Only authorised fictional demonstration data may be processed. This application 
 
 Keep the repository private. Restricted source material, booklet images, credentials and private runtime bundles must not be committed.
 
+## Team & Contributions
+
+| Team member | Contributions |
+|---|---|
+| **Jeffrey Alor** — Team Lead | Product strategy, business and technical architecture, backend and decision-support development, AI governance, integration coordination and quality assurance. |
+| **Ewoenam Koku Agbe** | Frontend engineering, UI/UX, AI-assisted document recognition, conversational AI integration and application development. |
+| **Jedidiah John Doku** | Clinical evidence research, knowledge-base preparation, source analysis and vaccination information research. |
+| **Wilson Amornortey Doku** | Research, business development, product storytelling, presentation design and demonstration preparation. |
+
 ## Built For
 
 **GSK × START Hack League Zurich 2026**
