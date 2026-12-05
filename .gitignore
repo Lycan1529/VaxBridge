@@ -74,3 +74,10 @@ frontend/*.tsbuildinfo
 
 # Explicitly authorised public README banner only
 !/docs/assets/vaxbridge-hero-banner.png
+
+# Individually reviewed synthetic showcase captures; exact bytes enforced by privacy guard.
+!/docs/screenshots/01-homepage-dark.png
+!/docs/screenshots/02-homepage-light.png
+!/docs/screenshots/03-vaccination-booklet-scan.png
+!/docs/screenshots/04-vaccination-timeline.png
+!/docs/screenshots/07-future-vision.png

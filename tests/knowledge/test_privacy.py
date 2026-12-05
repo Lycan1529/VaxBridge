@@ -71,3 +71,26 @@ def test_only_the_explicitly_authorised_banner_bytes_are_permitted(tmp_path):
     (asset.parent/'other.png').write_bytes(approved)
     subprocess.run(['git','-C',str(tmp_path),'add','.'],check=True)
     assert tracked_violations(tmp_path)==[{'path':'docs/assets/other.png','code':'restricted_binary'}]
+
+
+@pytest.mark.parametrize('name', ['01-homepage-dark.png', '02-homepage-light.png',
+    '03-vaccination-booklet-scan.png', '04-vaccination-timeline.png', '07-future-vision.png'])
+def test_reviewed_showcase_images_require_exact_path_and_staged_and_working_bytes(tmp_path, name):
+    from pathlib import Path
+    from scripts.check_privacy import tracked_violations
+    subprocess.run(['git', 'init', '-q', str(tmp_path)], check=True)
+    asset=tmp_path/'docs/screenshots'/name
+    asset.parent.mkdir(parents=True)
+    approved=(Path(__file__).resolve().parents[2]/'docs/screenshots'/name).read_bytes()
+    asset.write_bytes(approved)
+    subprocess.run(['git', '-C', str(tmp_path), 'add', '.'], check=True)
+    assert tracked_violations(tmp_path)==[]
+    asset.write_bytes(b'unreviewed replacement')
+    assert tracked_violations(tmp_path)==[{'path': 'docs/screenshots/'+name, 'code': 'restricted_binary'}]
+    subprocess.run(['git', '-C', str(tmp_path), 'add', '.'], check=True)
+    asset.write_bytes(approved)
+    assert tracked_violations(tmp_path)==[{'path': 'docs/screenshots/'+name, 'code': 'restricted_binary'}]
+    subprocess.run(['git', '-C', str(tmp_path), 'add', '.'], check=True)
+    (asset.parent/'unreviewed.png').write_bytes(approved)
+    subprocess.run(['git', '-C', str(tmp_path), 'add', '.'], check=True)
+    assert tracked_violations(tmp_path)==[{'path': 'docs/screenshots/unreviewed.png', 'code': 'restricted_binary'}]

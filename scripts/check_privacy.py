@@ -6,8 +6,16 @@ import re
 import subprocess
 
 BINARY_EXTENSIONS={'.pdf','.xlsx','.xls','.pptx','.png','.jpg','.jpeg','.webp','.tif','.tiff','.heic','.bmp','.gif','.pem','.key','.p12','.pfx'}
-# User-approved public marketing asset; exact bytes only, never source/booklet images.
-APPROVED_PUBLIC_ASSETS={'docs/assets/vaxbridge-hero-banner.png':'2e1154b7f5baeb861dda0952d6a60de4f7609934cf48cde4d79926e8d0d20173'}
+# User-authorised public banner and reviewed synthetic UI captures; exact bytes only.
+# Never permits GSK source/booklet images or arbitrary replacement screenshots.
+APPROVED_PUBLIC_ASSETS={
+    'docs/assets/vaxbridge-hero-banner.png': '2e1154b7f5baeb861dda0952d6a60de4f7609934cf48cde4d79926e8d0d20173',
+    'docs/screenshots/01-homepage-dark.png': '8e30b6f73a9d95892b01cb17df08f7d029a8cd612b2fe5fb426b3c533cb30dbc',
+    'docs/screenshots/02-homepage-light.png': '982524109731ccba299ae384d4000e1ac7d81a9fc4dc40c059eb1822c50abd2a',
+    'docs/screenshots/03-vaccination-booklet-scan.png': '82e19138ac473c4dbef7964a64a99397c61184318745fc3f45fde1b3ecd0a551',
+    'docs/screenshots/04-vaccination-timeline.png': '78e6e1cac925da49ea2d6f9982374e59550444b1a3e90513ebd8b96bf6404cb6',
+    'docs/screenshots/07-future-vision.png': 'a0c7fdede0db886867b5073252e73ba5e2cb3d5cb1f65ff03c0afe227ce1d21a',
+}
 SECRET_PATTERN=re.compile(rb'(?im)^\s*(?:API_KEY|ACCESS_TOKEN|SECRET_KEY|PASSWORD)\s*=\s*[\'"][^\'"\r\n]{12,}[\'"]|-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|\bgh[pousr]_[A-Za-z0-9]{30,}|\bsk-[A-Za-z0-9]{32,}')
 
 

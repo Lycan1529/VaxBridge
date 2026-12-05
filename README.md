@@ -18,6 +18,24 @@ By combining AI-assisted document recognition, evidence-based decision infrastru
 
 **AI extracts. Professionals verify. Evidence governs.**
 
+## Product Showcase
+
+Genuine prototype captures using synthetic examples. These illustrate the interface, not independent acceptance or approved medical advice. Personalised outputs remain gated. [Capture provenance and limitations](docs/screenshots/README.md).
+
+| Homepage — dark | Homepage — light |
+|---|---|
+| ![Dark VaxBridge homepage](docs/screenshots/01-homepage-dark.png) | ![Light VaxBridge homepage](docs/screenshots/02-homepage-light.png) |
+
+| Synthetic booklet scan | Temporary timeline awaiting review |
+|---|---|
+| ![Separately created synthetic booklet page](docs/screenshots/03-vaccination-booklet-scan.png) | ![Unconfirmed synthetic entries in timeline](docs/screenshots/04-vaccination-timeline.png) |
+
+Displayed scan timing is from the capture machine; actual iPad/Safari performance is not established.
+
+![Future Vision — separate concept simulation](docs/screenshots/07-future-vision.png)
+
+Copilot, patient-sheet and iPad-emulated consultation captures await correction to respect the personalised-output restriction; they are not showcased as accepted functionality.
+
 ## The Challenge
 
 Vaccination consultations in Switzerland involve several interconnected challenges:

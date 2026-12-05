@@ -135,3 +135,21 @@ Coordination request [CODEX051 in Issue7](https://github.com/Lycan1529/VaxBridge
 6. Fenrir's final case-level results and acceptance decision.
 
 No restricted originals, booklet images, patient information, credentials or raw provider logs belong in this document. This is a documentation-only evidence showcase; no application change, merge or deployment is authorised or performed.
+
+
+## Final screenshot and integration checkpoint — 5 December 2026
+
+Observed frontend revision: `32233c40a3a909e9c033e464db998c86b7194360`. This is not an accepted integrated release candidate.
+
+| Check | Environment / date | Executed | Passed | Failed | Blocked / not run | Limitation / evidence |
+|---|---|---:|---:|---:|---|---|
+| Existing exact-snapshot integration probes | Codex Cloud, Node; 5 December 2026 | 14 diagnostics | 2 | 12 | No browser or provider execution | [Immutable-file hashes and synthetic/static receipt](../qa/executions/final-integration-32233c4.json). INT08-04 is a historical standalone-portal check, excluded by final scope: remaining applicable diagnostics are 2 pass / 11 fail. Static pattern checks are diagnostics, not complete runtime acceptance. |
+| Frontend CI | GitHub Ubuntu runner; 5 December 2026 | 136 frontend tests; 1039 native mechanical checks; 647 guardrails | All listed checks; build succeeded | 0 failed job steps | Independent acceptance not run | [Actions run47562152407](https://github.com/Lycan1529/VaxBridge/actions/runs/47562152407), frontend job145805650453. Does not establish adapter integration. Logs include invalid HTML nesting/hydration warnings; frontend owner correction pending. |
+| Python CI | Same revision/run/environment/date | 0 Python tests | 0 | 0 test failures | All Python tests not run | Contracts job145805650804 failed during setup-python pip cache discovery: no requirements.txt/pyproject.toml. Existing Codex workflow supplies explicit dependency paths; integrated adoption remains pending. |
+| Screenshot content/provenance inspection | Codex visual inspection of committed owner captures; 5 December 2026 | 8 images | 5 suitable for limited UI showcase | 3 withheld | Safe-state recapture pending | [Provenance and limitations](../screenshots/README.md). Not engineering-test, clinical, usability or iPad acceptance passes. |
+
+The two passing probe controls are disabled-handler rejection and foreign-origin rejection. Existing defects remain: validated demo boundary, independent service date, sheet citations/decision projection, cancellation/stale response, reviewed education binding, untrusted context/model prose, sensitive error logging and malformed Origin handling. No duplicate defects were opened. The three withheld screenshots reproduce existing decision-output concerns; their public showcase inclusion awaits Claude's correction. Hero banner and four team credits remain preserved.
+
+Fenrir is asked through Issue7 to accept only a corrected immutable integrated revision, not this asset commit or a passing frontend CI job. Exact integrated launch instructions and evidence-bundle identity must accompany that handoff. Actual iPad/Safari, human usability, content clearance and personalised-output acceptance remain unchanged and unverified.
+
+Codex screenshot/privacy change verification on the existing clinical-rules branch: Python 3 in Cloud, 5 December 2026, `pytest -o addopts='' -q`: **350 passed, 0 failed**. Five new parametrised privacy cases were first observed failing for absent exact-asset permissions, then passed with exact path/hash exceptions; staged tampering, working-copy tampering and unlisted PNG rejection remain covered. Privacy guard, existing QA-framework validator, whitespace, 59 relative links, hero and all four credit-preservation checks passed. This verifies the documentation/asset boundary only, not a corrected integrated application.
