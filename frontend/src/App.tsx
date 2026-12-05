@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { CANTONS } from './integration/engine';
 import type { Lang } from './integration/types';
 import { UI_TEXT } from './i18n/ui';
@@ -10,6 +10,8 @@ import { Icon, type IconName } from './components/Icon';
 import { LangMenu } from './components/LangMenu';
 import { deviceTheme, ThemeToggle, type Theme } from './components/ThemeToggle';
 import { DateField } from './components/DateField';
+// Separate concept simulation (fictional data, nothing stored); loaded only when opened, shares no state with the prototype.
+const Vision = lazy(() => import('./features/vision/Vision'));
 
 type Tab = 'counter' | 'booklet' | 'explainer';
 
@@ -26,6 +28,7 @@ export function App() {
 
   useEffect(() => { document.documentElement.lang = lang; }, [lang]);
   const [theme, setTheme] = useState<Theme>(deviceTheme);
+  const [vision, setVision] = useState(false);
   useEffect(() => { document.documentElement.dataset.theme = theme; }, [theme]);
   useEffect(() => { const id = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(id); }, []);
 
@@ -102,7 +105,9 @@ export function App() {
           onCanton={c => setSettings(s => ({ ...s, canton: c }))} onReviewer={r => setSettings(s => ({ ...s, reviewer: r }))} onUseInCounter={useInCounter} />}
         {tab === 'explainer' && <Explainer key={lang} uiLang={lang} results={results} settings={settings} onBack={() => setTab('counter')} />}
       </div></main>
-      <footer className="foot no-print">{u.prototypeNote} {u.footer}</footer>
+      <footer className="foot no-print">{u.prototypeNote} {u.footer}
+        <button type="button" className="vision-btn" onClick={() => setVision(true)}>✦ Future vision · concept</button></footer>
+      {vision && <Suspense fallback={null}><Vision onClose={() => setVision(false)} /></Suspense>}
     </div>
   </div>;
 }

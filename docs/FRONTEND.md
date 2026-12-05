@@ -211,6 +211,21 @@ Switching: on with `CLAUDE_VERIFY=on` (same credentials and model as the cross-c
 questions off while keeping the cross-check. Without the laptop server the window still works, without questions.
 Infovac texts appear only where `scripts/fetch_patient_info.py` was run (not committed); English has links only.
 
+## Future vision · concept (05.12.2026)
+A small "✦ Future vision · concept" button in the footer opens a separate full-screen concept simulation
+(`frontend/src/features/vision/`). It does not change the prototype: it is loaded only when opened, shares no state with the
+counter assistant, booklet reader or patient explainer, makes no network request and stores nothing. A permanent ribbon says
+"CONCEPT · FICTIONAL DATA · not part of the GSK prototype". All people, pharmacies, demand figures and prices are fictional.
+
+Sections: Overview (the 2021 meineimpfungen.ch lesson), Security (patient-held encrypted record, zero-knowledge Swiss backup,
+30-second single-use code, data minimisation, signed entries, access log/revoke, E-GD later; risk table), Live simulation
+(patient phone with code, status, reminders, visit preparation and access log; pharmacy terminal that opens the record with the
+code once, one-tap signed documentation and an "End session" clean sweep), Pharmacy radar (closest vs closest suitable pharmacy,
+fictional map), Switzerland (canton tile map with a fictional demand index and a weekly season planner with table view; minimum
+group size 20), Business model (certified security key + GSK licence per pharmacy, GSK-operated or accredited Swiss hosting that
+cannot read records; illustrative revenue calculator, not a forecast), Roadmap and the rules kept (neutrality, opt-in, no overclaiming).
+Medical content ideas (five things to know, benefits vs risks, body map) are left out until they have reviewed sources.
+
 ## Look update (05.12.2026)
 
 Lighter blue accent (#2b6fd6, dark mode #5c9cf2), counter sections as cards with soft depth, the safety answers as one segmented control per question, pill-shaped risk chips, a quieter header (icon-only light/dark switch) and a two-line phone header. Structure and behaviour unchanged.

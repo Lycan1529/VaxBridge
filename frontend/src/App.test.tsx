@@ -610,3 +610,14 @@ describe('patient explainer', () => {
     } finally { ua.mockRestore(); open.mockRestore(); vi.unstubAllGlobals(); }
   });
 });
+
+describe('future vision entry', () => {
+  it('opens the separate concept from the footer and returns to the unchanged prototype', async () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: /Future vision/ }));
+    expect(await screen.findByRole('dialog', { name: /Future vision/ })).toHaveTextContent('FICTIONAL DATA');
+    fireEvent.click(screen.getByRole('button', { name: 'Back to the prototype' }));
+    expect(screen.queryByRole('dialog', { name: /Future vision/ })).toBeNull();
+    expect(screen.getByRole('tab', { selected: true })).toBeInTheDocument();
+  });
+});

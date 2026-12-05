@@ -587,3 +587,9 @@ input:hover:not(:focus):not(:disabled), select:hover:not(:focus) { border-color:
   .top .title { font-size: 16px; white-space: nowrap; }
   .top .badge { font-size: 11px; line-height: 16px; }
 }
+
+/* footer entry to the separate "Future vision" concept */
+.vision-btn { display: inline-flex; align-items: center; gap: 6px; margin-left: 12px; min-height: 32px; padding: 4px 12px; border-radius: 999px;
+  border: 1px solid var(--accent); background: var(--accent-bg); color: var(--accent-deep); font-size: 12px; font-weight: 600; }
+.vision-btn:hover { background: var(--accent); color: var(--on-accent); }
+
