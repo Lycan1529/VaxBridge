@@ -58,6 +58,8 @@ The header carries a PROTOTYP badge, and the footer says the tool is not for pat
   - "Neue Person" clears everything;
   - 0 external requests, 0 console errors, nothing stored.
 
+**Booklet camera (05.12.2026).** In the Impfausweis tab, a large "Impfausweis fotografieren" button opens the tablet's rear camera (`<input capture="environment">`, works on iPad Safari even when the app is served over plain http from the laptop, unlike a live camera view, which needs https). Reading starts as soon as the picture is taken, on the device. The button then reads "Nächste Seite fotografieren", and each page adds its rows. Every row stays pending until the pharmacist confirms it. On iOS, a photo taken this way is not saved to the camera roll. Browser test with the two B5 photos on an iPad view: first page read in about 15 s, 13 rows after two pages (11 with a date), 0 external requests, nothing stored. The "Foto des Impfausweises" file field stays for laptops.
+
 **Look.** GSK-style orange (#f36633) on warm white with a dark side rail. Fonts are Bricolage Grotesque (headings) and Figtree (text), both bundled locally (OFL, no CDN). Large touch targets, and one result card per vaccine coloured by verdict.
 
 ## P0 safety correction (04.12.2026) — supersedes the verdict behaviour described below

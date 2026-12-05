@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { DEMO_BOOKLETS, KNOWN_PRODUCT_NAMES, swissDate } from '../../integration/engine';
 import type { BookletEntry, Lang } from '../../integration/types';
 import { extractionRecord } from '../../integration/v1';
@@ -7,6 +7,7 @@ import { nextBookletId, type BookletState, type ReviewEntry, type Settings } fro
 import { corrected, flagsFor, fromPhoto, fromReader, needsReview, newPharmacistEntry, recognised, type Flag } from './review';
 import { readBookletText } from './extract';
 import { readBookletPhoto } from './ocr';
+import { Icon } from '../../components/Icon';
 
 const FLAG_TEXT: Record<Flag, 'flagConfirmed' | 'flagRejected' | 'flagCorrected' | 'flagUncertain' | 'flagUnreadable' | 'flagYearOnly' | 'flagNoDate' | 'flagDuplicate' | 'flagUnverified' | 'flagUnrecognised' | 'flagPharmacist' | 'flagPhoto' | 'flagTravel'> = {
   confirmed: 'flagConfirmed', rejected: 'flagRejected', corrected: 'flagCorrected', uncertain: 'flagUncertain', unreadable: 'flagUnreadable', yearOnly: 'flagYearOnly', noDate: 'flagNoDate', duplicate: 'flagDuplicate',
@@ -26,6 +27,8 @@ export function Booklet({ lang, booklet, settings, onChange, onUpdate, onCanton,
 }) {
   const u = UI_TEXT[lang];
   const [ocr, setOcr] = useState<{ state: 'idle' | 'reading' | 'done' | 'failed'; progress: number; found: number }>({ state: 'idle', progress: 0, found: 0 });
+  const current = useRef(booklet);
+  current.current = booklet;
   const pending = booklet.entries.filter(needsReview);
   const ready = pending.length === 0 && booklet.entries.length > 0;
   const reviewer = settings.reviewer.trim();
@@ -39,34 +42,49 @@ export function Booklet({ lang, booklet, settings, onChange, onUpdate, onCanton,
     onCanton(d.canton);
     onChange({ id: nextBookletId(), source, label: `${source} · ${d.patient}`, birthDate: d.birthDate, entries: fromReader(d.entries), photoUrl: null, photo: null });
   };
-  const readPhoto = async () => {
-    const photo = booklet.photo, id = booklet.id;
+  const readPhoto = async (photo: Blob | null = booklet.photo, id: number = booklet.id) => {
     if (!photo) return;
     setOcr({ state: 'reading', progress: 0, found: 0 });
     try {
       const lines = await readBookletPhoto(photo, p => setOcr(o => ({ ...o, progress: p })));
       // the result is applied to the CURRENT booklet, and only if it is still the same booklet and the same photo:
       // a reading that finishes after "New person", another booklet or another/removed photo is discarded
-      let applied = -1;
-      onUpdate(b => {
-        if (b.id !== id || b.photo !== photo) return b;
-        const reading = readBookletText(lines, +settings.date.slice(0, 4), b.birthDate || null);
-        const found = fromPhoto(reading.entries);
-        applied = found.length;
-        // a birth date read from the photo only fills an EMPTY field; the pharmacist sees and can change it
-        return { ...b, birthDate: b.birthDate || reading.birthDate || '', entries: [...b.entries, ...found] };
-      });
-      setOcr(applied < 0 ? { state: 'idle', progress: 0, found: 0 } : { state: 'done', progress: 1, found: applied });
+      const same = (b: BookletState) => b.id === id && b.photo === photo;
+      if (!same(current.current)) { setOcr({ state: 'idle', progress: 0, found: 0 }); return; }
+      const reading = readBookletText(lines, +settings.date.slice(0, 4), current.current.birthDate || null);
+      const found = fromPhoto(reading.entries);
+      // a birth date read from the photo only fills an EMPTY field; the pharmacist sees and can change it
+      onUpdate(b => same(b) ? { ...b, birthDate: b.birthDate || reading.birthDate || '', entries: [...b.entries, ...found] } : b);
+      setOcr({ state: 'done', progress: 1, found: found.length });
     } catch {
       setOcr({ state: 'failed', progress: 0, found: 0 });
     }
   };
+  /** A photo from the camera (or a file). The camera path starts reading at once: one tap per booklet page. */
+  const setPhoto = (file: File | null, read: boolean) => {
+    if (booklet.photoUrl) URL.revokeObjectURL(booklet.photoUrl);
+    const id = booklet.id;
+    onUpdate(b => b.id !== id ? b : { ...b, photoUrl: file ? URL.createObjectURL(file) : null, photo: file ?? null });
+    setOcr({ state: 'idle', progress: 0, found: 0 });
+    if (file && read) void readPhoto(file, id);
+  };
+  const fromCamera = booklet.entries.some(e => e.origin === 'photo');
   const updateEntry = (id: number, patch: Partial<ReviewEntry> | ((e: ReviewEntry) => ReviewEntry)) =>
     onChange({ ...booklet, entries: booklet.entries.map(e => e.id === id ? (typeof patch === 'function' ? patch(e) : { ...e, ...patch }) : e) });
   const removeEntry = (id: number) => onChange({ ...booklet, entries: booklet.entries.filter(e => e.id !== id) });
 
   return <section aria-labelledby="booklet-title" className="pane">
     <h2 id="booklet-title" className="sr-only">{u.tabBooklet}</h2>
+    <div className="scan">
+      <label className={`scan-btn${ocr.state === 'reading' ? ' busy' : ''}`}>
+        <Icon name="camera" size={30} />
+        <span className="scan-text"><strong>{fromCamera ? u.scanAnother : u.scanBooklet}</strong><small>{u.scanHint}</small></span>
+        <input className="sr-only" type="file" accept="image/*" capture="environment" disabled={ocr.state === 'reading'} onChange={e => {
+          setPhoto(e.target.files?.[0] ?? null, true);
+          e.target.value = '';
+        }} />
+      </label>
+    </div>
     <div className="input-row">
       <label className="ctl"><span>{u.bookletStart}</span>
         <select value={booklet.source} onChange={e => loadSource(e.target.value)}>
@@ -82,10 +100,7 @@ export function Booklet({ lang, booklet, settings, onChange, onUpdate, onCanton,
       </label>
       <label className="ctl file"><span>{u.photo}</span>
         <input type="file" accept="image/*" onChange={e => {
-          const file = e.target.files?.[0];
-          if (booklet.photoUrl) URL.revokeObjectURL(booklet.photoUrl);
-          onChange({ ...booklet, photoUrl: file ? URL.createObjectURL(file) : null, photo: file ?? null });
-          setOcr({ state: 'idle', progress: 0, found: 0 });
+          setPhoto(e.target.files?.[0] ?? null, false);
           e.target.value = '';
         }} />
       </label>
@@ -95,7 +110,7 @@ export function Booklet({ lang, booklet, settings, onChange, onUpdate, onCanton,
     {booklet.photoUrl && <figure className="photo">
       <img src={booklet.photoUrl} alt={u.photo} />
       <div className="photo-actions">
-        <button type="button" className="primary" disabled={ocr.state === 'reading'} onClick={readPhoto}>{u.readPhoto}</button>
+        <button type="button" className="primary" disabled={ocr.state === 'reading'} onClick={() => readPhoto()}>{u.readPhoto}</button>
         <button type="button" className="link" onClick={() => { URL.revokeObjectURL(booklet.photoUrl!); onChange({ ...booklet, photoUrl: null, photo: null }); setOcr({ state: 'idle', progress: 0, found: 0 }); }}>{u.photoRemove}</button>
       </div>
       {ocr.state === 'reading' && <p role="status"><progress max={1} value={ocr.progress} aria-label={u.readingPhoto} /> {u.readingPhoto} {Math.round(ocr.progress * 100)} %</p>}

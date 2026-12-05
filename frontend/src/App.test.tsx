@@ -226,6 +226,29 @@ describe('booklet photo reading', () => {
   });
 });
 
+describe('booklet camera', () => {
+  it('opens the rear camera and reads each page straight away; every row stays pending', async () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('tab', { name: 'Impfausweis' }));
+    globalThis.URL.createObjectURL = vi.fn(() => 'blob:photo');
+    globalThis.URL.revokeObjectURL = vi.fn();
+    const camera = screen.getByLabelText(/Impfausweis fotografieren/) as HTMLInputElement;
+    expect(camera.getAttribute('capture')).toBe('environment');
+    expect(camera.accept).toBe('image/*');
+    const calls = vi.mocked(readBookletPhoto).mock.calls.length;
+    fireEvent.change(camera, { target: { files: [new File(['x'], 'page1.jpg', { type: 'image/jpeg' })] } });
+    expect(await screen.findByText(/3 Zeile\(n\) erkannt/)).toBeInTheDocument();
+    expect(vi.mocked(readBookletPhoto).mock.calls.length).toBe(calls + 1); // no extra "read" tap
+    // a second page adds its rows to the first
+    fireEvent.change(screen.getByLabelText(/Nächste Seite fotografieren/), { target: { files: [new File(['y'], 'page2.jpg', { type: 'image/jpeg' })] } });
+    await screen.findByText(/3 Zeile\(n\) erkannt/);
+    await act(async () => {});
+    const rows = document.querySelectorAll<HTMLElement>('table.entries tbody tr');
+    expect(rows).toHaveLength(6);
+    expect(Array.from(rows).every(r => r.dataset.review === 'pending')).toBe(true);
+  });
+});
+
 describe('patient explainer', () => {
   it('prints no answer while a question is open', () => {
     gskExample();

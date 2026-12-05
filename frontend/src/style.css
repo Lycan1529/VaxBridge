@@ -202,6 +202,15 @@ legend { padding: 0; margin-bottom: 12px; font-size: 19px; font-weight: 650; let
 .pane > .input-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px; background: var(--surface); border-radius: var(--r); box-shadow: var(--shadow); padding: 18px 20px; }
 .pane > .input-row .ctl { flex: 1 1 200px; }
 .input-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; }
+.scan { margin: 0 0 18px; }
+.scan-btn { display: flex; align-items: center; gap: 18px; width: 100%; max-width: 640px; min-height: 92px; padding: 18px 26px; border-radius: 22px;
+  background: var(--orange); color: #fff; cursor: pointer; box-shadow: 0 8px 22px rgba(243, 102, 51, .28); position: relative; }
+.scan-btn:hover { background: var(--orange-deep); }
+.scan-btn:focus-within { outline: 3px solid var(--ink); outline-offset: 3px; }
+.scan-btn.busy { opacity: .6; cursor: progress; }
+.scan-text { display: flex; flex-direction: column; gap: 2px; }
+.scan-text strong { font-family: var(--display); font-size: 1.35rem; }
+.scan-text small { font-size: .95rem; opacity: .92; }
 .photo { margin: 0; display: flex; flex-direction: column; gap: 10px; max-width: 560px; }
 .photo-actions { display: flex; align-items: center; gap: 10px; }
 .photo img { max-width: 100%; border-radius: var(--r-sm); }
