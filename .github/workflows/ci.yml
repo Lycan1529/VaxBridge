@@ -31,6 +31,7 @@ jobs:
       - run: python -m scripts.validate_qa_framework
       - run: python -m scripts.prepare_runtime_review --check-map
       - run: node tests/qa/adapter-adversarial.mjs
+      - run: node tests/demo/adapter.test.mjs
       - run: python scripts/validate_contracts.py
       - run: python -m pytest
         env:

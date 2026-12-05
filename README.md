@@ -60,3 +60,5 @@ JavaScript is proposed as the sole decision runtime; Python remains offline inge
 Task 04: see [independent runtime safety ledger](docs/TASK04_RUNTIME_SAFETY.md) for reproduction commands and unresolved release gates. Local mentor packets and citation investigations remain restricted and Git-ignored.
 
 Independent acceptance and demo verification use the [Fenrir QA framework](docs/qa/README.md), including coverage gaps, severity register and exact-build execution instructions. Passing engineering CI is separate from source verification and qualified clinical approval.
+
+Task05 fictional demo integration: see [adapter handoff and local execution](integration/README-demo.md). Restricted bundles remain local; Claude frontend integration and independent browser acceptance remain pending.
