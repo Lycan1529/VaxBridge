@@ -103,3 +103,6 @@ TypeScript declaration check passed for integration/conversation-v0.d.mts using 
 
 ## Task08 exact-candidate diagnostics
 Read-only frontend1e7b4e47afeba58c473b4cc1347ec179440226fa: native1039/1039,React106/106 and build passed;8source-derived adapter category cases passed separately. New integration probe2PASS/12FAIL; Chromium diagnostics4PASS/3FAIL (synthetic API/OCR, no actual model call). Failures intentionally remain red; no complete joint acceptance or target-device timing claimed. Repro and scoped receipts: qa/TASK08_ALIGNMENT.md.
+
+## Timeline evidence-review boundary
+TDD red-to-green executed;14Node review/handoff tests pass,344Python regressions and12schemas/RT-map/privacy checks pass. Two private synthetic TBE/DT histories passed through timeline handoff and the existing real demo adapter against prior source-derived due-date expectations; actual source-image/crop accuracy NOT TESTED. New timeline tests added to CI. Frontend timeline screen,visual source evidence and end-to-end owner wiring remain pending; no personal-output release.

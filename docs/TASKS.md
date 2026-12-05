@@ -47,3 +47,6 @@ Pinned frontend1e7b4e47afeba58c473b4cc1347ec179440226fa; new independent static/
 
 ## Task09 evidence reconciliation
 All67education PE entries and7worksheets reconciled privately; TBE03/06/14 prioritised over influenza. Source-text checks and old candidate/registry links prepared; no content or permission approval inferred. Live private catalogue empty/unavailable pending Member3 wording/language/rights records. Task08not interrupted,owner files unchanged. See qa/TASK09_EDUCATION_RECONCILIATION.md and Issue7CODEX027.
+
+## Missing Chapter Timeline Review
+Codex-owned temporary timeline sidecar/state integrity and validated history handoff implemented with synthetic regression coverage; preserves originals/source regions/reviewer/corrections and excludes unreviewed/rejected entries. No clinical logic or shared-v1 mutation. Claude owns pending timeline/detail/crop UI and current ReviewEntry mapping; Issue7CODEX029. See BOOKLET_TIMELINE_INTEGRATION.md. Personal NO-GO unchanged.
