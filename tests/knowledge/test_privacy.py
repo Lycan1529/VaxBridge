@@ -50,3 +50,24 @@ def test_guard_checks_staged_secret_even_when_working_copy_is_clean(tmp_path,wor
     if working_copy=='sanitized': path.write_text('answer = 42')
     else: path.unlink()
     assert tracked_violations(tmp_path)==[{'path':'config.py','code':'potential_secret'}]
+
+
+def test_only_the_explicitly_authorised_banner_bytes_are_permitted(tmp_path):
+    from pathlib import Path
+    from scripts.check_privacy import tracked_violations
+    subprocess.run(['git','init','-q',str(tmp_path)],check=True)
+    asset=tmp_path/'docs/assets/vaxbridge-hero-banner.png'
+    asset.parent.mkdir(parents=True)
+    approved=(Path(__file__).resolve().parents[2]/'docs/assets/vaxbridge-hero-banner.png').read_bytes()
+    asset.write_bytes(approved)
+    subprocess.run(['git','-C',str(tmp_path),'add','.'],check=True)
+    assert tracked_violations(tmp_path)==[]
+    asset.write_bytes(b'unapproved replacement')
+    assert tracked_violations(tmp_path)==[{'path':'docs/assets/vaxbridge-hero-banner.png','code':'restricted_binary'}]
+    subprocess.run(['git','-C',str(tmp_path),'add','.'],check=True)
+    asset.write_bytes(approved)
+    assert tracked_violations(tmp_path)==[{'path':'docs/assets/vaxbridge-hero-banner.png','code':'restricted_binary'}]
+    asset.write_bytes(approved)
+    (asset.parent/'other.png').write_bytes(approved)
+    subprocess.run(['git','-C',str(tmp_path),'add','.'],check=True)
+    assert tracked_violations(tmp_path)==[{'path':'docs/assets/other.png','code':'restricted_binary'}]

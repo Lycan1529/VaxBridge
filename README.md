@@ -1,3 +1,5 @@
+![VaxBridge — Connecting history. Building trust.](docs/assets/vaxbridge-hero-banner.png)
+
 # VaxBridge
 
 ### Connecting history. Building trust.

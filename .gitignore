@@ -71,3 +71,6 @@ frontend/*.tsbuildinfo
 
 # Read-only pinned reference checkout used by cross-language CI
 /runtime-reference/
+
+# Explicitly authorised public README banner only
+!/docs/assets/vaxbridge-hero-banner.png
