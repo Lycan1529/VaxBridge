@@ -173,8 +173,10 @@ Expected counter answers when every row is confirmed with a stamp:
 
 ## Patient explanation window (05.12.2026)
 
-On the **Patienten-Info** tab, **Patienten-Fenster öffnen** opens the explanation in its own browser window (on an
-iPad: a new tab). If the browser blocks it, the same sheet appears on the page with a note.
+On the **Patienten-Info** tab, **Patienten-Fenster öffnen** opens the explanation in its own browser window on a
+laptop. On an iPad/iPhone it opens full screen in the same tab, with a close button: Safari pauses or reloads a
+background tab, which wiped the conversation in testing. If a laptop browser blocks the window, the same full-screen
+view is used, with a note.
 
 - **Only the vaccines possible today** (GIVE_COVERED / GIVE_SELFPAY) are highlighted, each with cost, timing and,
   where fetched, Infovac's disease and side-effect texts word for word (benefits / downsides). Other discussed

@@ -319,7 +319,13 @@ legend { padding: 0; margin-bottom: 12px; font-size: 19px; font-weight: 650; let
 /* patient explanation window (its own browser window; same styles copied in) */
 .patient-window-body { margin: 0; background: var(--bg); }
 .patient-sheet { max-width: 760px; margin: 0 auto; padding: 24px 22px 48px; background: var(--surface); font-size: 18px; line-height: 1.55; }
-.patient-inline .patient-sheet { margin-top: 18px; border: 1.5px solid var(--line-2); border-radius: var(--r); }
+.patient-overlay { position: fixed; inset: 0; z-index: 50; overflow-y: auto; -webkit-overflow-scrolling: touch; background: var(--bg); }
+.patient-overlay > .gate { max-width: 760px; margin: 12px auto 0; }
+.pw-bar-end { display: flex; gap: 8px; }
+@media print {
+  body:has(.patient-overlay) .handout, body:has(.patient-overlay) .explainer > .input-row { display: none !important; }
+  .patient-overlay { position: static; overflow: visible; background: #fff; }
+}
 .patient-sheet h1 { margin: 12px 0 2px; font-size: 30px; letter-spacing: -.02em; }
 .patient-sheet h2 { margin: 30px 0 10px; font-size: 22px; letter-spacing: -.01em; }
 .patient-sheet h3 { margin: 0 0 4px; font-size: 21px; }

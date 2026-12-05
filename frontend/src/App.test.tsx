@@ -480,7 +480,28 @@ describe('patient explainer', () => {
       fireEvent.click(screen.getByRole('tab', { name: 'Patienten-Info' }));
       fireEvent.click(screen.getByTestId('open-patient-window'));
       expect(screen.getByText(/Fenster wurde blockiert/)).toBeInTheDocument();
-      expect(screen.getByTestId('patient-sheet').closest('.patient-inline')).not.toBeNull();
+      expect(screen.getByTestId('patient-sheet').closest('.patient-overlay')).not.toBeNull();
+      fireEvent.click(screen.getByRole('button', { name: 'Fenster schliessen' }));
+      expect(screen.queryByTestId('patient-sheet')).toBeNull();
     } finally { open.mockRestore(); }
+  });
+
+  it('on an iPad opens full screen in the same tab (no background tab) and asks with the Enter key', async () => {
+    const ua = vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X)');
+    const open = vi.spyOn(window, 'open');
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => new Response(JSON.stringify(url.endsWith('status') ? { enabled: true } : { ok: true, answerable: true, answer: 'Ein schmerzender Arm ist häufig.' }))));
+    try {
+      gskExample();
+      recordAll();
+      fireEvent.click(screen.getByRole('tab', { name: 'Patienten-Info' }));
+      fireEvent.click(screen.getByTestId('open-patient-window'));
+      expect(open).not.toHaveBeenCalled();
+      expect(screen.getByRole('dialog')).toContainElement(screen.getByTestId('patient-sheet'));
+      expect(screen.queryByText(/Fenster wurde blockiert/)).toBeNull();
+      const input = await waitFor(() => { const i = screen.getByLabelText('Ihre Frage'); expect(i).toBeEnabled(); return i; });
+      fireEvent.change(input, { target: { value: 'Tut es weh?' } });
+      fireEvent.keyDown(input, { key: 'Enter' });
+      await waitFor(() => expect(screen.getByTestId('transcript')).toHaveTextContent('Ein schmerzender Arm ist häufig.'));
+    } finally { ua.mockRestore(); open.mockRestore(); vi.unstubAllGlobals(); }
   });
 });

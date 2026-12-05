@@ -7,7 +7,7 @@ import { fill, LANGS, PATIENT_VERDICT, UI_TEXT } from '../../i18n/ui';
 import type { Settings } from '../../state';
 import { INFOVAC_PAGES, isInfoLang, PATIENT_INFO, SWISSMEDICINFO_URL, type InfoPage } from './patientInfo';
 import { Paragraphs } from './Paragraphs';
-import { openPatientWindow, PatientPortal, PatientSheet, type Talk } from './PatientWindow';
+import { openPatientWindow, opensFullScreen, PatientPortal, PatientSheet, type Talk } from './PatientWindow';
 import { PATIENT_TEXT } from './patientText';
 import { buildSheet } from './sheet';
 
@@ -21,6 +21,7 @@ export function Explainer({ uiLang, results, settings }: { uiLang: Lang; results
   const [talk, setTalk] = useState<Talk>({ qa: [], ended: false });
   const [pw, setPw] = useState<{ win: Window; root: HTMLElement } | null>(null);
   const [inline, setInline] = useState(false);
+  const [blocked, setBlocked] = useState(false);
   const u = UI_TEXT[uiLang];
   const p = UI_TEXT[lang];
   const ready = !!results && results.ok && !results.questions.length && !results.results.some(r => r.verdict === 'NEED_INFO');
@@ -31,9 +32,9 @@ export function Explainer({ uiLang, results, settings }: { uiLang: Lang; results
   useEffect(() => { setTalk({ qa: [], ended: false }); }, [results]);
   useEffect(() => {
     if (!pw || pw.win === window) return;
-    const gone = () => setPw(null);
-    pw.win.addEventListener('pagehide', gone);
-    return () => pw.win.removeEventListener('pagehide', gone);
+    // only a really closed window ends it (Safari fires "pagehide" when merely switching tabs)
+    const id = setInterval(() => { if (pw.win.closed) setPw(null); }, 1000);
+    return () => clearInterval(id);
   }, [pw]);
   useEffect(() => () => { if (pw && pw.win !== window) pw.win.close(); }, [pw]);
   useEffect(() => { if (!sheet && pw) { if (pw.win !== window) pw.win.close(); else pw.root.remove(); setPw(null); } }, [sheet, pw]);
@@ -41,8 +42,9 @@ export function Explainer({ uiLang, results, settings }: { uiLang: Lang; results
 
   function openWindow() {
     if (pw && pw.win !== window && !pw.win.closed) { pw.win.focus(); return; }
+    if (opensFullScreen()) { setInline(true); setBlocked(false); return; }
     const w = openPatientWindow(PATIENT_TEXT[patientLang].windowTitle);
-    setInline(!w);
+    setInline(!w); setBlocked(!w);
     setPw(w);
   }
 
@@ -62,11 +64,14 @@ export function Explainer({ uiLang, results, settings }: { uiLang: Lang; results
       <button type="button" onClick={() => window.print()}><Icon name="print" size={20} /> {u.print}</button>
       <button type="button" className="primary" data-testid="open-patient-window" onClick={openWindow}>{PATIENT_TEXT[uiLang].open}</button>
     </div>
-    {inline && <p className="gate no-print" role="status">{PATIENT_TEXT[uiLang].blocked}</p>}
     {sheet && (pw || inline) && (() => {
       const body = <PatientSheet sheet={sheet} lang={patientLang} setLang={setPatientLang} talk={talk} setTalk={setTalk}
-        onPrint={() => (pw && pw.win !== window ? pw.win : window).print()} />;
-      return pw ? <PatientPortal target={pw.root}>{body}</PatientPortal> : <div className="patient-inline">{body}</div>;
+        onPrint={() => (pw && pw.win !== window ? pw.win : window).print()} onClose={pw ? undefined : () => setInline(false)} />;
+      return pw ? <PatientPortal target={pw.root}>{body}</PatientPortal>
+        : <div className="patient-overlay" role="dialog" aria-modal="true" aria-label={PATIENT_TEXT[patientLang].windowTitle}>
+          {blocked && <p className="gate no-print" role="status">{PATIENT_TEXT[uiLang].blocked}</p>}
+          {body}
+        </div>;
     })()}
     <article className="handout" lang={lang}>
       <p className="proto-label" data-testid="proto-label">{UI_TEXT[lang].prototypeBadge} · {UI_TEXT[lang].prototypeNote}</p>

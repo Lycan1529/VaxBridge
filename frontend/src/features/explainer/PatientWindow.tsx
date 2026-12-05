@@ -5,7 +5,7 @@
  * recommended. The conversation lives in memory only; printing includes it; the QR code holds a short text summary
  * (no web address, nothing stored anywhere).
  */
-import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import QRCode from 'qrcode';
 import type { Lang } from '../../integration/types';
@@ -17,6 +17,11 @@ import { PATIENT_TEXT } from './patientText';
 import { citeText, qrText, sheetText, type QA, type Sheet, type SheetItem } from './sheet';
 
 const ext = { target: '_blank', rel: 'noreferrer noopener' } as const;
+
+/** iPad/iPhone: a "new window" is a background tab whose page Safari may pause or reload, so the patient view opens
+ * full screen in the same tab instead. */
+export const opensFullScreen = () =>
+  /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
 /** Opens a real second window and renders into it; returns null (and the caller shows it inline) if blocked. */
 export function openPatientWindow(title: string): { win: Window; root: HTMLElement } | null {
@@ -52,9 +57,9 @@ export function PatientPortal({ target, children }: { target: HTMLElement; child
 
 export interface Talk { qa: QA[]; ended: boolean }
 
-export function PatientSheet({ sheet, lang, setLang, talk, setTalk, onPrint }: {
+export function PatientSheet({ sheet, lang, setLang, talk, setTalk, onPrint, onClose }: {
   sheet: Sheet; lang: Lang; setLang: (l: Lang) => void;
-  talk: Talk; setTalk: (f: (t: Talk) => Talk) => void; onPrint: () => void;
+  talk: Talk; setTalk: (f: (t: Talk) => Talk) => void; onPrint: () => void; onClose?: () => void;
 }) {
   const p = PATIENT_TEXT[lang];
   const [chatOn, setChatOn] = useState<boolean | null>(null);
@@ -75,8 +80,8 @@ export function PatientSheet({ sheet, lang, setLang, talk, setTalk, onPrint }: {
     return () => { on = false; };
   }, [sheet, talk.qa]);
 
-  async function submit(e: FormEvent) {
-    e.preventDefault();
+  // no <form>: a native form submit would reload the window (seen on iPad Safari) and wipe the conversation
+  async function submit() {
     const q = question.trim();
     if (!q || busy || talk.ended) return;
     setBusy(true); setFailed(false);
@@ -97,7 +102,10 @@ export function PatientSheet({ sheet, lang, setLang, talk, setTalk, onPrint }: {
       <div className="lang" role="group" aria-label="Language">
         {LANGS.map(l => <button key={l.code} type="button" aria-pressed={lang === l.code} onClick={() => setLang(l.code)}>{l.label}</button>)}
       </div>
-      <button type="button" className="primary" onClick={onPrint}>{p.print}</button>
+      <span className="pw-bar-end">
+        <button type="button" className="primary" onClick={onPrint}>{p.print}</button>
+        {onClose && <button type="button" onClick={onClose}>{p.close}</button>}
+      </span>
     </div>
 
     <h1>{p.windowTitle}</h1>
@@ -139,16 +147,16 @@ export function PatientSheet({ sheet, lang, setLang, talk, setTalk, onPrint }: {
         ? <p className="gate" role="status">{p.sessionEnded}</p>
         : chatOn === false
           ? <p className="gate no-print">{p.chatOff}</p>
-          : <form className="pw-ask no-print" onSubmit={submit}>
+          : <div className="pw-ask no-print">
             <p className="hint">{p.chatHint}</p>
             <div className="pw-ask-row">
               <input aria-label={p.chatPlaceholder} placeholder={p.chatPlaceholder} value={question} maxLength={500}
-                onChange={e => setQuestion(e.target.value)} disabled={busy || chatOn !== true} autoComplete="off" />
-              <button type="submit" className="primary" disabled={busy || chatOn !== true || !question.trim()}>{busy ? p.asking : p.ask}</button>
+                onChange={e => setQuestion(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); void submit(); } }} disabled={busy || chatOn !== true} autoComplete="off" />
+              <button type="button" className="primary" onClick={() => void submit()} disabled={busy || chatOn !== true || !question.trim()}>{busy ? p.asking : p.ask}</button>
             </div>
             {failed && <p className="gate" role="alert">{p.chatFailed}</p>}
             {talk.qa.length > 0 && <button type="button" onClick={() => setTalk(t => ({ ...t, ended: true }))}>{p.endSession}</button>}
-          </form>}
+          </div>}
     </section>
 
     <section className="pw-qr" data-testid="qr">
