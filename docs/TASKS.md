@@ -44,3 +44,6 @@ Accepted conversational foundation narrowed to one evidence-ready category, thre
 
 ## Task08 joint alignment checkpoint
 Pinned frontend1e7b4e47afeba58c473b4cc1347ec179440226fa; new independent static/mock and Chromium diagnostics reproduce integration gaps. Shared defect register contains9P0/5P1 open findings. Claude owner corrections/contracts requested in Issue7, not agreed or implemented yet. No owner files changed; NO-GO remains. See qa/TASK08_ALIGNMENT.md.
+
+## Task09 evidence reconciliation
+All67education PE entries and7worksheets reconciled privately; TBE03/06/14 prioritised over influenza. Source-text checks and old candidate/registry links prepared; no content or permission approval inferred. Live private catalogue empty/unavailable pending Member3 wording/language/rights records. Task08not interrupted,owner files unchanged. See qa/TASK09_EDUCATION_RECONCILIATION.md and Issue7CODEX027.
