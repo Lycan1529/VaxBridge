@@ -1,3 +1,5 @@
+![VaxBridge — Connecting history. Building trust.](docs/assets/vaxbridge-hero-banner.png)
+
 # VaxBridge
 
 ### Connecting history. Building trust.
@@ -43,6 +45,7 @@ Transform paper vaccination booklets into temporary, interactive vaccination tim
 - Professional confirmation, correction and rejection.
 - Explicit uncertainty and missing-information handling.
 - 30-second scan-to-timeline processing target.
+- 60-second maximum processing deadline: unfinished work must stop or provide usable manual review; actual-device verification remains pending.
 
 ### 02 — Pharmacist Copilot
 
@@ -173,9 +176,9 @@ npm --prefix frontend ci
 npm --prefix frontend run dev -- --host 127.0.0.1
 ```
 
-Open the local URL displayed by Vite.
+Open the local URL displayed by Vite. The exact corrected integrated candidate is coordinated through [Issue #7](https://github.com/Lycan1529/VaxBridge/issues/7).
 
-These commands start the checked-out frontend, not necessarily the final integrated candidate. The complete demonstration requires the authorised private evidence bundle and configuration documented in the final integration handoff. Restricted source files and credentials are not included in the repository. Do not enable external processing outside the explicitly authorised fictional demonstration scope.
+These commands start the checked-out frontend, not necessarily the final integrated candidate. The complete demonstration requires the authorised private evidence bundle and configuration documented in the final integration handoff. Restricted source files and credentials are not included in the repository. Do not enable external processing outside the explicitly authorised fictional demonstration scope. Keep source documents, booklet images, evidence bundles and derived restricted datasets outside Git and public application assets.
 
 ### Engineering Validation
 
@@ -185,6 +188,9 @@ python3 -m venv .venv
 
 .venv/bin/python scripts/validate_contracts.py
 .venv/bin/python -m pytest
+
+node --test tests/release/policy.test.mjs tests/conversation/controlled.test.mjs tests/timeline/review.test.mjs tests/performance/booklet.test.mjs
+.venv/bin/python -m scripts.check_privacy
 
 npm --prefix frontend run test
 npm --prefix frontend run build
@@ -208,6 +214,8 @@ npm --prefix frontend run build
 - [Evidence registry](docs/EVIDENCE_REGISTRY.md)
 - [Runtime integration](docs/JS_RUNTIME_INTEGRATION.md)
 - [Private demonstration adapter](integration/README-demo.md)
+- [Private evidence-bundle handoff](integration/PRIVATE_DEMO_HANDOFF.md)
+- [Booklet performance measurement](docs/qa/BOOKLET_PERFORMANCE.md)
 - [Conversational extension](docs/CONVERSATIONAL_EXTENSION.md)
 - [Integration alignment and outstanding defects](docs/qa/TASK08_ALIGNMENT.md)
 - [Independent acceptance framework](docs/qa/README.md)
@@ -220,9 +228,11 @@ Component-level test results do not establish clinical validation, production se
 
 Personalised vaccination, referral and insurance outputs remain restricted pending independent acceptance.
 
-The 30-second processing target is an engineering objective, not a verified performance guarantee.
+The 30-second processing target and 60-second deadline are engineering requirements, not verified performance guarantees. Actual iPad/Safari timing and extraction-accuracy measurements remain pending.
 
-Only authorised fictional demonstration data may be processed. This application must not be used for real patient care.
+Educational catalogue candidates are not automatically approved content. Individual source, content, language and channel-permission requirements must be satisfied before activation.
+
+Only authorised fictional demonstration data and permitted evidence content may be processed. This application must not be used for real patient care.
 
 Keep the repository private. Restricted source material, booklet images, credentials and private runtime bundles must not be committed.
 
