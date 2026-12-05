@@ -60,31 +60,41 @@ The header carries a PROTOTYP badge, and the footer says the tool is not for pat
 
 **Booklet camera (05.12.2026).** In the Impfausweis tab, a large "Impfausweis fotografieren" button opens the tablet's rear camera (`<input capture="environment">`, works on iPad Safari even when the app is served over plain http from the laptop, unlike a live camera view, which needs https). Reading starts as soon as the picture is taken, on the device. The button then reads "Nächste Seite fotografieren", and each page adds its rows. Every row stays pending until the pharmacist confirms it. On iOS, a photo taken this way is not saved to the camera roll. Browser test with the two B5 photos on an iPad view: first page read in about 15 s, 13 rows after two pages (11 with a date), 0 external requests, nothing stored. The "Foto des Impfausweises" file field stays for laptops.
 
-**Second check with Claude (05.12.2026, verification only).** As reported by the user, the GSK representatives allowed the team to use Anthropic's Claude API to verify data read from the booklet. Team-lead confirmation is requested on issue #7. How it works:
-- The on-device reading stays the first reading. When the pharmacist ticks "Zweitprüfung mit Claude (KI)", the same photo also goes, shrunk to at most 2400 px, to the laptop's own server at `./api/verify`. That server calls Claude (`claude-opus-5-5`, structured output, server-side refusal fallback) and asks for an independent transcription.
-- The tablet compares the two readings line by line:
-  - "Claude liest dasselbe": same date and same vaccine;
-  - "Claude liest: <date · product>": the same line, read differently;
-  - "Von Claude nicht gefunden";
-  - "Nur von Claude gelesen": a list of lines only Claude found. These are not added; the pharmacist types them in if they are in the booklet.
-- Agreement confirms nothing. Every row stays pending until the pharmacist confirms it.
+**Cross-check with Claude (05.12.2026, verification only; GSK permission and team-lead approval as reported by the user, recorded on issue #7).** How it works:
+- The on-device reading stays the first reading. When the laptop server is started with `CLAUDE_VERIFY=on`, every photo also goes, shrunk to at most 2000 px, to the laptop's own server at `./api/verify`. That server asks Claude (`claude-opus-5-5`, effort low, fast mode with fallback to standard speed, structured output, server-side refusal fallback) for an independent transcription.
+- Each photo row gets a quiet hint:
+  - "Abgleich gleich";
+  - "Abgleich liest: <date · product>";
+  - "Im Abgleich nicht gefunden".
+- "Nur im Abgleich gelesen" lists lines only the cross-check found; they are not added.
+- Agreement confirms nothing; every row stays pending.
+- There is no checkbox and no status line, at the user's request (a clean prototype). The photo hint changes to say plainly that the photo is sent to an AI service (Anthropic), because the device-only sentence would otherwise be false.
 
 Safeguards:
-- Off by default in two places: the server needs `CLAUDE_VERIFY=on`, and the checkbox appears only when the server says it is on.
-- The API key stays on the laptop (shell variable or `frontend/.env.local`, git-ignored, or `ant auth login`). It is never in the page or in the build (checked: no SDK code in `dist`).
-- The server checks the request's origin, caps use at 40 calls per 10 minutes, accepts only JPEG/PNG/WebP up to 15 MB, logs no photo, reading or key, and returns only short sanitised fields.
-- Opening `dist/index.html` from the file system or offline turns the feature off, and the app works as before.
+- The key or `ant auth login` credential stays on the laptop. It is never in the page or the build.
+- The server checks the request's origin, caps use at 40 calls per 10 minutes, accepts only images up to 15 MB, logs nothing, and returns sanitised fields.
+- Opened from `file://` or offline, the cross-check is off and the app works as before.
 
 Run it:
 ```sh
-cd frontend && npm run build && CLAUDE_VERIFY=on ANTHROPIC_API_KEY=… npx vite preview --host --port 4173
+echo CLAUDE_VERIFY=on > frontend/.env.local
+cd frontend && npm run build && npx vite preview --host --port 4173
 ```
+The credential comes from `ant auth login`, or from `ANTHROPIC_API_KEY` in `.env.local` (git-ignored).
 
-Tested:
-- vitest: comparison rules, the laptop server (off / on / refusal / cross-site / bad input), and the UI flow.
-- The privacy test allows exactly one network request in the page: `secondReader.ts` to `./api/verify`.
-- End to end in Chromium on an iPad view, with the official SDK pointed at a local stand-in for the API that answers with the B5 hand transcription. Both B5 pages gave 9 "same" and 4 "different" rows. One was a real device misread: Priorix 08.01.2007 instead of 08.01.2009. The other three were lines where the device read no date. All 13 rows stayed pending. The request carried model `claude-opus-5-5`, effort medium, a JSON schema and fallbacks "default".
-- **Not yet tested against the real API** (no key in the build environment). Run one booklet with a real key before the demo.
+**Photo reading speed (05.12.2026).** Booklet pages are now worked on at 1600 px height. Large camera photos are shrunk to that, where before they were read at full size. The reader is loaded when the booklet tab opens and kept for the session, and both pages of a spread are read at the same time.
+
+Benchmark on all 12 photos of B1–B5 (`npm run ocr-bench`, 4-core machine, Chromium):
+
+| | Before | Now |
+|---|---|---|
+| Time per photo | 5.1 s | 2.6 s |
+| Date and product right on one row | 24 % | 24 % (unchanged) |
+| Junk rows | 8 | 4 |
+
+A 4000 px camera-size photo takes 3.5 s. In the browser tour with the stand-in API, rows appear about 3 s after each photo.
+
+**Timer.** It starts at the first input for a person and stops, turning green with "fertig", once every selected vaccine has an answer (no open question, no "information missing"). It stays frozen until "Neue Person".
 
 **Look.** GSK-style orange (#f36633) on warm white with a dark side rail. Fonts are Bricolage Grotesque (headings) and Figtree (text), both bundled locally (OFL, no CDN). Large touch targets, and one result card per vaccine coloured by verdict.
 

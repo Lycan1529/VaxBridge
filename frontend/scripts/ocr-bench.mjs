@@ -39,7 +39,7 @@ try {
     await page.goto(`http://localhost:${port}/`);
     await page.getByRole('tab', { name: /Impfausweis|Libretto|Carnet|booklet/i }).click();
     for (const file of job.files) {
-      await page.locator('input[type=file]').setInputFiles(file);
+      await page.locator('input[type=file]:not([capture])').setInputFiles(file);
       const t0 = Date.now();
       await page.locator('.photo-actions button.primary').click();
       await page.locator('.photo .gate').waitFor({ timeout: 120000 });

@@ -56,7 +56,7 @@ export interface BookletState {
   secondExtra?: AiEntry[];
 }
 
-export interface Settings { canton: string; date: string; reviewer: string; /** pharmacist switched on the Claude second reader */ secondReader?: boolean }
+export interface Settings { canton: string; date: string; reviewer: string }
 
 export const emptyPatient = (): Patient => ({
   age: null, birthDate: null, vaccines: [], pregnant: undefined, immunodeficient: undefined, hasBooklet: undefined,

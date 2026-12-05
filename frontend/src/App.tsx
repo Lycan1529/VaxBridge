@@ -38,7 +38,21 @@ export function App() {
   const tabs: { id: Tab; label: string; icon: IconName }[] = [
     { id: 'counter', label: u.tabCounter, icon: 'counter' }, { id: 'booklet', label: u.tabBooklet, icon: 'booklet' }, { id: 'explainer', label: u.tabExplainer, icon: 'info' },
   ];
-  const seconds = Math.max(0, Math.floor((now - patient.started) / 1000));
+  // The clock runs from the first input for this person until every selected vaccine has an answer
+  // (no open question, no "information missing"). It then stays frozen until "Neue Person".
+  const [clock, setClock] = useState<{ person: number; from: number | null; to: number | null }>({ person: patient.started, from: null, to: null });
+  const touched = patient.age != null || patient.birthDate != null || patient.vaccines.length > 0;
+  const complete = !!results && results.ok && results.questions.length === 0 && results.results.length > 0
+    && results.results.every(r => r.verdict !== 'NEED_INFO');
+  useEffect(() => {
+    setClock(c => {
+      if (c.person !== patient.started) return { person: patient.started, from: touched ? Date.now() : null, to: null };
+      if (c.from == null) return touched ? { ...c, from: Date.now() } : c;
+      if (c.to == null && complete) return { ...c, to: Date.now() };
+      return c;
+    });
+  }, [patient.started, touched, complete]);
+  const seconds = clock.from == null ? 0 : Math.max(0, Math.floor(((clock.to ?? now) - clock.from) / 1000));
 
   return <div className="app">
     <nav className="rail no-print" aria-label="Module">
@@ -48,7 +62,7 @@ export function App() {
           aria-controls={`panel-${x.id}`} onClick={() => setTab(x.id)}><Icon name={x.icon} size={24} /><span>{x.label}</span></button>)}
       </div>
       <div className="rail-foot">
-        <Timer seconds={seconds} label={u.timer} target={u.timerTarget} />
+        <Timer seconds={seconds} label={u.timer} target={clock.to != null ? u.timerDone : u.timerTarget} done={clock.to != null} />
         <button type="button" className="new-person" onClick={newPatient}><Icon name="plus" size={24} /><span>{u.newPatient}</span></button>
       </div>
     </nav>
@@ -76,8 +90,7 @@ export function App() {
       <main><div id={`panel-${tab}`} role="tabpanel" aria-labelledby={`tab-${tab}`}>
         {tab === 'counter' && <Counter lang={lang} patient={patient} settings={settings} results={results} onChange={setPatient} onSettings={setSettings} />}
         {tab === 'booklet' && <Booklet lang={lang} booklet={booklet} settings={settings} onChange={setBooklet} onUpdate={setBooklet}
-          onCanton={c => setSettings(s => ({ ...s, canton: c }))} onReviewer={r => setSettings(s => ({ ...s, reviewer: r }))}
-          onSecondReader={v => setSettings(s => ({ ...s, secondReader: v }))} onUseInCounter={useInCounter} />}
+          onCanton={c => setSettings(s => ({ ...s, canton: c }))} onReviewer={r => setSettings(s => ({ ...s, reviewer: r }))} onUseInCounter={useInCounter} />}
         {tab === 'explainer' && <Explainer key={lang} uiLang={lang} results={results} settings={settings} />}
       </div></main>
       <footer className="foot no-print">{u.prototypeNote} · {u.footer}</footer>
@@ -86,9 +99,9 @@ export function App() {
 }
 
 /** Time since "New person" against the 30-second goal: green within, amber after. */
-function Timer({ seconds, label, target }: { seconds: number; label: string; target: string }) {
+function Timer({ seconds, label, target, done }: { seconds: number; label: string; target: string; done: boolean }) {
   const over = seconds > 30;
-  return <span className={`timer ${over ? 'over' : ''}`} title={label} aria-label={`${label}: ${seconds} s (${target})`}>
+  return <span className={`timer ${over ? 'over' : ''} ${done ? 'done' : ''}`} data-done={done} title={label} aria-label={`${label}: ${seconds} s (${target})`}>
     <span className="timer-ring" aria-hidden="true" style={{ ['--p' as string]: `${Math.min(seconds, 30) / 30 * 360}deg` }} />
     <span className="timer-num">{seconds} s</span><span className="timer-target">{target}</span>
   </span>;

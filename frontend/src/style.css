@@ -55,6 +55,8 @@ legend { padding: 0; margin-bottom: 12px; font-size: 19px; font-weight: 650; let
 .timer-num { font-weight: 800; font-size: 15px; color: #fff; margin-top: -35px; margin-bottom: 15px; }
 .timer-target { font-size: 11px; }
 .timer.over .timer-ring { background: #e5a33a; }
+.timer.done .timer-ring { background: #2f9e62; }
+.timer.done .timer-target { color: #9fe0bb; font-weight: 700; }
 
 .main-col { min-width: 0; padding: 0 clamp(16px, 2.6vw, 36px) 28px; }
 .top { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 20px;
@@ -211,11 +213,6 @@ legend { padding: 0; margin-bottom: 12px; font-size: 19px; font-weight: 650; let
 .scan-text { display: flex; flex-direction: column; gap: 2px; }
 .scan-text strong { font-family: var(--display); font-size: 1.35rem; }
 .scan-text small { font-size: .95rem; opacity: .92; }
-.second-toggle { margin-top: 12px; display: flex; flex-direction: column; gap: 4px; max-width: 640px; }
-.second-toggle label { display: flex; align-items: center; gap: 10px; font-weight: 600; min-height: 44px; }
-.second-toggle input { width: 24px; height: 24px; accent-color: var(--orange); }
-.second-toggle small { color: var(--muted, #6b5f58); }
-.second-status { font-weight: 600; color: var(--violet, #5b3fa3); }
 .second { display: inline-flex; align-items: center; gap: 4px; margin-top: 6px; padding: 3px 10px; border-radius: 999px; font-size: .85rem; font-weight: 600; }
 .second.agree { background: #e3f3ea; color: #1d6b43; }
 .second.differs { background: #fff1d6; color: #8a5300; }

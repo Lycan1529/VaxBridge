@@ -24,10 +24,10 @@ export async function secondReaderAvailable(): Promise<boolean> {
   }
 }
 
-/** A smaller JPEG of the photo (long edge ≤ 2400 px), made in memory. */
+/** A smaller JPEG of the photo (long edge ≤ 2000 px), made in memory: quicker to send over a hotspot. */
 async function shrink(photo: Blob): Promise<{ data: string; mediaType: 'image/jpeg' }> {
   const bitmap = await createImageBitmap(photo);
-  const scale = Math.min(1, 2400 / Math.max(bitmap.width, bitmap.height));
+  const scale = Math.min(1, 2000 / Math.max(bitmap.width, bitmap.height));
   const canvas = document.createElement('canvas');
   canvas.width = Math.round(bitmap.width * scale);
   canvas.height = Math.round(bitmap.height * scale);

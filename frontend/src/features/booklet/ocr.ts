@@ -8,8 +8,12 @@
  * grey, contrast-stretched and enlarged before it is read. All of this happens on in-memory canvases.
  */
 import { createWorker } from 'tesseract.js';
+import type Tesseract from 'tesseract.js';
 
-const TARGET_HEIGHT = 2800; // px per page after enlarging; Tesseract reads handwriting-sized text best around here
+// px per page height. Measured on the 12 photos of B1–B5 (05.12.2026): 1600 reads as well as 2800
+// (date + product right on one row: 24 % both) with fewer junk rows, and is 28 % faster.
+// Camera photos (about 4000 × 3000) are shrunk to it, small photos enlarged (at most 3×).
+const TARGET_HEIGHT = 1600;
 
 /** Grey + contrast stretch (1st–99th percentile) in place. */
 function stretchContrast(ctx: CanvasRenderingContext2D, width: number, height: number) {
@@ -38,7 +42,7 @@ export async function preparePages(image: Blob): Promise<HTMLCanvasElement[]> {
   const bitmap = await createImageBitmap(image);
   const spread = bitmap.width > bitmap.height * 1.2;
   const pageWidth = spread ? Math.floor(bitmap.width / 2) : bitmap.width;
-  const scale = Math.min(3, Math.max(1, TARGET_HEIGHT / bitmap.height));
+  const scale = Math.min(3, TARGET_HEIGHT / bitmap.height);
   const pages = (spread ? [0, pageWidth] : [0]).map(left => {
     const canvas = document.createElement('canvas');
     canvas.width = Math.round(pageWidth * scale);
@@ -56,32 +60,49 @@ export async function preparePages(image: Blob): Promise<HTMLCanvasElement[]> {
 /** One OCR text line with where it sits: booklet page index within the photo and vertical centre (0 top … 1 bottom). */
 export interface OcrLine { text: string; page: number; y: number }
 
-export async function readBookletPhoto(image: Blob, onProgress?: (fraction: number) => void): Promise<OcrLine[]> {
-  const pages = await preparePages(image);
+/*
+ * Readers are loaded once and kept for the session (memory only, nothing cached on disk): loading the engine
+ * and language data takes a few seconds, so the second page and the next booklet start at once.
+ * Two readers, so both pages of a spread are read at the same time.
+ */
+let readers: Promise<Tesseract.Worker>[] = [];
+function reader(i: number): Promise<Tesseract.Worker> {
   const base = new URL('./ocr/', document.baseURI).href;
-  let done = 0;
-  const worker = await createWorker(['deu', 'fra'], 1, {
+  readers[i] ??= createWorker(['deu', 'fra'], 1, {
     workerPath: `${base}worker.min.js`,
     corePath: `${base}core`,
     langPath: `${base}lang`,
     gzip: true,
     workerBlobURL: false,
     cacheMethod: 'none',
-    logger: m => { if (m.status === 'recognizing text') onProgress?.((done + m.progress) / pages.length); },
-  });
-  try {
-    const lines: OcrLine[] = [];
-    for (const [index, page] of pages.entries()) {
+    logger: m => { if (m.status === 'recognizing text') progress[i]?.(m.progress); },
+  }).catch(e => { readers[i] = undefined as never; throw e; });
+  return readers[i];
+}
+const progress: ((p: number) => void)[] = [];
+
+/** Load both readers in the background (called when the booklet tab opens). Failures surface on first use. */
+export function warmUpOcr() { for (const i of [0, 1]) reader(i).catch(() => {}); }
+
+export async function readBookletPhoto(image: Blob, onProgress?: (fraction: number) => void): Promise<OcrLine[]> {
+  const pages = await preparePages(image);
+  const parts = pages.map(() => 0);
+  const report = () => onProgress?.(parts.reduce((a, b) => a + b, 0) / pages.length);
+  const perPage = await Promise.all(pages.map(async (page, index) => {
+    const worker = await reader(index);
+    progress[index] = p => { parts[index] = p; report(); };
+    try {
       const { data } = await worker.recognize(page);
+      const lines: OcrLine[] = [];
       for (const l of data.lines ?? []) {
         const text = l.text.trim();
         if (text) lines.push({ text, page: index, y: (l.bbox.y0 + l.bbox.y1) / 2 / page.height });
       }
-      done++;
+      return lines;
+    } finally {
+      parts[index] = 1; report();
       page.width = page.height = 0; // release the pixels right away
     }
-    return lines;
-  } finally {
-    await worker.terminate();
-  }
+  }));
+  return perPage.flat();
 }

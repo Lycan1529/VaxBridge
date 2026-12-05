@@ -40,6 +40,8 @@ describe('Claude second reader (laptop server)', () => {
     expect(req.messages[0].content[0]).toEqual({ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: 'AAAA' } });
     expect(req.output_config.format.type).toBe('json_schema');
     expect(req.fallbacks).toBe('default');
+    expect(req.speed).toBe('fast');
+    expect(req.output_config.effort).toBe('low');
   });
 
   it('turns a refusal or a cross-site call into an error, never into rows', async () => {

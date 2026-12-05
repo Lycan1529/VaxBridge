@@ -6,7 +6,7 @@ import { fill, UI_TEXT } from '../../i18n/ui';
 import { nextBookletId, type BookletState, type ReviewEntry, type Settings } from '../../state';
 import { corrected, flagsFor, fromPhoto, fromReader, needsReview, newPharmacistEntry, recognised, type Flag } from './review';
 import { readBookletText } from './extract';
-import { readBookletPhoto } from './ocr';
+import { readBookletPhoto, warmUpOcr } from './ocr';
 import { Icon } from '../../components/Icon';
 import { compareReadings, secondRead, secondReaderAvailable, type AiEntry, type SecondCheck } from './secondReader';
 
@@ -22,16 +22,17 @@ const DATE_RE = /^\d{4}(-\d{2}-\d{2})?$/;
  * Booklet review. This tab only TRANSCRIBES and lets the pharmacist confirm, correct or reject each line.
  * It shows no vaccination status: assessments come only from the shared v1 adapter (counter tab).
  */
-export function Booklet({ lang, booklet, settings, onChange, onUpdate, onCanton, onReviewer, onSecondReader, onUseInCounter }: {
+export function Booklet({ lang, booklet, settings, onChange, onUpdate, onCanton, onReviewer, onUseInCounter }: {
   lang: Lang; booklet: BookletState; settings: Settings;
-  onChange: (b: BookletState) => void; onUpdate: (f: (b: BookletState) => BookletState) => void; onCanton: (c: string) => void; onReviewer: (r: string) => void; onSecondReader: (on: boolean) => void; onUseInCounter: (entries: ReviewEntry[]) => void;
+  onChange: (b: BookletState) => void; onUpdate: (f: (b: BookletState) => BookletState) => void; onCanton: (c: string) => void; onReviewer: (r: string) => void; onUseInCounter: (entries: ReviewEntry[]) => void;
 }) {
   const u = UI_TEXT[lang];
   const [ocr, setOcr] = useState<{ state: 'idle' | 'reading' | 'done' | 'failed'; progress: number; found: number }>({ state: 'idle', progress: 0, found: 0 });
   const [aiAvailable, setAiAvailable] = useState(false);
-  const [second, setSecond] = useState<{ state: 'idle' | 'reading' | 'done' | 'failed'; counts?: Record<string, number>; error?: string }>({ state: 'idle' });
+  useEffect(() => { warmUpOcr(); }, []); // the photo reader is ready before the first photo is taken
   useEffect(() => { let live = true; void secondReaderAvailable().then(ok => { if (live) setAiAvailable(ok); }); return () => { live = false; }; }, []);
-  const useAi = aiAvailable && settings.secondReader === true;
+  // on whenever the laptop server has it switched on (CLAUDE_VERIFY=on); no extra control at the counter
+  const useAi = aiAvailable;
   const current = useRef(booklet);
   current.current = booklet;
   const pending = booklet.entries.filter(needsReview);
@@ -52,7 +53,6 @@ export function Booklet({ lang, booklet, settings, onChange, onUpdate, onCanton,
     setOcr({ state: 'reading', progress: 0, found: 0 });
     // the second reader starts at the same time; its answer is only compared once the device reading is in
     const ai = useAi ? secondRead(photo).then(r => ({ r }), (e: Error) => ({ e })) : null;
-    setSecond(useAi ? { state: 'reading' } : { state: 'idle' });
     try {
       const lines = await readBookletPhoto(photo, p => setOcr(o => ({ ...o, progress: p })));
       // the result is applied to the CURRENT booklet, and only if it is still the same booklet and the same photo:
@@ -66,16 +66,13 @@ export function Booklet({ lang, booklet, settings, onChange, onUpdate, onCanton,
       setOcr({ state: 'done', progress: 1, found: found.length });
       if (ai) {
         const out = await ai;
-        if (!same(current.current)) { setSecond({ state: 'idle' }); return; }
-        if ('e' in out) { setSecond({ state: 'failed', error: out.e.message }); return; }
+        // a failed or late comparison simply adds no hints: the rows are already there to check
+        if (!same(current.current) || 'e' in out) return;
         const { checks, extra } = compareReadings(found, out.r.entries);
         onUpdate(b => same(b) ? { ...b, entries: b.entries.map(e => checks[e.id] ? { ...e, second: checks[e.id] } : e), secondExtra: [...(b.secondExtra ?? []), ...extra] } : b);
-        const n = (s: SecondCheck['status']) => Object.values(checks).filter(c => c.status === s).length;
-        setSecond({ state: 'done', counts: { agree: n('agree'), differs: n('differs'), missing: n('missing'), extra: extra.length } });
       }
     } catch {
       setOcr({ state: 'failed', progress: 0, found: 0 });
-      setSecond({ state: 'idle' });
     }
   };
   /** A photo from the camera (or a file). The camera path starts reading at once: one tap per booklet page. */
@@ -84,7 +81,6 @@ export function Booklet({ lang, booklet, settings, onChange, onUpdate, onCanton,
     const id = booklet.id;
     onUpdate(b => b.id !== id ? b : { ...b, photoUrl: file ? URL.createObjectURL(file) : null, photo: file ?? null });
     setOcr({ state: 'idle', progress: 0, found: 0 });
-    setSecond({ state: 'idle' });
     if (file && read) void readPhoto(file, id);
   };
   const fromCamera = booklet.entries.some(e => e.origin === 'photo');
@@ -103,10 +99,6 @@ export function Booklet({ lang, booklet, settings, onChange, onUpdate, onCanton,
           e.target.value = '';
         }} />
       </label>
-      {aiAvailable && <div className="second-toggle">
-        <label><input type="checkbox" checked={settings.secondReader === true} onChange={e => onSecondReader(e.target.checked)} /> {u.secondToggle}</label>
-        <small>{u.secondNote}</small>
-      </div>}
     </div>
     <div className="input-row">
       <label className="ctl"><span>{u.bookletStart}</span>
@@ -128,7 +120,7 @@ export function Booklet({ lang, booklet, settings, onChange, onUpdate, onCanton,
         }} />
       </label>
     </div>
-    <p className="hint">{u.photoHint}</p>
+    <p className="hint">{aiAvailable ? u.photoHintAi : u.photoHint}</p>
     {!reviewer && booklet.entries.length > 0 && <p className="gate" role="status">{u.reviewerNeeded}</p>}
     {booklet.photoUrl && <figure className="photo">
       <img src={booklet.photoUrl} alt={u.photo} />
@@ -139,9 +131,6 @@ export function Booklet({ lang, booklet, settings, onChange, onUpdate, onCanton,
       {ocr.state === 'reading' && <p role="status"><progress max={1} value={ocr.progress} aria-label={u.readingPhoto} /> {u.readingPhoto} {Math.round(ocr.progress * 100)} %</p>}
       {ocr.state === 'done' && <p role="status" className="gate ok">{fill(u.photoRead, { n: ocr.found })}</p>}
       {ocr.state === 'failed' && <p role="alert" className="gate">{u.photoFailed}</p>}
-      {second.state === 'reading' && <p role="status" className="second-status">{u.secondRunning}</p>}
-      {second.state === 'done' && second.counts && <p role="status" className="second-status done">{fill(u.secondDone, Object.fromEntries(Object.entries(second.counts).map(([k, v]) => [k, String(v)])))}</p>}
-      {second.state === 'failed' && <p role="alert" className="gate">{fill(u.secondFailed, { code: second.error ?? '' })}</p>}
     </figure>}
 
     <h3>{u.entries}</h3>

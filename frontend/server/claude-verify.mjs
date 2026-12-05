@@ -73,13 +73,14 @@ export function sanitize(raw) {
 
 /** One independent transcription of one photo. */
 export async function transcribe(client, image, mediaType) {
-  const response = await client.beta.messages.create({
+  const params = {
     model: MODEL,
     max_tokens: 16000,
     betas: ['server-side-fallback-2026-07-01'],
     fallbacks: 'default',
     thinking: { type: 'adaptive' },
-    output_config: { effort: 'medium', format: { type: 'json_schema', schema: SCHEMA } },
+    // transcription needs little reasoning: low effort answers much sooner (speed matters at the counter)
+    output_config: { effort: 'low', format: { type: 'json_schema', schema: SCHEMA } },
     messages: [{
       role: 'user',
       content: [
@@ -87,7 +88,15 @@ export async function transcribe(client, image, mediaType) {
         { type: 'text', text: PROMPT },
       ],
     }],
-  });
+  };
+  let response;
+  try {
+    // fast mode (up to 2.5× faster output, 2× price: still cents per photo); it has its own rate limit
+    response = await client.beta.messages.create({ ...params, speed: 'fast' });
+  } catch (e) {
+    if (!(e instanceof Anthropic.RateLimitError)) throw e;
+    response = await client.beta.messages.create(params);
+  }
   if (response.stop_reason === 'refusal') throw new VerifyError('refused');
   if (response.stop_reason === 'max_tokens') throw new VerifyError('incomplete');
   const text = response.content.filter(b => b.type === 'text').map(b => b.text).join('');
