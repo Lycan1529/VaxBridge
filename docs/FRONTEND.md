@@ -12,6 +12,14 @@ npx --prefix frontend vite preview --port 4173   # http://127.0.0.1:4173 – ful
 `patient-info` fetches the disease and side-effect texts from Infovac onto this machine (plain page requests, nothing about a
 patient is sent). Run it before `build`. Skipped, the explainer shows the Infovac and Swissmedicinfo links instead.
 
+### Two files kept on each computer, not in GitHub
+Both are listed in `.gitignore` on purpose. After a fresh download or clone, copy them from your previous folder or create them again.
+
+| File | What it does | Why it is not in GitHub | How to create it |
+|---|---|---|---|
+| `frontend/.env.local` | Local settings: switches on the booklet cross-check and patient questions (`CLAUDE_VERIFY=on`); may hold an API key or a model choice | It can hold credentials. Anything committed is visible to everyone with repo access and stays in the history even after deletion; the team rule is "no credentials or API keys committed to GitHub". Turning the AI features on is also a per-computer choice | `echo CLAUDE_VERIFY=on > frontend/.env.local` (uses the `ant auth login` sign-in; never paste a key into chat or GitHub) |
+| `frontend/src/features/explainer/patient-info.generated.json` | Infovac's disease and side-effect texts (DE/FR/IT) shown in the patient explainer | The texts are Infovac's (University of Geneva) word for word. Their legal notice requires the rights holder's consent for reproduction or distribution, and a shared repo counts as distribution. Without the file the explainer shows links only | `npm --prefix frontend run patient-info` (needs internet and Python 3), before `build` |
+
 Without any server: open `frontend/dist/index.html` directly (works with Wi-Fi off). Everything works except photo reading,
 because browsers block the OCR worker on `file://`; the app says so and manual entry stays available.
 Checks: `npm --prefix frontend test` (engine accuracy + frontend tests), `npm --prefix frontend run build`.
