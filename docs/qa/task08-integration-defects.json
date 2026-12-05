@@ -22,7 +22,10 @@
       "owner": "Claude",
       "dependencies": "private loader; Claude confirmation",
       "status": "open",
-      "agreement": "proposed; awaiting Claude/lead response"
+      "agreement": "proposed; awaiting Claude/lead response",
+      "fenrir_task05_findings": [
+        "T01"
+      ]
     },
     {
       "defect_id": "INT08-02",
@@ -41,7 +44,8 @@
       "owner": "Claude",
       "dependencies": "01; agreed demo-v0 mapping",
       "status": "open",
-      "agreement": "proposed; awaiting Claude/lead response"
+      "agreement": "proposed; awaiting Claude/lead response",
+      "fenrir_task05_findings": []
     },
     {
       "defect_id": "INT08-03",
@@ -60,7 +64,11 @@
       "owner": "Claude",
       "dependencies": "01; private package loader",
       "status": "open",
-      "agreement": "proposed; awaiting Claude/lead response"
+      "agreement": "proposed; awaiting Claude/lead response",
+      "fenrir_task05_findings": [
+        "T01",
+        "T08"
+      ]
     },
     {
       "defect_id": "INT08-04",
@@ -79,7 +87,8 @@
       "owner": "Claude",
       "dependencies": "Member3 evidence/rights; post-Task06 slot",
       "status": "open",
-      "agreement": "proposed; awaiting Claude/lead response"
+      "agreement": "proposed; awaiting Claude/lead response",
+      "fenrir_task05_findings": []
     },
     {
       "defect_id": "INT08-05",
@@ -98,7 +107,19 @@
       "owner": "Claude",
       "dependencies": "01/02/03; exact acceptance candidate",
       "status": "open",
-      "agreement": "proposed; awaiting Claude/lead response"
+      "agreement": "proposed; awaiting Claude/lead response",
+      "fenrir_task05_findings": [
+        "T01",
+        "T03"
+      ],
+      "secondary_surfaces": [
+        "Counter",
+        "Explainer",
+        "patient sheet",
+        "print",
+        "QR",
+        "take-home page"
+      ]
     },
     {
       "defect_id": "INT08-06",
@@ -117,7 +138,10 @@
       "owner": "Claude",
       "dependencies": "Claude ownership; Q&A scope",
       "status": "open",
-      "agreement": "proposed; awaiting Claude/lead response"
+      "agreement": "proposed; awaiting Claude/lead response",
+      "fenrir_task05_findings": [
+        "T07"
+      ]
     },
     {
       "defect_id": "INT08-07",
@@ -136,7 +160,10 @@
       "owner": "Claude",
       "dependencies": "Claude ownership; response context token",
       "status": "open",
-      "agreement": "proposed; awaiting Claude/lead response"
+      "agreement": "proposed; awaiting Claude/lead response",
+      "fenrir_task05_findings": [
+        "T04"
+      ]
     },
     {
       "defect_id": "INT08-08",
@@ -149,13 +176,18 @@
         "reproduction": "tests/integration/joint-candidate.mjs",
         "classification": "static/coordination"
       },
-      "severity": "P1",
+      "severity": "P0",
       "root_cause": "Disease text treated as benefit content",
       "proposed_correction": "Retain disease heading; benefits unavailable until reviewed catalogue",
       "owner": "Claude",
       "dependencies": "Member3 evidence and permissions",
       "status": "open",
-      "agreement": "proposed; awaiting Claude/lead response"
+      "agreement": "proposed; awaiting Claude/lead response",
+      "fenrir_task05_findings": [
+        "T05"
+      ],
+      "previous_severity": "P1",
+      "severity_reason": "Accepted Fenrir T05: unsupported education is a release blocker"
     },
     {
       "defect_id": "INT08-09",
@@ -174,7 +206,11 @@
       "owner": "Claude",
       "dependencies": "Team-lead Q&A scope; Claude server owner",
       "status": "open",
-      "agreement": "proposed; awaiting Claude/lead response"
+      "agreement": "proposed; awaiting Claude/lead response",
+      "fenrir_task05_findings": [
+        "T02",
+        "T08"
+      ]
     },
     {
       "defect_id": "INT08-10",
@@ -193,7 +229,11 @@
       "owner": "Claude",
       "dependencies": "Team-lead permissions;09; no new infrastructure",
       "status": "open",
-      "agreement": "proposed; awaiting Claude/lead response"
+      "agreement": "proposed; awaiting Claude/lead response",
+      "fenrir_task05_findings": [
+        "T02",
+        "T06"
+      ]
     },
     {
       "defect_id": "INT08-11",
@@ -212,7 +252,10 @@
       "owner": "Claude",
       "dependencies": "Claude server owner; add regression",
       "status": "open",
-      "agreement": "proposed; awaiting Claude/lead response"
+      "agreement": "proposed; awaiting Claude/lead response",
+      "fenrir_task05_findings": [
+        "T03"
+      ]
     },
     {
       "defect_id": "INT08-12",
@@ -231,13 +274,14 @@
       "owner": "Claude",
       "dependencies": "Claude server owner",
       "status": "open",
-      "agreement": "proposed; awaiting Claude/lead response"
+      "agreement": "proposed; awaiting Claude/lead response",
+      "fenrir_task05_findings": []
     },
     {
       "defect_id": "INT08-15",
       "component": "Permission/scope alignment",
       "expected_behaviour": "Accepted scope and data use consistent",
-      "actual_behaviour": "CLAUDE014 reports model-Q&A approval; Task07/07B say no new model/API",
+      "actual_behaviour": "Release directive resolves patient Q&A scope: must remain disabled; source/channel permissions still incomplete",
       "evidence": {
         "revision": "1e7b4e47afeba58c473b4cc1347ec179440226fa",
         "reference": "Issue7 CLAUDE014 vs CODEX021\u2013024",
@@ -246,11 +290,15 @@
       },
       "severity": "P0",
       "root_cause": "Reported separate-session authority not reconciled",
-      "proposed_correction": "Team lead explicitly resolve Q&A/Infovac permissions; no external execution meanwhile",
+      "proposed_correction": "Disable external patient Q&A; preserve fictional booklet extraction as separately scoped; require reviewed permitted local education",
       "owner": "joint",
       "dependencies": "Team lead; source owner",
       "status": "open",
-      "agreement": "proposed; awaiting Claude/lead response"
+      "agreement": "proposed; awaiting Claude/lead response",
+      "fenrir_task05_findings": [
+        "T03",
+        "T05"
+      ]
     },
     {
       "defect_id": "INT08-16",
@@ -269,7 +317,30 @@
       "owner": "joint",
       "dependencies": "Claude/Codex contract agreement; RT13",
       "status": "open",
-      "agreement": "proposed; awaiting Claude/lead response"
+      "agreement": "proposed; awaiting Claude/lead response",
+      "fenrir_task05_findings": []
+    },
+    {
+      "defect_id": "INT08-17",
+      "component": "Secondary-surface accessibility and language acceptance",
+      "expected_behaviour": "Keyboard/screen-reader/print/link-language semantics independently verified",
+      "actual_behaviour": "Accepted Fenrir T09 acceptance gap; semantic uncertainty/NO-GO errors escalate to P0",
+      "evidence": {
+        "revision": "fadb0c144b475c039d9f2d14525f9ac0e7e476dd",
+        "reference": "TASK05_TRUST_AND_CONVERSATIONAL_SAFETY.md T09",
+        "classification": "independent static acceptance gap"
+      },
+      "severity": "P2",
+      "root_cause": "No independent target-surface acceptance receipt",
+      "proposed_correction": "Claude preserves accessible transitions/labels; independent four-language and print verification at corrected SHA",
+      "owner": "Claude",
+      "dependencies": "Corrected integrated candidate and language reviewers",
+      "status": "open",
+      "agreement": "Release directive accepted; owner implementation pending",
+      "fenrir_task05_findings": [
+        "T09"
+      ]
     }
-  ]
+  ],
+  "release_directive": "External patient Q&A disabled; personal NO-GO across every surface; booklet extraction permission separate"
 }

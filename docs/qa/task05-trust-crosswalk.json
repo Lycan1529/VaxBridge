@@ -1,0 +1,60 @@
+{
+  "audit_revision": "fadb0c144b475c039d9f2d14525f9ac0e7e476dd",
+  "current_observed_frontend": "195b190a046729684c30fb68c50aa00ffb08b024",
+  "findings": {
+    "T01": [
+      "INT08-01",
+      "INT08-03",
+      "INT08-05"
+    ],
+    "T02": [
+      "INT08-09",
+      "INT08-10"
+    ],
+    "T03": [
+      "INT08-05",
+      "INT08-11",
+      "INT08-15"
+    ],
+    "T04": [
+      "INT08-07"
+    ],
+    "T05": [
+      "INT08-08",
+      "INT08-15"
+    ],
+    "T06": [
+      "INT08-10"
+    ],
+    "T07": [
+      "INT08-06"
+    ],
+    "T08": [
+      "INT08-03",
+      "INT08-09"
+    ],
+    "T09": [
+      "INT08-17"
+    ]
+  },
+  "finding_state": "mapped_to_existing_register; no finding closed by unit helper alone",
+  "conversational_acceptance_ledger": {
+    "CV01": "NOT RUN",
+    "CV02": "NOT RUN",
+    "CV03": "NOT RUN",
+    "CV04": "NOT RUN",
+    "CV05": "NOT RUN",
+    "CV06": "NOT RUN",
+    "CV07": "NOT RUN",
+    "CV08": "NOT RUN",
+    "CV09": "NOT RUN",
+    "CV10": "NOT RUN",
+    "CV11": "NOT RUN",
+    "CV12": "NOT RUN",
+    "CV13": "NOT RUN",
+    "CV14": "NOT RUN",
+    "CV15": "NOT RUN",
+    "CV16": "NOT RUN"
+  },
+  "task04_priority": true
+}

@@ -33,6 +33,7 @@ jobs:
       - run: node tests/qa/adapter-adversarial.mjs
       - run: node tests/demo/adapter.test.mjs
       - run: node --test tests/timeline/review.test.mjs
+      - run: node --test tests/release/policy.test.mjs
       - run: python scripts/validate_contracts.py
       - run: python -m pytest
         env:

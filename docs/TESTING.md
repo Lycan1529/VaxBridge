@@ -106,3 +106,6 @@ Read-only frontend1e7b4e47afeba58c473b4cc1347ec179440226fa: native1039/1039,Reac
 
 ## Timeline evidence-review boundary
 TDD red-to-green executed;14Node review/handoff tests pass,344Python regressions and12schemas/RT-map/privacy checks pass. Two private synthetic TBE/DT histories passed through timeline handoff and the existing real demo adapter against prior source-derived due-date expectations; actual source-image/crop accuracy NOT TESTED. New timeline tests added to CI. Frontend timeline screen,visual source evidence and end-to-end owner wiring remain pending; no personal-output release.
+
+## Release policy components
+4TDDrelease properties +14timeline tests pass;8real validated-adapter synthetic fixtures return no personal decisions through release projection.344Python tests,type/framework/RT-map/privacy checks pass. Guard mounting,all actual UI/print/QR/take-home surfaces,shutdown,device access and corrected integrated runtime remain unverified/pendingClaude. Fenrir CV16NOT RUN and originalRTledger preserved; no live external calls.
