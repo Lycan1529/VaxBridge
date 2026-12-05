@@ -53,3 +53,6 @@ Codex-owned temporary timeline sidecar/state integrity and validated history han
 
 ## Release safety corrective checkpoint
 Fenrir T01–T09mapped to Task08register without duplicates; one new accessibility gap INT08-17,existing education defect raisedP0. Codex release projection and provider-free patient-Q&A middleware implemented/tested. Claude must mount/wire guards across all surfaces including old take-home decoding,complete service-date/adapter/timeline UI and supply exact correctedSHA. Actual application not claimed safe/disabled; Task04and personalNO-GO remain priority. See qa/TASK08_ALIGNMENT.md.
+
+## Controlled conversational Q&A decision
+Latest team-lead decision retains ClaudeQ&A,superseding blanketshutdown. Owned release module now supports minimised authorised-fictional reviewed-claim selection,source/locale/channel gates,timeout/cancellation/stale binding and bounded concurrency; personalNO-GOprojection unchanged. Claudeowns pendingexistingendpoint/UIadoption. No livecalls or owneredits; Task04priority. Issue7CODEX034/035.

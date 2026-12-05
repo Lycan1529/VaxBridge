@@ -109,3 +109,6 @@ TDD red-to-green executed;14Node review/handoff tests pass,344Python regressions
 
 ## Release policy components
 4TDDrelease properties +14timeline tests pass;8real validated-adapter synthetic fixtures return no personal decisions through release projection.344Python tests,type/framework/RT-map/privacy checks pass. Guard mounting,all actual UI/print/QR/take-home surfaces,shutdown,device access and corrected integrated runtime remain unverified/pendingClaude. Fenrir CV16NOT RUN and originalRTledger preserved; no live external calls.
+
+## Controlled Q&A components
+12new TDDcomponent tests withsyntheticprovider pass;combinedrelease/timeline/conversation30tests pass. Tests verify approvedclaim-only rendering,source-role/claimbinding,egressminimisation,permissions,scope,locale/product/policydate,timeout,cancellationandconcurrency. No actualprovider,clinicalapproval,integratedendpoint/UIorFenrirCVacceptance claimed. BlanketQ&Aoff is superseded;optionaloperatorshutdown test remains valid as a control.

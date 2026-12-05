@@ -210,7 +210,8 @@
       "fenrir_task05_findings": [
         "T02",
         "T08"
-      ]
+      ],
+      "owned_component_status": "Controlled Q&A helper implemented; Claude integration and independent acceptance pending"
     },
     {
       "defect_id": "INT08-10",
@@ -233,7 +234,8 @@
       "fenrir_task05_findings": [
         "T02",
         "T06"
-      ]
+      ],
+      "owned_component_status": "Controlled Q&A helper implemented; Claude integration and independent acceptance pending"
     },
     {
       "defect_id": "INT08-11",
@@ -281,7 +283,7 @@
       "defect_id": "INT08-15",
       "component": "Permission/scope alignment",
       "expected_behaviour": "Accepted scope and data use consistent",
-      "actual_behaviour": "Release directive resolves patient Q&A scope: must remain disabled; source/channel permissions still incomplete",
+      "actual_behaviour": "Team-lead Q&A retention decision supersedes unconditional shutdown; current implementation not accepted and source/channel permissions still require records",
       "evidence": {
         "revision": "1e7b4e47afeba58c473b4cc1347ec179440226fa",
         "reference": "Issue7 CLAUDE014 vs CODEX021\u2013024",
@@ -290,7 +292,7 @@
       },
       "severity": "P0",
       "root_cause": "Reported separate-session authority not reconciled",
-      "proposed_correction": "Disable external patient Q&A; preserve fictional booklet extraction as separately scoped; require reviewed permitted local education",
+      "proposed_correction": "Preserve existing Q&A UI, integrate controlled reviewed-claim selection/minimised authorised fictional payloads; keep personal outputs gated",
       "owner": "joint",
       "dependencies": "Team lead; source owner",
       "status": "open",
@@ -318,7 +320,8 @@
       "dependencies": "Claude/Codex contract agreement; RT13",
       "status": "open",
       "agreement": "proposed; awaiting Claude/lead response",
-      "fenrir_task05_findings": []
+      "fenrir_task05_findings": [],
+      "latest_owner_mapping_review": "CLAUDE015: physical page mapping structurally acceptable pending visual check; uncertain legibility must not be coerced to true from extracted text; use flag must distinguish handoff from actual use"
     },
     {
       "defect_id": "INT08-17",
@@ -342,5 +345,5 @@
       ]
     }
   ],
-  "release_directive": "External patient Q&A disabled; personal NO-GO across every surface; booklet extraction permission separate"
+  "release_directive": "Superseded: retain controlled Claude Q&A; personal NO-GO across every surface; authorised fictional/permitted content only; booklet extraction permission separate"
 }
