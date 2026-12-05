@@ -20,7 +20,7 @@ export function disabledPatientQa():(req:{url?:string;method?:string},res:{statu
 export interface ControlledCitation {
  citation_id:string;source_id:string;document_version:string;source_sha256:string;
  locator:{page?:number;section?:string};verification_scope:'reviewed_education';passage_completeness:'full_passage';
- supported_claim_ids:string[];roles:string[];effective_from?:string|null;
+ supported_claim_ids:string[];roles:string[];effective_from?:string|null;effective_until?:string|null;
 }
 export interface ControlledClaim {
  claim_id:string;vaccine:string;topic:'disease'|'benefits'|'side_effects'|'insurance_process';product_ref:string|null;
