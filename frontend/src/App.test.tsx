@@ -1,6 +1,7 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { App } from './App';
+import { readBookletPhoto } from './features/booklet/ocr';
 
 // OCR runs in a Web Worker in the browser; in tests it is replaced by fixed text lines.
 vi.mock('./features/booklet/ocr', () => ({
@@ -117,7 +118,60 @@ describe('booklet review', () => {
   });
 });
 
+describe('handed-over history stays in step with the booklet (RT11)', () => {
+  it('a row rejected after the hand-off no longer reaches the counter', () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('tab', { name: 'Impfausweis' }));
+    fireEvent.change(screen.getByRole('combobox', { name: 'Impfausweis' }), { target: { value: 'B4' } });
+    fireEvent.change(screen.getByLabelText('Prüfende Person (Kürzel)'), { target: { value: 'AB' } });
+    const rows = () => Array.from(document.querySelectorAll<HTMLElement>('table.entries tbody tr'));
+    for (const row of rows()) fireEvent.click(within(row).queryByRole('button', { name: 'Bestätigen' }) ?? within(row).getByRole('button', { name: 'Zählt nicht' }));
+    fireEvent.click(screen.getByRole('button', { name: /Schalter-Assistenten verwenden/ }));
+    fireEvent.click(screen.getByRole('button', { name: /FSME/ }));
+    answer(/Schwanger/, 'Nein'); answer(/Immun/, 'Nein');
+    fireEvent.click(screen.getByRole('button', { name: 'Keine bekannt' }));
+    expect(missingOf('tbe')).toEqual(['Impfausweis-Einträge: vollständiges Datum']);   // the confirmed year-only 1996 entry
+    // back to the booklet: the 1996 entry now "does not count"
+    fireEvent.click(screen.getByRole('tab', { name: 'Impfausweis' }));
+    const y1996 = rows().find(r => /1996/.test(r.textContent ?? ''))!;
+    fireEvent.click(within(y1996).getByRole('button', { name: 'Zählt nicht' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Schalter-Assistent' }));
+    expect(missingOf('tbe')).not.toContain('Impfausweis-Einträge: vollständiges Datum');
+  });
+
+  it('loading another booklet drops the handed-over history instead of keeping a stale copy', () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('tab', { name: 'Impfausweis' }));
+    fireEvent.change(screen.getByRole('combobox', { name: 'Impfausweis' }), { target: { value: 'B1' } });
+    fireEvent.change(screen.getByLabelText('Prüfende Person (Kürzel)'), { target: { value: 'AB' } });
+    for (const row of Array.from(document.querySelectorAll<HTMLElement>('table.entries tbody tr'))) fireEvent.click(within(row).getByRole('button', { name: 'Zählt nicht' }));
+    fireEvent.click(screen.getByRole('button', { name: /Schalter-Assistenten verwenden/ }));
+    expect(document.querySelector('.banner')).not.toBeNull();
+    fireEvent.click(screen.getByRole('tab', { name: 'Impfausweis' }));
+    fireEvent.change(screen.getByRole('combobox', { name: 'Impfausweis' }), { target: { value: 'B2' } });
+    fireEvent.click(screen.getByRole('tab', { name: 'Schalter-Assistent' }));
+    expect(document.querySelector('.banner')).toBeNull();
+    expect(within(screen.getByRole('radiogroup', { name: /Impfausweis/ })).getByRole('radio', { name: 'Unbekannt' })).toHaveAttribute('aria-checked', 'true');
+  });
+});
+
 describe('booklet photo reading', () => {
+  it('discards a reading that finishes after "New person"', async () => {
+    let finish!: (lines: { text: string; page: number; y: number }[]) => void;
+    vi.mocked(readBookletPhoto).mockImplementationOnce(() => new Promise(r => { finish = r; }));
+    render(<App />);
+    fireEvent.click(screen.getByRole('tab', { name: 'Impfausweis' }));
+    globalThis.URL.createObjectURL = vi.fn(() => 'blob:photo');
+    globalThis.URL.revokeObjectURL = vi.fn();
+    fireEvent.change(screen.getByLabelText('Foto des Impfausweises'), { target: { files: [new File(['x'], 'b.png', { type: 'image/png' })] } });
+    fireEvent.click(screen.getByRole('button', { name: 'Foto lesen (auf dem Gerät)' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Neue Person' }));
+    await act(async () => { finish([{ text: '14.09.2006 Boostrix Polio', page: 0, y: 0.5 }]); });
+    fireEvent.click(screen.getByRole('tab', { name: 'Impfausweis' }));
+    expect(document.querySelectorAll('table.entries tbody tr')).toHaveLength(0);
+    expect(document.querySelector('figure.photo')).toBeNull();
+  });
+
   it('turns photo text into pending rows with no invented stamp', async () => {
     render(<App />);
     fireEvent.click(screen.getByRole('tab', { name: 'Impfausweis' }));

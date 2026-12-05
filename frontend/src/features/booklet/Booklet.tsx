@@ -3,7 +3,7 @@ import { DEMO_BOOKLETS, KNOWN_PRODUCT_NAMES, swissDate } from '../../integration
 import type { BookletEntry, Lang } from '../../integration/types';
 import { extractionRecord } from '../../integration/v1';
 import { fill, UI_TEXT } from '../../i18n/ui';
-import type { BookletState, ReviewEntry, Settings } from '../../state';
+import { nextBookletId, type BookletState, type ReviewEntry, type Settings } from '../../state';
 import { corrected, flagsFor, fromPhoto, fromReader, needsReview, newPharmacistEntry, recognised, type Flag } from './review';
 import { readBookletText } from './extract';
 import { readBookletPhoto } from './ocr';
@@ -20,9 +20,9 @@ const DATE_RE = /^\d{4}(-\d{2}-\d{2})?$/;
  * Booklet review. This tab only TRANSCRIBES and lets the pharmacist confirm, correct or reject each line.
  * It shows no vaccination status: assessments come only from the shared v1 adapter (counter tab).
  */
-export function Booklet({ lang, booklet, settings, onChange, onCanton, onReviewer, onUseInCounter }: {
+export function Booklet({ lang, booklet, settings, onChange, onUpdate, onCanton, onReviewer, onUseInCounter }: {
   lang: Lang; booklet: BookletState; settings: Settings;
-  onChange: (b: BookletState) => void; onCanton: (c: string) => void; onReviewer: (r: string) => void; onUseInCounter: (entries: ReviewEntry[]) => void;
+  onChange: (b: BookletState) => void; onUpdate: (f: (b: BookletState) => BookletState) => void; onCanton: (c: string) => void; onReviewer: (r: string) => void; onUseInCounter: (entries: ReviewEntry[]) => void;
 }) {
   const u = UI_TEXT[lang];
   const [ocr, setOcr] = useState<{ state: 'idle' | 'reading' | 'done' | 'failed'; progress: number; found: number }>({ state: 'idle', progress: 0, found: 0 });
@@ -34,21 +34,29 @@ export function Booklet({ lang, booklet, settings, onChange, onCanton, onReviewe
   const loadSource = (source: string) => {
     if (booklet.photoUrl) URL.revokeObjectURL(booklet.photoUrl);
     setOcr({ state: 'idle', progress: 0, found: 0 });
-    if (source === 'empty') { onChange({ source, label: '', birthDate: '', entries: [], photoUrl: null, photo: null }); return; }
+    if (source === 'empty') { onChange({ id: nextBookletId(), source, label: '', birthDate: '', entries: [], photoUrl: null, photo: null }); return; }
     const d = DEMO_BOOKLETS[source];
     onCanton(d.canton);
-    onChange({ source, label: `${source} · ${d.patient}`, birthDate: d.birthDate, entries: fromReader(d.entries), photoUrl: null, photo: null });
+    onChange({ id: nextBookletId(), source, label: `${source} · ${d.patient}`, birthDate: d.birthDate, entries: fromReader(d.entries), photoUrl: null, photo: null });
   };
   const readPhoto = async () => {
-    if (!booklet.photo) return;
+    const photo = booklet.photo, id = booklet.id;
+    if (!photo) return;
     setOcr({ state: 'reading', progress: 0, found: 0 });
     try {
-      const lines = await readBookletPhoto(booklet.photo, p => setOcr(o => ({ ...o, progress: p })));
-      const reading = readBookletText(lines, +settings.date.slice(0, 4), booklet.birthDate || null);
-      const found = fromPhoto(reading.entries);
-      // a birth date read from the photo only fills an EMPTY field; the pharmacist sees and can change it
-      onChange({ ...booklet, birthDate: booklet.birthDate || reading.birthDate || '', entries: [...booklet.entries, ...found] });
-      setOcr({ state: 'done', progress: 1, found: found.length });
+      const lines = await readBookletPhoto(photo, p => setOcr(o => ({ ...o, progress: p })));
+      // the result is applied to the CURRENT booklet, and only if it is still the same booklet and the same photo:
+      // a reading that finishes after "New person", another booklet or another/removed photo is discarded
+      let applied = -1;
+      onUpdate(b => {
+        if (b.id !== id || b.photo !== photo) return b;
+        const reading = readBookletText(lines, +settings.date.slice(0, 4), b.birthDate || null);
+        const found = fromPhoto(reading.entries);
+        applied = found.length;
+        // a birth date read from the photo only fills an EMPTY field; the pharmacist sees and can change it
+        return { ...b, birthDate: b.birthDate || reading.birthDate || '', entries: [...b.entries, ...found] };
+      });
+      setOcr(applied < 0 ? { state: 'idle', progress: 0, found: 0 } : { state: 'done', progress: 1, found: applied });
     } catch {
       setOcr({ state: 'failed', progress: 0, found: 0 });
     }

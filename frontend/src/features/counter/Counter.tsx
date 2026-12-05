@@ -82,7 +82,7 @@ export function Counter({ lang, patient, settings, results, onChange, onSettings
 
     {patient.history && <div className="banner" role="status">
       {u.historyLoaded}: <strong>{patient.historyName}</strong>{' '}
-      <button type="button" className="link" onClick={() => onChange({ ...patient, history: null, historyName: null, birthDate: null })}>{u.remove}</button>
+      <button type="button" className="link" onClick={() => onChange({ ...patient, history: null, historyName: null, historyLink: null, birthDate: null })}>{u.remove}</button>
     </div>}
 
     {!results && <p className="empty">{u.emptyHint}</p>}

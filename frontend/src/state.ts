@@ -14,6 +14,9 @@ export interface Patient {
   riskFactors: string[] | null;
   history: ReviewEntry[] | null;
   historyName: string | null;
+  /** id of the booklet the history was handed over from: the counter then always reads that booklet's CURRENT
+   *  entries, so a later correction, rejection or deletion is never left behind as a stale copy */
+  historyLink: number | null;
   started: number;
 }
 
@@ -36,6 +39,8 @@ export interface ReviewEntry extends BookletEntry {
 }
 
 export interface BookletState {
+  /** new for every loaded booklet / new consultation; late results for an older id are discarded */
+  id: number;
   source: string;          // demo booklet id or 'empty'
   label: string;
   birthDate: string;
@@ -48,10 +53,22 @@ export interface Settings { canton: string; date: string; reviewer: string }
 
 export const emptyPatient = (): Patient => ({
   age: null, birthDate: null, vaccines: [], pregnant: undefined, immunodeficient: undefined, hasBooklet: undefined,
-  riskFactors: null, history: null, historyName: null, started: Date.now(),
+  riskFactors: null, history: null, historyName: null, historyLink: null, started: Date.now(),
 });
-export const emptyBooklet = (): BookletState => ({ source: 'empty', label: '', birthDate: '', entries: [], photoUrl: null, photo: null });
+let bookletSeq = 0;
+export const nextBookletId = () => ++bookletSeq;
+export const emptyBooklet = (): BookletState => ({ id: nextBookletId(), source: 'empty', label: '', birthDate: '', entries: [], photoUrl: null, photo: null });
 export const defaultSettings = (): Settings => ({ canton: 'ZH', date: REFERENCE_DATE, reviewer: '' });
+
+/**
+ * The patient as the counter sees it: a handed-over history is read live from the booklet it came from.
+ * If that booklet was replaced or emptied, the history is gone and whether a booklet exists is unknown again.
+ */
+export function withLinkedHistory(p: Patient, b: BookletState): Patient {
+  if (p.historyLink === null) return p;
+  if (b.id !== p.historyLink || b.entries.length === 0) return { ...p, history: null, historyName: null, historyLink: null, birthDate: null, hasBooklet: undefined };
+  return { ...p, history: b.entries, birthDate: b.birthDate || null };
+}
 
 export function contextInput(p: Patient, s: Settings): ContextInput {
   return {

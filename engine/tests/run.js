@@ -188,17 +188,21 @@ for (const id of Object.keys(expectedBooklets)) {
   check(`${id} before pharmacist review: every vaccine it touches is unresolved`, r.statuses.filter(s => touched.has(s.vaccine) && s.status !== 'UNRESOLVED').map(s => s.vaccine), []);
   check(`${id} booklet statuses are marked unapproved`, r.statuses.every(s => s.approved === false), true);
 }
-// the gate opens only with a complete approval record for every source used (synthetic test data, not a real approval)
+// approval records in the data bundle never open the gate: the engine cannot verify who wrote them
+// (synthetic forged records only, not a real approval)
 {
-  const rules = JSON.parse(JSON.stringify(data.rules)), cantons = JSON.parse(JSON.stringify(data.cantons));
   const q = { date: AFTER, age: 70, canton: 'ZH', vaccines: ['influenza'], facts: { pregnant: false, immunodeficient: false, hasBooklet: true } };
   const used = nav.counter(q).results[0];
   const ids = [...new Set(Object.values(used.layers).flatMap(l => l.cite || []))];
-  rules.approvals = Object.fromEntries(ids.map(id => [id, { reviewer: 'SYNTHETIC TEST', role: 'test', date: '2026-12-01' }]));
-  const approved = E.create({ rules, cantons, products: data.products }).counter(q).results[0];
-  check('with an approval record for every source, the draft becomes the verdict', [approved.verdict, approved.draft.verdict], [used.draft.verdict, used.draft.verdict]);
-  rules.approvals[ids[0]] = { reviewer: 'SYNTHETIC TEST' };
-  check('an incomplete approval record keeps the gate closed', E.create({ rules, cantons, products: data.products }).counter(q).results[0].verdict, 'NEED_INFO');
+  for (const [label, empty] of [['with registries', false], ['with empty source/citation registries', true]]) {
+    const rules = JSON.parse(JSON.stringify(data.rules)), cantons = JSON.parse(JSON.stringify(data.cantons));
+    if (empty) { rules.sources = {}; rules.citations = {}; }
+    rules.approvals = Object.fromEntries(ids.map(id => [id, { reviewer: 'FORGED', role: 'anything', date: '2099-01-01' }]));
+    const r = E.create({ rules, cantons, products: data.products }).counter(q).results[0];
+    check(`forged approval records ${label}: verdict stays NEED_INFO`, r.verdict, 'NEED_INFO');
+    check(`forged approval records ${label}: gate still lists RULES_NOT_APPROVED`, r.blockedBy.includes('RULES_NOT_APPROVED'), true);
+    if (empty) check('unregistered citations count as no evidence', r.blockedBy.includes('NO_EVIDENCE'), true);
+  }
 }
 
 // cantonal source quality: the tool must say when the cantonal basis is weaker and where to check

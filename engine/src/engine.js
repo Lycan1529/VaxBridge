@@ -460,15 +460,20 @@
     }
 
     // ---------- approval and provenance gate ----------
-    // data.rules.approvals: { <citation id>: { reviewer, role, date } } written only by a qualified reviewer.
-    // No entry exists today, so no draft becomes a verdict. Citation dates are needed for v1 provenance.
-    var APPROVALS = R.approvals || {};
+    // The native engine has NO way to verify a qualified clinical approval: an approval record in the data bundle
+    // could be written by anyone (no identity, no signature, no binding to the exact rule branch or to the evidence
+    // version). So the gate never opens here, whatever data.rules.approvals contains. Activation needs a separate,
+    // team-approved approval workflow outside this file. Citations that are not in the registry count as no evidence.
     function approvalGate(citeIds, can) {
       var reasons = [];
       if (can && can.differsFromPharmaSuisse) reasons.push('UNRESOLVED_SOURCE_CONFLICT');
       if (can && /unverified/i.test(can.confidence || '')) reasons.push('CANTON_ENTRY_UNVERIFIED');
-      if (!citeIds.length) reasons.push('NO_EVIDENCE');
-      if (citeIds.some(function (id) { var a = APPROVALS[id]; return !(a && a.reviewer && a.role && isFullDate(a.date)); })) reasons.push('RULES_NOT_APPROVED');
+      var known = citeIds.filter(function (id) {
+        if (id.indexOf('T01:') === 0) return true;
+        var c = R.citations && R.citations[id]; return !!(c && R.sources && R.sources[c.doc]);
+      });
+      if (!known.length || known.length < citeIds.length) reasons.push('NO_EVIDENCE');
+      reasons.push('RULES_NOT_APPROVED');
       return reasons;
     }
     // v1 outcome objects: never definitive here, because v1 needs verified provenance and none exists yet.

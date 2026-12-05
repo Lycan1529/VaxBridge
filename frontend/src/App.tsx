@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { CANTONS } from './integration/engine';
 import type { Lang } from './integration/types';
 import { LANGS, UI_TEXT } from './i18n/ui';
-import { defaultSettings, emptyBooklet, emptyPatient, type BookletState, type Patient, type ReviewEntry, type Settings } from './state';
+import { defaultSettings, emptyBooklet, emptyPatient, withLinkedHistory, type BookletState, type Patient, type ReviewEntry, type Settings } from './state';
 import { Counter, useAssessment } from './features/counter/Counter';
 import { Booklet } from './features/booklet/Booklet';
 import { Explainer } from './features/explainer/Explainer';
@@ -13,8 +13,9 @@ export function App() {
   const [lang, setLang] = useState<Lang>('de');
   const [tab, setTab] = useState<Tab>('counter');
   const [settings, setSettings] = useState<Settings>(defaultSettings);
-  const [patient, setPatient] = useState<Patient>(emptyPatient);
+  const [rawPatient, setPatient] = useState<Patient>(emptyPatient);
   const [booklet, setBooklet] = useState<BookletState>(emptyBooklet);
+  const patient = withLinkedHistory(rawPatient, booklet);
   const [now, setNow] = useState(Date.now());
   const u = UI_TEXT[lang];
   const results = useAssessment(patient, settings, lang);
@@ -26,9 +27,10 @@ export function App() {
     if (booklet.photoUrl) URL.revokeObjectURL(booklet.photoUrl);
     setPatient(emptyPatient()); setBooklet(emptyBooklet()); setTab('counter');
   };
-  const useInCounter = (entries: ReviewEntry[]) => {
-    // the vaccines already chosen stay selected; the birth date is passed on only as entered or read and reviewed; an empty field stays empty (age then from the age field)
-    setPatient({ ...emptyPatient(), started: patient.started, vaccines: patient.vaccines, birthDate: booklet.birthDate || null, history: entries,
+  const useInCounter = (_entries: ReviewEntry[]) => {
+    // the vaccines already chosen stay selected; the history and birth date are LINKED to this booklet, not copied,
+    // so later corrections, rejections and deletions reach the counter; an empty birth date stays empty
+    setPatient({ ...emptyPatient(), started: patient.started, vaccines: patient.vaccines, historyLink: booklet.id,
       historyName: booklet.label || u.bookletStart, hasBooklet: true });
     setTab('counter');
   };
@@ -65,7 +67,7 @@ export function App() {
     </nav>
     <main><div id={`panel-${tab}`} role="tabpanel" aria-labelledby={`tab-${tab}`}>
       {tab === 'counter' && <Counter lang={lang} patient={patient} settings={settings} results={results} onChange={setPatient} onSettings={setSettings} />}
-      {tab === 'booklet' && <Booklet lang={lang} booklet={booklet} settings={settings} onChange={setBooklet}
+      {tab === 'booklet' && <Booklet lang={lang} booklet={booklet} settings={settings} onChange={setBooklet} onUpdate={setBooklet}
         onCanton={c => setSettings(s => ({ ...s, canton: c }))} onReviewer={r => setSettings(s => ({ ...s, reviewer: r }))} onUseInCounter={useInCounter} />}
       {tab === 'explainer' && <Explainer key={lang} uiLang={lang} vaccines={patient.vaccines} settings={settings} />}
     </div></main>
