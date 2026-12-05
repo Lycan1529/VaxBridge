@@ -205,6 +205,7 @@ npm --prefix frontend run build
 - [Rules specification](docs/RULES_SPEC.md)
 - [Technical contracts](schemas/README.md)
 - [Testing and verification](docs/TESTING.md)
+- [Testing and validation showcase](docs/validation/README.md)
 - [Decision log](docs/DECISION_LOG.md)
 - [Demonstration plan](docs/DEMO_PLAN.md)
 
