@@ -36,7 +36,7 @@ const isoDay=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFin
 /** Trusted server catalogue/authorisation only. Never construct from request sheet/history/approval flags. */
 export function createControlledPatientQa({scope,catalogue,invoke,authorise=()=>false,timeout_ms=10000,max_concurrent=3}){
  if(scope!=='authorised_fictional_demo'||typeof invoke!=='function'||typeof authorise!=='function'||!Number.isInteger(timeout_ms)||timeout_ms<1||timeout_ms>20000||!Number.isInteger(max_concurrent)||max_concurrent<1||max_concurrent>5)throw Error('INVALID_QA_CONFIGURATION');
- const data=JSON.parse(JSON.stringify(catalogue||{})),active=new Map();
+ const data=JSON.parse(JSON.stringify(catalogue||{})),active=new Map();let inFlight=0;
  const refs=new Map((Array.isArray(data.citations)?data.citations:[]).filter(c=>c&&isText(c.citation_id)).map(c=>[c.citation_id,c]));
  const response=(binding,reason)=>({ok:true,answerable:false,answer:'',reason,claim_ids:[],citation_ids:[],channel_permissions:{local_display:true,print:false,qr:false},binding,personalised_output_gate:NO_GO,clinical_approval:'not_approved'});
  function supported(c,r){
@@ -61,13 +61,14 @@ export function createControlledPatientQa({scope,catalogue,invoke,authorise=()=>
   if(!eligible.length)return response(binding,'EVIDENCE_UNAVAILABLE');
   if(new Set(eligible.map(c=>c.claim_id)).size!==eligible.length)return response(binding,'INVALID_CATALOGUE');
   invalidate(r.session_id);if(signal?.aborted)return response(binding,'STALE_OR_CANCELLED');
-  if(active.size>=max_concurrent)return response(binding,'BUSY');
+  if(inFlight>=max_concurrent)return response(binding,'BUSY');
   const controller=new AbortController(),job={controller,binding};active.set(r.session_id,job);
   const cancel=()=>controller.abort();signal?.addEventListener('abort',cancel,{once:true});let timer,timedOut=false,abort;
   try{
    const stopped=new Promise((_,reject)=>{abort=()=>reject(Error('CANCELLED'));controller.signal.addEventListener('abort',abort,{once:true});timer=setTimeout(()=>{timedOut=true;controller.abort();},timeout_ms);});
    const payload={language:r.language,question:r.question,claims:eligible.map(c=>({claim_id:c.claim_id,text:c.wording[r.language]}))};
-   const raw=await Promise.race([invoke(payload,{signal:controller.signal,schema:CONTROLLED_QA_SCHEMA}),stopped]);
+   let work;inFlight++;try{work=Promise.resolve(invoke(payload,{signal:controller.signal,schema:CONTROLLED_QA_SCHEMA}));}catch(error){inFlight--;throw error;}work.then(()=>{inFlight--;},()=>{inFlight--;});
+   const raw=await Promise.race([work,stopped]);
    if(active.get(r.session_id)!==job||controller.signal.aborted)return response(binding,'STALE_OR_CANCELLED');
    if(raw?.answerable!==true||!Array.isArray(raw.claim_ids)||!raw.claim_ids.length||raw.claim_ids.length>8||new Set(raw.claim_ids).size!==raw.claim_ids.length)return response(binding,'UNSUPPORTED_ANSWER');
    const selected=raw.claim_ids.map(id=>eligible.find(c=>c.claim_id===id));if(selected.some(c=>!c))return response(binding,'UNSUPPORTED_ANSWER');
