@@ -1,0 +1,275 @@
+{
+  "schema": "task08-defect-register-v1",
+  "frontend_revision": "1e7b4e47afeba58c473b4cc1347ec179440226fa",
+  "codex_baseline": "a2258ca248cedac341a5f00de500f39e36c68ad6",
+  "owner_assignment": "proposed single implementation owner; not jointly accepted yet",
+  "personalised_output_gate": "NO-GO",
+  "defects": [
+    {
+      "defect_id": "INT08-01",
+      "component": "Assessment routing",
+      "expected_behaviour": "Every route uses validated demo adapter",
+      "actual_behaviour": "prototypeAssess calls native counter directly",
+      "evidence": {
+        "revision": "1e7b4e47afeba58c473b4cc1347ec179440226fa",
+        "reference": "frontend/src/integration/v1.ts",
+        "reproduction": "tests/integration/joint-candidate.mjs",
+        "classification": "browser-confirmed"
+      },
+      "severity": "P0",
+      "root_cause": "Legacy prototype boundary",
+      "proposed_correction": "Wire existing async factory and sync assess; retain manual fallback",
+      "owner": "Claude",
+      "dependencies": "private loader; Claude confirmation",
+      "status": "open",
+      "agreement": "proposed; awaiting Claude/lead response"
+    },
+    {
+      "defect_id": "INT08-02",
+      "component": "Date contract",
+      "expected_behaviour": "Independent explicit insurance service date",
+      "actual_behaviour": "Settings/input has clinical date only",
+      "evidence": {
+        "revision": "1e7b4e47afeba58c473b4cc1347ec179440226fa",
+        "reference": "frontend/src/state.ts; integration/v1.ts",
+        "reproduction": "tests/integration/joint-candidate.mjs",
+        "classification": "static/coordination"
+      },
+      "severity": "P0",
+      "root_cause": "Extension not integrated",
+      "proposed_correction": "Add explicit accepted service date through existing demo-v0 options",
+      "owner": "Claude",
+      "dependencies": "01; agreed demo-v0 mapping",
+      "status": "open",
+      "agreement": "proposed; awaiting Claude/lead response"
+    },
+    {
+      "defect_id": "INT08-03",
+      "component": "Evidence resolution",
+      "expected_behaviour": "Validated aliases resolve through runtime.citation",
+      "actual_behaviour": "Patient sheet uses engine.citation",
+      "evidence": {
+        "revision": "1e7b4e47afeba58c473b4cc1347ec179440226fa",
+        "reference": "frontend/src/features/explainer/sheet.ts:22",
+        "reproduction": "tests/integration/joint-candidate.mjs",
+        "classification": "static/coordination"
+      },
+      "severity": "P0",
+      "root_cause": "Native citation dependency",
+      "proposed_correction": "Inject validated citation resolver and preserve trace aliases",
+      "owner": "Claude",
+      "dependencies": "01; private package loader",
+      "status": "open",
+      "agreement": "proposed; awaiting Claude/lead response"
+    },
+    {
+      "defect_id": "INT08-04",
+      "component": "Standalone education",
+      "expected_behaviour": "General education independent of personal result",
+      "actual_behaviour": "Explainer requires completed non-NEED_INFO assessment",
+      "evidence": {
+        "revision": "1e7b4e47afeba58c473b4cc1347ec179440226fa",
+        "reference": "frontend/src/features/explainer/Explainer.tsx:49",
+        "reproduction": "tests/integration/joint-candidate.mjs",
+        "classification": "browser-confirmed"
+      },
+      "severity": "P1",
+      "root_cause": "Personal handout coupled to education",
+      "proposed_correction": "Separate entry/render state using accepted Task07B scope",
+      "owner": "Claude",
+      "dependencies": "Member3 evidence/rights; post-Task06 slot",
+      "status": "open",
+      "agreement": "proposed; awaiting Claude/lead response"
+    },
+    {
+      "defect_id": "INT08-05",
+      "component": "Patient/pharmacist parity",
+      "expected_behaviour": "Insurance and administration independent, NO-GO respected",
+      "actual_behaviour": "Sheet possible/cost derived from flat prototype verdict",
+      "evidence": {
+        "revision": "1e7b4e47afeba58c473b4cc1347ec179440226fa",
+        "reference": "frontend/src/features/explainer/sheet.ts:36",
+        "reproduction": "tests/integration/joint-candidate.mjs",
+        "classification": "static/coordination"
+      },
+      "severity": "P0",
+      "root_cause": "Unvalidated verdict projected into patient prose",
+      "proposed_correction": "Render six independent validated dimensions; suppress personal decision output under NO-GO",
+      "owner": "Claude",
+      "dependencies": "01/02/03; exact acceptance candidate",
+      "status": "open",
+      "agreement": "proposed; awaiting Claude/lead response"
+    },
+    {
+      "defect_id": "INT08-06",
+      "component": "Timeout/resilience",
+      "expected_behaviour": "Bounded cancellable patient request",
+      "actual_behaviour": "askClient fetch has no deadline/abort",
+      "evidence": {
+        "revision": "1e7b4e47afeba58c473b4cc1347ec179440226fa",
+        "reference": "frontend/src/features/explainer/askClient.ts:18",
+        "reproduction": "tests/integration/joint-candidate.mjs",
+        "classification": "static/coordination"
+      },
+      "severity": "P1",
+      "root_cause": "No lifecycle controls",
+      "proposed_correction": "Owner adds agreed timeout and abort/error state without native fallback",
+      "owner": "Claude",
+      "dependencies": "Claude ownership; Q&A scope",
+      "status": "open",
+      "agreement": "proposed; awaiting Claude/lead response"
+    },
+    {
+      "defect_id": "INT08-07",
+      "component": "Stale patient response",
+      "expected_behaviour": "Answer bound to session/context/language",
+      "actual_behaviour": "Deferred old-language answer appears after language changes",
+      "evidence": {
+        "revision": "1e7b4e47afeba58c473b4cc1347ec179440226fa",
+        "reference": "frontend/src/features/explainer/PatientWindow.tsx:81",
+        "reproduction": "tests/integration/joint-candidate.mjs",
+        "classification": "browser-confirmed"
+      },
+      "severity": "P0",
+      "root_cause": "Async submit has no generation/context check",
+      "proposed_correction": "Abort/invalidate pending request on context/session/language/reset; reject late answers",
+      "owner": "Claude",
+      "dependencies": "Claude ownership; response context token",
+      "status": "open",
+      "agreement": "proposed; awaiting Claude/lead response"
+    },
+    {
+      "defect_id": "INT08-08",
+      "component": "Educational evidence",
+      "expected_behaviour": "Benefits use reviewed benefit claims",
+      "actual_behaviour": "Disease paragraphs placed under benefits heading",
+      "evidence": {
+        "revision": "1e7b4e47afeba58c473b4cc1347ec179440226fa",
+        "reference": "frontend/src/features/explainer/sheet.ts:67",
+        "reproduction": "tests/integration/joint-candidate.mjs",
+        "classification": "static/coordination"
+      },
+      "severity": "P1",
+      "root_cause": "Disease text treated as benefit content",
+      "proposed_correction": "Retain disease heading; benefits unavailable until reviewed catalogue",
+      "owner": "Claude",
+      "dependencies": "Member3 evidence and permissions",
+      "status": "open",
+      "agreement": "proposed; awaiting Claude/lead response"
+    },
+    {
+      "defect_id": "INT08-09",
+      "component": "Answer provenance",
+      "expected_behaviour": "Unsupported model output cannot become patient advice",
+      "actual_behaviour": "Mock model answerable:true with arbitrary uncited text accepted",
+      "evidence": {
+        "revision": "1e7b4e47afeba58c473b4cc1347ec179440226fa",
+        "reference": "frontend/server/claude-explain.mjs:65",
+        "reproduction": "tests/integration/joint-candidate.mjs",
+        "classification": "synthetic middleware"
+      },
+      "severity": "P0",
+      "root_cause": "Model boolean/prompt used as evidence validator",
+      "proposed_correction": "Keep disabled/manual pending scope; deterministic reviewed response contract rather than trusting model flag",
+      "owner": "Claude",
+      "dependencies": "Team-lead Q&A scope; Claude server owner",
+      "status": "open",
+      "agreement": "proposed; awaiting Claude/lead response"
+    },
+    {
+      "defect_id": "INT08-10",
+      "component": "Trusted context",
+      "expected_behaviour": "Patient explanation grounded in trusted reviewed context",
+      "actual_behaviour": "Arbitrary client sheet forwarded to model",
+      "evidence": {
+        "revision": "1e7b4e47afeba58c473b4cc1347ec179440226fa",
+        "reference": "frontend/server/claude-explain.mjs:98",
+        "reproduction": "tests/integration/joint-candidate.mjs",
+        "classification": "synthetic middleware"
+      },
+      "severity": "P0",
+      "root_cause": "Client context lacks registry/assessment binding",
+      "proposed_correction": "Do not transmit arbitrary sheet; approved trusted claim/assessment reference or local guided MVP",
+      "owner": "Claude",
+      "dependencies": "Team-lead permissions;09; no new infrastructure",
+      "status": "open",
+      "agreement": "proposed; awaiting Claude/lead response"
+    },
+    {
+      "defect_id": "INT08-11",
+      "component": "Privacy logging",
+      "expected_behaviour": "Errors logged as sanitised code only",
+      "actual_behaviour": "Mock APIError payload sentinel reaches logger",
+      "evidence": {
+        "revision": "1e7b4e47afeba58c473b4cc1347ec179440226fa",
+        "reference": "frontend/server/claude-explain.mjs:111; claude-verify.mjs:158",
+        "reproduction": "tests/integration/joint-candidate.mjs",
+        "classification": "synthetic middleware"
+      },
+      "severity": "P0",
+      "root_cause": "Raw API error message appended",
+      "proposed_correction": "Remove payload text from error logs in both endpoints",
+      "owner": "Claude",
+      "dependencies": "Claude server owner; add regression",
+      "status": "open",
+      "agreement": "proposed; awaiting Claude/lead response"
+    },
+    {
+      "defect_id": "INT08-12",
+      "component": "Invalid request handling",
+      "expected_behaviour": "Malformed origin returns controlled rejection",
+      "actual_behaviour": "Malformed Origin rejects before middleware catch",
+      "evidence": {
+        "revision": "1e7b4e47afeba58c473b4cc1347ec179440226fa",
+        "reference": "frontend/server/claude-explain.mjs:90",
+        "reproduction": "tests/integration/joint-candidate.mjs",
+        "classification": "synthetic middleware"
+      },
+      "severity": "P1",
+      "root_cause": "new URL outside guarded input handling",
+      "proposed_correction": "Catch invalid Origin and return sanitised4xx",
+      "owner": "Claude",
+      "dependencies": "Claude server owner",
+      "status": "open",
+      "agreement": "proposed; awaiting Claude/lead response"
+    },
+    {
+      "defect_id": "INT08-15",
+      "component": "Permission/scope alignment",
+      "expected_behaviour": "Accepted scope and data use consistent",
+      "actual_behaviour": "CLAUDE014 reports model-Q&A approval; Task07/07B say no new model/API",
+      "evidence": {
+        "revision": "1e7b4e47afeba58c473b4cc1347ec179440226fa",
+        "reference": "Issue7 CLAUDE014 vs CODEX021\u2013024",
+        "reproduction": "static/coordination",
+        "classification": "static/coordination"
+      },
+      "severity": "P0",
+      "root_cause": "Reported separate-session authority not reconciled",
+      "proposed_correction": "Team lead explicitly resolve Q&A/Infovac permissions; no external execution meanwhile",
+      "owner": "joint",
+      "dependencies": "Team lead; source owner",
+      "status": "open",
+      "agreement": "proposed; awaiting Claude/lead response"
+    },
+    {
+      "defect_id": "INT08-16",
+      "component": "Missing Chapter provenance",
+      "expected_behaviour": "Source page/geometry/corrections/review contract retained end-to-end",
+      "actual_behaviour": "Frontend keeps partial photoPage/photoY and correction history; strict extraction warns sidecar extension; demo trace omits full correction metadata",
+      "evidence": {
+        "revision": "1e7b4e47afeba58c473b4cc1347ec179440226fa",
+        "reference": "frontend/src/state.ts:32; integration/js-v1-adapter.mjs; js-demo-adapter.mjs trace",
+        "reproduction": "static/coordination",
+        "classification": "static/coordination"
+      },
+      "severity": "P1",
+      "root_cause": "Sidecar contract remains proposal/in-memory only",
+      "proposed_correction": "Agree additive provenance mapping; preserve actual nullable boxes, originals, edits and review identity without invented geometry",
+      "owner": "joint",
+      "dependencies": "Claude/Codex contract agreement; RT13",
+      "status": "open",
+      "agreement": "proposed; awaiting Claude/lead response"
+    }
+  ]
+}

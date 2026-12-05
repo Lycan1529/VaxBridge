@@ -100,3 +100,6 @@ Executed against pinned frontend/runtime3616d8ec0e53a86b69960987baab6b052d5aab0e
 
 ## Task07 proposal checks
 TypeScript declaration check passed for integration/conversation-v0.d.mts using the existing frontend compiler; privacy/framework/RT-map checks passed. No conversational runtime, actual source/language review, browser/load/security or acceptance tests executed. RT ledger remains 0 PASS,0 FAIL,2 BLOCKED,11 NOT RUN. Future checks are listed in CONVERSATIONAL_EXTENSION.md.
+
+## Task08 exact-candidate diagnostics
+Read-only frontend1e7b4e47afeba58c473b4cc1347ec179440226fa: native1039/1039,React106/106 and build passed;8source-derived adapter category cases passed separately. New integration probe2PASS/12FAIL; Chromium diagnostics4PASS/3FAIL (synthetic API/OCR, no actual model call). Failures intentionally remain red; no complete joint acceptance or target-device timing claimed. Repro and scoped receipts: qa/TASK08_ALIGNMENT.md.

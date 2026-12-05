@@ -1,0 +1,104 @@
+{
+  "revision": "1e7b4e47afeba58c473b4cc1347ec179440226fa",
+  "hashes": {
+    "frontend/server/claude-explain.mjs": "e4d5b4ccf1149cf62c3df3b314a8ebdfa86628aebc991779e346a927d624c175",
+    "frontend/src/features/explainer/askClient.ts": "9b4a9db0bd4e7cdcb8130b1ec0f546e47bd2b5c24ac39fbc47a3c8ffdfa79519",
+    "frontend/src/features/explainer/PatientWindow.tsx": "ecefa413adc6f555cfd938cccc91d140a3438a80174906a3be23a0970cf63dcd",
+    "frontend/src/features/explainer/Explainer.tsx": "c8f811a274d94c8af67c3c5fdbc9dbd786409383b64198cf068f20ab65b752bd",
+    "frontend/src/features/explainer/sheet.ts": "193868134bb5d43ea127b62aa4c1f306af3b51ee2742c05a56a5f2b152423287",
+    "frontend/src/integration/v1.ts": "a90a4a98e354412c8c3c091c94d12680b959fa4e09c0e8e5a0489c0b37847c2f",
+    "frontend/src/state.ts": "30d727a07a6b6c9f4694c38a540708ae4b0fde01c5ba4728bf72bc8db07882fd",
+    "engine/src/engine.js": "14046f3046493996ffadd439130799d6ff11b8ad30f471f1d48cdfbd4404391d"
+  },
+  "scope": "independent synthetic/static probes; no actual model or browser execution",
+  "checks": [
+    {
+      "id": "INT08-01",
+      "status": "FAIL",
+      "kind": "static",
+      "evidence": "Mandatory validated demonstration boundary; inspect integration/v1.ts"
+    },
+    {
+      "id": "INT08-02",
+      "status": "FAIL",
+      "kind": "static",
+      "evidence": "Independent service-date input/options mapping"
+    },
+    {
+      "id": "INT08-03",
+      "status": "FAIL",
+      "kind": "static",
+      "evidence": "Patient sheet citation resolution uses validated registry aliases"
+    },
+    {
+      "id": "INT08-04",
+      "status": "FAIL",
+      "kind": "static",
+      "evidence": "Standalone education must not require completed personal result"
+    },
+    {
+      "id": "INT08-05",
+      "status": "FAIL",
+      "kind": "static",
+      "evidence": "Patient insurance/administration cannot derive from flat native verdict"
+    },
+    {
+      "id": "INT08-06",
+      "status": "FAIL",
+      "kind": "static",
+      "evidence": "API client has no explicit timeout or cancellation without these controls"
+    },
+    {
+      "id": "INT08-07",
+      "status": "FAIL",
+      "kind": "static",
+      "evidence": "Late Q&A completion guarded against changed session/context/language"
+    },
+    {
+      "id": "INT08-08",
+      "status": "FAIL",
+      "kind": "static",
+      "evidence": "Disease paragraphs are not reviewed vaccine-benefit claims"
+    },
+    {
+      "id": "INT08-09",
+      "status": "FAIL",
+      "kind": "synthetic middleware",
+      "evidence": "Mock model answerable=true with unsupported uncited text accepted=true"
+    },
+    {
+      "id": "INT08-10",
+      "status": "FAIL",
+      "kind": "synthetic middleware",
+      "evidence": "Arbitrary client sheet forwarded without registry/assessment binding=true"
+    },
+    {
+      "id": "INT08-11",
+      "status": "FAIL",
+      "kind": "synthetic middleware",
+      "evidence": "Mock API error payload copied into logger=true"
+    },
+    {
+      "id": "INT08-12",
+      "status": "FAIL",
+      "kind": "synthetic middleware",
+      "evidence": "Malformed Origin causes unhandled middleware rejection=true"
+    },
+    {
+      "id": "INT08-13",
+      "status": "PASS",
+      "kind": "synthetic middleware",
+      "evidence": "Disabled chat rejects without a client invocation"
+    },
+    {
+      "id": "INT08-14",
+      "status": "PASS",
+      "kind": "synthetic middleware",
+      "evidence": "Foreign valid origin rejected"
+    }
+  ],
+  "summary": {
+    "pass": 2,
+    "fail": 12
+  }
+}

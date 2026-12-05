@@ -64,3 +64,5 @@ Independent acceptance and demo verification use the [Fenrir QA framework](docs/
 Task05 fictional demo integration: see [adapter handoff and local execution](integration/README-demo.md). Restricted bundles remain local; Claude frontend integration and independent browser acceptance remain pending.
 
 Task07 assessment: [minimal conversational extension and evidence gaps](docs/CONVERSATIONAL_EXTENSION.md). Proposal only; no chat service or personalised-output release.
+
+Task08: [joint alignment report and open correction register](docs/qa/TASK08_ALIGNMENT.md). Read-only current-candidate diagnostics are red; owner agreement/corrected revision and independent acceptance remain pending.

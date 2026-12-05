@@ -41,3 +41,6 @@ Read-only Explainer audit and educational evidence-gap register complete; propos
 
 ## Task07B MVP plan
 Accepted conversational foundation narrowed to one evidence-ready category, three guided education topics, product/topic follow-up and explicit unavailable/manual-review states in the existing Explainer. Four-language UI retained; personal NO-GO unchanged. No implementation/content work in this task. Depends on Member3 reviewed permitted mini-pack and a Claude slot after Task06. Plan: superpowers/plans/2026-12-05-conversational-mvp.md.
+
+## Task08 joint alignment checkpoint
+Pinned frontend1e7b4e47afeba58c473b4cc1347ec179440226fa; new independent static/mock and Chromium diagnostics reproduce integration gaps. Shared defect register contains9P0/5P1 open findings. Claude owner corrections/contracts requested in Issue7, not agreed or implemented yet. No owner files changed; NO-GO remains. See qa/TASK08_ALIGNMENT.md.

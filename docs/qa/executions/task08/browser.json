@@ -1,0 +1,122 @@
+{
+  "revision": "1e7b4e47afeba58c473b4cc1347ec179440226fa",
+  "scope": "actual Chromium with synthetic API; no real model, no clinical oracle",
+  "routes": [
+    {
+      "route": "empty-explainer",
+      "nativeCalls": 0,
+      "verdicts": []
+    },
+    {
+      "route": "counter",
+      "nativeCalls": 10,
+      "verdicts": [
+        "GIVE_SELFPAY"
+      ]
+    },
+    {
+      "route": "explainer",
+      "nativeCalls": 10,
+      "verdicts": []
+    },
+    {
+      "route": "booklet",
+      "nativeCalls": 10,
+      "verdicts": []
+    },
+    {
+      "route": "reset",
+      "nativeCalls": 10,
+      "verdicts": []
+    },
+    {
+      "route": "controlled-ocr-confirmed-handoff",
+      "nativeCalls": 13,
+      "verdicts": [
+        "NEED_INFO"
+      ]
+    },
+    {
+      "route": "final-reset",
+      "nativeCalls": 28,
+      "verdicts": []
+    }
+  ],
+  "checks": [
+    {
+      "id": "INT08-04",
+      "kind": "browser",
+      "status": "FAIL",
+      "evidence": "Education with no assessment cannot open patient window"
+    },
+    {
+      "id": "INT08-07",
+      "status": "FAIL",
+      "kind": "browser",
+      "evidence": "Deferred old-locale answer rendered after language changed=true"
+    },
+    {
+      "id": "INT08-LANG",
+      "status": "PASS",
+      "kind": "browser",
+      "evidence": "Same synthetic context verdict codes across FR/EN/IT/DE; not translation review"
+    },
+    {
+      "id": "INT08-BOOKLET-PENDING",
+      "status": "PASS",
+      "kind": "browser",
+      "evidence": "Controlled OCR candidate cannot hand off before confirmation"
+    },
+    {
+      "id": "INT08-BOOKLET-CONFIRM",
+      "status": "PASS",
+      "kind": "browser",
+      "evidence": "Confirmed synthetic history retains reviewer identity/time at current native handoff; not validated adapter acceptance"
+    },
+    {
+      "id": "INT08-BOOKLET-REJECT",
+      "status": "PASS",
+      "kind": "browser",
+      "evidence": "Rejecting linked row removes confirmed status at next native assessment"
+    },
+    {
+      "id": "INT08-01",
+      "status": "FAIL",
+      "kind": "browser",
+      "evidence": "Validated demonstration adapter loaded=false"
+    }
+  ],
+  "page_errors": [],
+  "browser": "156.0.8078.79",
+  "initialisation_ms": 1307,
+  "locale_verdicts": [
+    {
+      "lang": "FR",
+      "values": [
+        "GIVE_SELFPAY"
+      ]
+    },
+    {
+      "lang": "EN",
+      "values": [
+        "GIVE_SELFPAY"
+      ]
+    },
+    {
+      "lang": "IT",
+      "values": [
+        "GIVE_SELFPAY"
+      ]
+    },
+    {
+      "lang": "DE",
+      "values": [
+        "GIVE_SELFPAY"
+      ]
+    }
+  ],
+  "synthetic_interactions": {
+    "clicks": 27,
+    "inputEvents": 6
+  }
+}
