@@ -18,14 +18,17 @@ describe('privacy by design', () => {
   });
 });
 
-describe('the only network request', () => {
-  it('is the second reader in features/booklet/secondReader.ts, to this app\'s own ./api/verify', () => {
-    const callers = sources.filter(([, s]) => /\bfetch\(/.test(s)).map(([p]) => p);
-    expect(callers).toEqual(['./features/booklet/secondReader.ts']);
-    const src = sources.find(([p]) => p.endsWith('secondReader.ts'))![1];
-    const targets = [...src.matchAll(/\bfetch\((api\('[^']*'\)|[^,)]*)/g)].map(m => m[1].trim());
-    expect(targets).toEqual(["api('api/verify/status')", "api('api/verify')"]);
+describe('the only network requests', () => {
+  const targetsOf = (file: string) => {
+    const src = sources.find(([p]) => p.endsWith(file))![1];
     expect(src).toMatch(/const api = \(path: string\) => new URL\(path, document\.baseURI\)\.href;/);
+    return [...src.matchAll(/\bfetch\((api\('[^']*'\)|[^,)]*)/g)].map(m => m[1].trim());
+  };
+  it('go only to this app\'s own laptop server: ./api/verify (booklet cross-check) and ./api/explain (patient questions)', () => {
+    const callers = sources.filter(([, s]) => /\bfetch\(/.test(s)).map(([p]) => p).sort();
+    expect(callers).toEqual(['./features/booklet/secondReader.ts', './features/explainer/askClient.ts']);
+    expect(targetsOf('secondReader.ts')).toEqual(["api('api/verify/status')", "api('api/verify')"]);
+    expect(targetsOf('askClient.ts')).toEqual(["api('api/explain/status')", "api('api/explain')"]);
   });
 });
 

@@ -1,11 +1,15 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { CANTONS, swissDate, t } from '../../integration/engine';
 import type { Lang } from '../../integration/types';
 import type { ProtoOutcome } from '../../integration/v1';
 import { Icon } from '../../components/Icon';
 import { fill, LANGS, PATIENT_VERDICT, UI_TEXT } from '../../i18n/ui';
 import type { Settings } from '../../state';
-import { INFOVAC_PAGES, isInfoLang, PATIENT_INFO, SWISSMEDICINFO_URL, type InfoPage, type InfoParagraph } from './patientInfo';
+import { INFOVAC_PAGES, isInfoLang, PATIENT_INFO, SWISSMEDICINFO_URL, type InfoPage } from './patientInfo';
+import { Paragraphs } from './Paragraphs';
+import { openPatientWindow, PatientPortal, PatientSheet, type Talk } from './PatientWindow';
+import { PATIENT_TEXT } from './patientText';
+import { buildSheet } from './sheet';
 
 /**
  * Patient handout: the answer per vaccine in plain words (from rules GSK approved for prototype testing), then the
@@ -13,8 +17,35 @@ import { INFOVAC_PAGES, isInfoLang, PATIENT_INFO, SWISSMEDICINFO_URL, type InfoP
  */
 export function Explainer({ uiLang, results, settings }: { uiLang: Lang; results: ProtoOutcome | null; settings: Settings }) {
   const [lang, setLang] = useState<Lang>(uiLang);
+  const [patientLang, setPatientLang] = useState<Lang>(uiLang);
+  const [talk, setTalk] = useState<Talk>({ qa: [], ended: false });
+  const [pw, setPw] = useState<{ win: Window; root: HTMLElement } | null>(null);
+  const [inline, setInline] = useState(false);
   const u = UI_TEXT[uiLang];
   const p = UI_TEXT[lang];
+  const ready = !!results && results.ok && !results.questions.length && !results.results.some(r => r.verdict === 'NEED_INFO');
+  const sheet = useMemo(() => ready && results?.ok ? buildSheet(results, patientLang, settings.date, settings.canton) : null,
+    [ready, results, patientLang, settings.date, settings.canton]);
+
+  // a new consultation (new answers) starts a new conversation; the old one is gone (memory only)
+  useEffect(() => { setTalk({ qa: [], ended: false }); }, [results]);
+  useEffect(() => {
+    if (!pw || pw.win === window) return;
+    const gone = () => setPw(null);
+    pw.win.addEventListener('pagehide', gone);
+    return () => pw.win.removeEventListener('pagehide', gone);
+  }, [pw]);
+  useEffect(() => () => { if (pw && pw.win !== window) pw.win.close(); }, [pw]);
+  useEffect(() => { if (!sheet && pw) { if (pw.win !== window) pw.win.close(); else pw.root.remove(); setPw(null); } }, [sheet, pw]);
+  useEffect(() => { if (pw && pw.win !== window) pw.win.document.title = PATIENT_TEXT[patientLang].windowTitle; }, [pw, patientLang]);
+
+  function openWindow() {
+    if (pw && pw.win !== window && !pw.win.closed) { pw.win.focus(); return; }
+    const w = openPatientWindow(PATIENT_TEXT[patientLang].windowTitle);
+    setInline(!w);
+    setPw(w);
+  }
+
   if (!results) return <section className="pane"><p className="empty">{u.explainerEmpty}</p></section>;
   if (!results.ok || results.questions.length || results.results.some(r => r.verdict === 'NEED_INFO')) {
     return <section className="pane"><p className="gate" role="status">{u.explainerIncomplete}</p></section>;
@@ -28,8 +59,15 @@ export function Explainer({ uiLang, results, settings }: { uiLang: Lang; results
         <span>{u.explainerLang}</span>
         {LANGS.map(l => <button key={l.code} type="button" aria-pressed={lang === l.code} onClick={() => setLang(l.code)}>{l.label}</button>)}
       </div>
-      <button type="button" className="primary" onClick={() => window.print()}><Icon name="print" size={20} /> {u.print}</button>
+      <button type="button" onClick={() => window.print()}><Icon name="print" size={20} /> {u.print}</button>
+      <button type="button" className="primary" data-testid="open-patient-window" onClick={openWindow}>{PATIENT_TEXT[uiLang].open}</button>
     </div>
+    {inline && <p className="gate no-print" role="status">{PATIENT_TEXT[uiLang].blocked}</p>}
+    {sheet && (pw || inline) && (() => {
+      const body = <PatientSheet sheet={sheet} lang={patientLang} setLang={setPatientLang} talk={talk} setTalk={setTalk}
+        onPrint={() => (pw && pw.win !== window ? pw.win : window).print()} />;
+      return pw ? <PatientPortal target={pw.root}>{body}</PatientPortal> : <div className="patient-inline">{body}</div>;
+    })()}
     <article className="handout" lang={lang}>
       <p className="proto-label" data-testid="proto-label">{UI_TEXT[lang].prototypeBadge} · {UI_TEXT[lang].prototypeNote}</p>
       <h2 id="explainer-title">{p.explainerTitle}</h2>
@@ -47,18 +85,6 @@ export function Explainer({ uiLang, results, settings }: { uiLang: Lang; results
 }
 
 const ext = { target: '_blank', rel: 'noreferrer noopener' } as const;
-
-function Paragraphs({ items }: { items: InfoParagraph[] }) {
-  // consecutive list items become one list; text is shown exactly as fetched
-  const groups: InfoParagraph[][] = [];
-  for (const item of items) {
-    const last = groups[groups.length - 1];
-    if (item.list && last?.[0].list) last.push(item); else groups.push([item]);
-  }
-  return <>{groups.map((g, i) => g[0].list
-    ? <ul key={i}>{g.map((x, j) => <li key={j}>{x.text}</li>)}</ul>
-    : <p key={i}>{g[0].text}</p>)}</>;
-}
 
 /** Disease + known side effects, verbatim from Infovac when fetched; otherwise (or in English) the links only. */
 function DiseaseInfo({ vaccine, lang }: { vaccine: string; lang: Lang }) {

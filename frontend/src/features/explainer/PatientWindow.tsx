@@ -1,0 +1,181 @@
+/*
+ * The patient explanation in its own browser window (a second tab/window the patient can read and ask in).
+ * Content: only the vaccines possible today are highlighted; timing, cost, benefits and side effects (Infovac, word
+ * for word), "two on one day", a word list and questions answered by Claude from this sheet only. Nothing is
+ * recommended. The conversation lives in memory only; printing includes it; the QR code holds a short text summary
+ * (no web address, nothing stored anywhere).
+ */
+import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
+import QRCode from 'qrcode';
+import type { Lang } from '../../integration/types';
+import { LANGS } from '../../i18n/ui';
+import { swissDate } from '../../integration/engine';
+import { ask, askAvailable } from './askClient';
+import { Paragraphs } from './Paragraphs';
+import { PATIENT_TEXT } from './patientText';
+import { citeText, qrText, sheetText, type QA, type Sheet, type SheetItem } from './sheet';
+
+const ext = { target: '_blank', rel: 'noreferrer noopener' } as const;
+
+/** Opens a real second window and renders into it; returns null (and the caller shows it inline) if blocked. */
+export function openPatientWindow(title: string): { win: Window; root: HTMLElement } | null {
+  const win = window.open('', 'impf-kompass-patient', 'popup=yes,width=920,height=1000');
+  if (!win) return null;
+  const doc = win.document;
+  if (win !== window) {
+    doc.title = title;
+    doc.head.querySelectorAll('[data-copied]').forEach(n => n.remove());
+    // the app's styles as text (a blank window does not reliably load linked sheets); font URLs made absolute
+    const style = doc.createElement('style'); style.dataset.copied = '';
+    style.textContent = Array.from(document.styleSheets).map(sh => {
+      const from = sh.href ?? document.baseURI;
+      try {
+        return Array.from(sh.cssRules).map(r => r.cssText.replace(/url\("([^"]+)"\)/g, (_m, u: string) => `url("${new URL(u, from).href}")`)).join('\n');
+      } catch { return ''; }
+    }).join('\n');
+    doc.head.appendChild(style);
+    doc.documentElement.lang = document.documentElement.lang;
+    const vp = doc.createElement('meta'); vp.name = 'viewport'; vp.content = 'width=device-width, initial-scale=1'; vp.dataset.copied = ''; doc.head.appendChild(vp);
+    doc.body.className = 'patient-window-body';
+    doc.body.replaceChildren();
+  }
+  const root = doc.createElement('div');
+  root.className = 'patient-window-root';
+  doc.body.appendChild(root);
+  return { win, root };
+}
+
+export function PatientPortal({ target, children }: { target: HTMLElement; children: ReactNode }) {
+  return createPortal(children, target);
+}
+
+export interface Talk { qa: QA[]; ended: boolean }
+
+export function PatientSheet({ sheet, lang, setLang, talk, setTalk, onPrint }: {
+  sheet: Sheet; lang: Lang; setLang: (l: Lang) => void;
+  talk: Talk; setTalk: (f: (t: Talk) => Talk) => void; onPrint: () => void;
+}) {
+  const p = PATIENT_TEXT[lang];
+  const [chatOn, setChatOn] = useState<boolean | null>(null);
+  const [question, setQuestion] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [qr, setQr] = useState<{ svg: string; complete: boolean } | null>(null);
+  const context = useMemo(() => sheetText(sheet), [sheet]);
+  const live = useRef(true);
+
+  useEffect(() => { live.current = true; askAvailable().then(on => live.current && setChatOn(on)); return () => { live.current = false; }; }, []);
+  useEffect(() => {
+    const q = qrText(sheet, talk.qa);
+    let on = true;
+    QRCode.toString(q.text, { type: 'svg', errorCorrectionLevel: 'L', margin: 1 })
+      .then(svg => on && setQr({ svg, complete: q.complete }))
+      .catch(() => on && setQr(null));
+    return () => { on = false; };
+  }, [sheet, talk.qa]);
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    const q = question.trim();
+    if (!q || busy || talk.ended) return;
+    setBusy(true); setFailed(false);
+    try {
+      const history = talk.qa.filter(x => x.answered).map(x => ({ q: x.q, a: x.a }));
+      const r = await ask(lang, q, context, history);
+      setTalk(t => ({ ...t, qa: [...t.qa, { q, a: r.answerable ? r.answer : '', answered: r.answerable }] }));
+      setQuestion('');
+    } catch {
+      setFailed(true);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return <article className="patient-sheet" lang={lang} data-testid="patient-sheet">
+    <div className="pw-bar no-print">
+      <div className="lang" role="group" aria-label="Language">
+        {LANGS.map(l => <button key={l.code} type="button" aria-pressed={lang === l.code} onClick={() => setLang(l.code)}>{l.label}</button>)}
+      </div>
+      <button type="button" className="primary" onClick={onPrint}>{p.print}</button>
+    </div>
+
+    <h1>{p.windowTitle}</h1>
+    <p className="pw-meta">{swissDate(sheet.date)}</p>
+    <p className="pw-intro">{p.intro}</p>
+    <p className="pw-noadvice" data-testid="no-advice">{p.noAdvice}</p>
+
+    <section aria-labelledby="pw-possible">
+      <h2 id="pw-possible">{p.possibleTitle}</h2>
+      {!sheet.possible.length && <p className="gate">{p.noneTitle}</p>}
+      {sheet.possible.map(i => <Item key={i.vaccine} item={i} lang={lang} />)}
+    </section>
+
+    {sheet.together && <section className="pw-together" data-testid="together">
+      <h2>{p.togetherTitle}</h2>
+      <p>{sheet.together.text}</p>
+      {sheet.together.cite && <p className="pw-src">{p.source}: {citeText(sheet.together.cite)}</p>}
+    </section>}
+
+    {sheet.others.length > 0 && <section className="pw-others" data-testid="others">
+      <h2>{p.otherTitle}</h2>
+      <ul>{sheet.others.map(i => <li key={i.vaccine}><strong>{i.name}:</strong> {i.verdict}</li>)}</ul>
+    </section>}
+
+    <section className="pw-glossary">
+      <h2>{p.glossaryTitle}</h2>
+      <dl>{p.glossary.map(([w, d]) => <div key={w}><dt>{w}</dt><dd>{d}</dd></div>)}</dl>
+    </section>
+
+    <section className="pw-chat" aria-labelledby="pw-chat">
+      <h2 id="pw-chat">{p.chatTitle}</h2>
+      {talk.qa.length > 0 && <ol className="pw-qa" data-testid="transcript">
+        {talk.qa.map((x, i) => <li key={i} className={x.answered ? '' : 'refused'}>
+          <p className="q"><strong>{p.you}:</strong> {x.q}</p>
+          <p className="a"><strong>{p.answer}:</strong> {x.answered ? x.a : <span data-testid="refusal">{p.refusal}</span>}</p>
+        </li>)}
+      </ol>}
+      {talk.ended
+        ? <p className="gate" role="status">{p.sessionEnded}</p>
+        : chatOn === false
+          ? <p className="gate no-print">{p.chatOff}</p>
+          : <form className="pw-ask no-print" onSubmit={submit}>
+            <p className="hint">{p.chatHint}</p>
+            <div className="pw-ask-row">
+              <input aria-label={p.chatPlaceholder} placeholder={p.chatPlaceholder} value={question} maxLength={500}
+                onChange={e => setQuestion(e.target.value)} disabled={busy || chatOn !== true} autoComplete="off" />
+              <button type="submit" className="primary" disabled={busy || chatOn !== true || !question.trim()}>{busy ? p.asking : p.ask}</button>
+            </div>
+            {failed && <p className="gate" role="alert">{p.chatFailed}</p>}
+            {talk.qa.length > 0 && <button type="button" onClick={() => setTalk(t => ({ ...t, ended: true }))}>{p.endSession}</button>}
+          </form>}
+    </section>
+
+    <section className="pw-qr" data-testid="qr">
+      <h2>{p.qrTitle}</h2>
+      <div className="pw-qr-row">
+        {qr && <div className="pw-qr-code" role="img" aria-label={p.qrTitle} dangerouslySetInnerHTML={{ __html: qr.svg }} />}
+        <div><p>{p.qrHint}</p>{qr && !qr.complete && <p className="hint">{p.qrTooLong}</p>}</div>
+      </div>
+    </section>
+  </article>;
+}
+
+function Item({ item, lang }: { item: SheetItem; lang: Lang }) {
+  const p = PATIENT_TEXT[lang];
+  return <section className="pw-item" data-testid={`possible-${item.vaccine}`}>
+    <h3>{item.name}</h3>
+    <p className="pw-verdict">{item.verdict}</p>
+    <p className="pw-cost">{item.cost === 'covered' ? p.costCovered : p.costSelf}</p>
+    {item.timing.length > 0 && <div className="pw-timing"><h4>{p.timingTitle}</h4>
+      {item.timing.map((tl, i) => <p key={i}>{tl.text}{tl.cite && <span className="pw-src"> ({p.source}: {citeText(tl.cite)})</span>}</p>)}
+    </div>}
+    {item.info.length
+      ? item.info.map(page => <div key={page.url} className="pw-info">
+        {page.disease.length > 0 && <><h4>{p.benefitsTitle}</h4><Paragraphs items={page.disease} /></>}
+        {page.sideEffects.length > 0 && <><h4>{p.downsidesTitle}</h4><Paragraphs items={page.sideEffects} /></>}
+        <p className="pw-src">{p.benefitsFromInfovac}: <a href={page.url} {...ext}>{page.url.replace(/^https:\/\/www\./, '')}</a></p>
+      </div>)
+      : <p className="pw-src">{p.noInfoText} {item.links.map((l, i) => <span key={l}>{i ? ' · ' : ''}<a href={l} {...ext}>{l.replace(/^https:\/\/www\./, '')}</a></span>)}</p>}
+  </section>;
+}

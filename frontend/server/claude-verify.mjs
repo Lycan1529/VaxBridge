@@ -13,6 +13,7 @@
  */
 import Anthropic from '@anthropic-ai/sdk';
 import { loadEnv } from 'vite';
+import { explainMiddleware } from './claude-explain.mjs';
 
 export const MODEL = 'claude-opus-5-5';
 /** Faster models the operator may choose with CLAUDE_VERIFY_MODEL in frontend/.env.local (speed vs. reading accuracy). */
@@ -162,7 +163,7 @@ export function verifyMiddleware({ enabled, makeClient, model = MODEL, log = () 
 
 /** Vite plugin: mounts the middleware on the dev and preview servers only when CLAUDE_VERIFY=on. */
 export function claudeVerify() {
-  let mw = null;
+  let mw = null, ask = null;
   return {
     name: 'claude-verify',
     configResolved(config) {
@@ -173,9 +174,14 @@ export function claudeVerify() {
       const model = chosen && MODELS.has(chosen) ? chosen : MODEL;
       if (chosen && chosen !== model) config.logger.warn(`CLAUDE_VERIFY_MODEL=${chosen} is not one of ${[...MODELS].join(', ')}; using ${MODEL}`);
       if (enabled) config.logger.info(`Booklet cross-check on (${model})`);
-      mw = verifyMiddleware({ enabled, model, log: m => config.logger.warn(m), makeClient: () => (apiKey ? new Anthropic({ apiKey }) : new Anthropic()) });
+      const makeClient = () => (apiKey ? new Anthropic({ apiKey }) : new Anthropic());
+      mw = verifyMiddleware({ enabled, model, log: m => config.logger.warn(m), makeClient });
+      // patient questions: on with the cross-check unless CLAUDE_EXPLAIN=off
+      const explainOn = enabled && env.CLAUDE_EXPLAIN !== 'off';
+      if (explainOn) config.logger.info(`Patient questions on (${model})`);
+      ask = explainMiddleware({ enabled: explainOn, model, log: m => config.logger.warn(m), makeClient });
     },
-    configureServer(server) { server.middlewares.use(mw); },
-    configurePreviewServer(server) { server.middlewares.use(mw); },
+    configureServer(server) { server.middlewares.use(mw); server.middlewares.use(ask); },
+    configurePreviewServer(server) { server.middlewares.use(mw); server.middlewares.use(ask); },
   };
 }

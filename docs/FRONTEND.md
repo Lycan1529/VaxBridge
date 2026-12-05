@@ -171,6 +171,40 @@ Expected counter answers when every row is confirmed with a stamp:
 - All pages: DTP becomes up to date (Boostrix 22.05.2017, next 2037); TBE as above.
 - A row without stamp or signature, or not confirmed, makes that vaccine "Need info".
 
+## Patient explanation window (05.12.2026)
+
+On the **Patienten-Info** tab, **Patienten-Fenster öffnen** opens the explanation in its own browser window (on an
+iPad: a new tab). If the browser blocks it, the same sheet appears on the page with a note.
+
+- **Only the vaccines possible today** (GIVE_COVERED / GIVE_SELFPAY) are highlighted, each with cost, timing and,
+  where fetched, Infovac's disease and side-effect texts word for word (benefits / downsides). Other discussed
+  vaccines get one line each. The sheet states that it recommends no particular vaccine.
+- **Timing**: flu and Covid-19 are yearly for the autumn/winter season (sources flu_cov_65, covid_rec_65); the sheet
+  says whether the season is now (Sept–Feb) or starts in autumn. TBE: 3 doses, booster every 10 years
+  (tbe_schedule); a due date from the booklet is shown.
+- **Two on one day**: shown only when at least two are possible and the engine says TOGETHER_OK (all case vaccines are
+  non-live; source coadmin, D01 §5a p. 43: no interval needed between non-live vaccines).
+- **Words explained**: 8 terms (booster, basic insurance, self-pay, non-live vaccine, risk factor, side effect,
+  medical order, contraindication), in DE/FR/EN/IT. The patient picks the language in the window.
+- **Questions**: answered by Claude on the laptop server (`/api/explain`, `server/claude-explain.mjs`) **only from
+  the sheet text**. If the sheet does not answer it, or it asks for advice, a choice or a diagnosis, the window shows
+  the team's fixed sentence (insufficient data / no reliable conclusion, for safety and transparency, please ask
+  your doctor). The model never writes that sentence. A note asks not to type names or personal details.
+  Approved for this prototype by GSK's representative and the team lead, **as reported by the user on 05.12.2026**
+  (recorded on issue #7).
+- **Memory only**: the conversation is held in the page, reset when the answers change or with "New person";
+  nothing is stored or logged (the server logs failures by error code only).
+- **Print** prints the whole explanation, including every question and answer. **End conversation** stops further
+  questions.
+- **QR code** ("Zum Mitnehmen"): the summary itself is inside the code as plain text (possible vaccines, timing,
+  "two on one day", the no-recommendation note, and the questions and answers while they fit in ~1100 characters).
+  There is no web address and nothing is hosted (no storage, no deployment). Some phone cameras show text codes only
+  with a QR app.
+
+Switching: on with `CLAUDE_VERIFY=on` (same credentials and model as the cross-check); `CLAUDE_EXPLAIN=off` turns
+questions off while keeping the cross-check. Without the laptop server the window still works, without questions.
+Infovac texts appear only where `scripts/fetch_patient_info.py` was run (not committed); English has links only.
+
 ## Live demo script (about 3 minutes, prototype answers)
 **Before going on stage:** run from `feature/frontend`:
 1. `npm ci --prefix frontend`

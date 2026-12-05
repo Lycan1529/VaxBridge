@@ -420,4 +420,66 @@ describe('patient explainer', () => {
     expect(screen.getByTestId('proto-label').closest('.handout')).not.toBeNull();
     expect(screen.getByTestId('proto-label')).toHaveTextContent('Nicht für die Patientenversorgung');
   });
+
+  it('opens the patient window: only the possible vaccine is highlighted; questions are answered from the sheet or refused with the fixed sentence; print keeps the conversation; QR holds a summary', async () => {
+    const open = vi.spyOn(window, 'open').mockImplementation(() => window); // jsdom has no second window
+    const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
+      if (url.endsWith('api/explain/status')) return new Response(JSON.stringify({ enabled: true }));
+      const body = JSON.parse(String(init!.body));
+      expect(body.context).toMatch(/Grippe/);
+      expect(body.lang).toBe('de');
+      return new Response(JSON.stringify(body.question.includes('kostet')
+        ? { ok: true, answerable: true, answer: 'Sie bezahlen die Grippeimpfung selbst.' }
+        : { ok: true, answerable: false, answer: '' }));
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    try {
+      gskExample();
+      recordAll();
+      fireEvent.click(screen.getByRole('tab', { name: 'Patienten-Info' }));
+      fireEvent.click(screen.getByTestId('open-patient-window'));
+      expect(open).toHaveBeenCalledOnce();
+      const sheet = within(screen.getByTestId('patient-sheet'));
+      expect(sheet.getByTestId('possible-influenza')).toHaveTextContent(/Kosten: bezahlen Sie selbst/);
+      expect(sheet.getByTestId('possible-influenza')).toHaveTextContent(/Grippesaison.*Die Saison \(Herbst\/Winter\) ist jetzt/);
+      expect(sheet.queryByTestId('possible-zoster')).toBeNull();
+      expect(sheet.getByTestId('others')).toHaveTextContent(/Herpes Zoster/);
+      expect(sheet.getByTestId('together')).toHaveTextContent('Heute ist nur eine Impfung möglich.');
+      expect(sheet.getByTestId('no-advice')).toHaveTextContent(/empfiehlt keine bestimmte Impfung/);
+      await waitFor(() => expect(document.querySelector('[data-testid="qr"] svg')).not.toBeNull());
+
+      const input = await waitFor(() => { const i = sheet.getByLabelText('Ihre Frage'); expect(i).toBeEnabled(); return i; });
+      fireEvent.change(input, { target: { value: 'Was kostet es?' } });
+      fireEvent.click(sheet.getByRole('button', { name: 'Fragen' }));
+      await waitFor(() => expect(sheet.getByTestId('transcript')).toHaveTextContent('Sie bezahlen die Grippeimpfung selbst.'));
+      fireEvent.change(sheet.getByLabelText('Ihre Frage'), { target: { value: 'Welche Impfung soll ich nehmen?' } });
+      fireEvent.click(sheet.getByRole('button', { name: 'Fragen' }));
+      await waitFor(() => expect(sheet.getByTestId('refusal')).toHaveTextContent(/nicht genügend verlässliche Daten.*Sicherheit und der Transparenz.*Ärztin oder Ihren Arzt/));
+
+      fireEvent.click(sheet.getByRole('button', { name: 'Gespräch beenden' }));
+      expect(sheet.queryByLabelText('Ihre Frage')).toBeNull();
+      expect(sheet.getByRole('status')).toHaveTextContent(/drucken/);
+      // the transcript is part of the printed sheet (not marked no-print)
+      expect(sheet.getByTestId('transcript').closest('.no-print')).toBeNull();
+      const print = vi.spyOn(window, 'print').mockImplementation(() => {});
+      fireEvent.click(sheet.getByRole('button', { name: 'Ganze Erklärung drucken' }));
+      expect(print).toHaveBeenCalledOnce();
+    } finally {
+      open.mockRestore();
+      vi.unstubAllGlobals();
+      document.querySelectorAll('.patient-window-root').forEach(n => n.remove());
+    }
+  });
+
+  it('shows the sheet in the page when the browser blocks the second window', () => {
+    const open = vi.spyOn(window, 'open').mockImplementation(() => null);
+    try {
+      gskExample();
+      recordAll();
+      fireEvent.click(screen.getByRole('tab', { name: 'Patienten-Info' }));
+      fireEvent.click(screen.getByTestId('open-patient-window'));
+      expect(screen.getByText(/Fenster wurde blockiert/)).toBeInTheDocument();
+      expect(screen.getByTestId('patient-sheet').closest('.patient-inline')).not.toBeNull();
+    } finally { open.mockRestore(); }
+  });
 });
