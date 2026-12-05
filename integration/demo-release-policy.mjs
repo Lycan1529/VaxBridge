@@ -43,7 +43,7 @@ export function createControlledPatientQa({scope,catalogue,invoke,authorise=()=>
   if(c.personalised!==false||c.content_review!=='reviewed_education'||c.language_review?.[r.language]!=='reviewed'||!isText(c.wording?.[r.language])||c.permissions?.local_display!==true||c.permissions?.external_processing!==true||!r.vaccines.includes(c.vaccine)||c.topic!==r.topic)return false;
   if(c.product_ref&&c.product_ref!==r.product_ref)return false;
   if(c.product_refs!==undefined&&(!Array.isArray(c.product_refs)||!c.product_refs.length||c.product_refs.some(p=>!isText(p))||!c.product_refs.includes(r.product_ref)))return false;
-  if(c.population!==undefined){const min=c.population?.min_age_exclusive,age=r.population_age_years;if(!Number.isInteger(min)||min<0||min>130||!Number.isInteger(age)||age<0||age>130||age<=min)return false;}
+  if(c.population!==undefined){const min=c.population?.min_age_exclusive,max=c.population?.max_age_inclusive,age=r.population_age_years;if(!Number.isInteger(min)||min<0||min>130||!Number.isInteger(age)||age<0||age>130||age<=min||(max!==undefined&&(!Number.isInteger(max)||max<=min||max>130||age>max)))return false;}
   const day=r.insurance_service_date;
   if(c.topic==='insurance_process'&&(!isoDay(day)||!isoDay(c.effective_from)))return false;
   if(c.effective_from!==undefined&&c.effective_from!==null&&(!isoDay(c.effective_from)||!isoDay(day)||day<c.effective_from))return false;

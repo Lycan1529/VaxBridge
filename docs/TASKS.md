@@ -59,3 +59,6 @@ Latest team-lead decision retains ClaudeQ&A,superseding blanketshutdown. Owned r
 
 ## Task09C catalogue handoff
 Eight-category private review coverage prepared: 22 disabled candidates / 24 topic slots, two explicit side-effect gaps. New stable PE-CV-07 and PE-RS-09; existing Task09/09B IDs preserved. No activation, frontend edits or provider calls. Product/edition, language, permission and independent acceptance blockers remain; see qa/TASK09C_EDUCATION_CATALOGUE.md.
+
+## Task09D education gap handoff
+Complete product-specific FI API representations retrieved/hashed for six products; five supplied candidates reconciled into27disabled private claims. Revaxis/MenQuadfi researched separately; publication precision, current-status/availability uncertainty and PDF transport blockage explicit. Maximum-age scope guard added to existing helper. Actual reviews/permissions and integrated acceptance still block activation. See qa/TASK09D_EDUCATION_GAPS.md.

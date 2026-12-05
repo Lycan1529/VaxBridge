@@ -23,7 +23,7 @@ export interface ControlledCitation {
  supported_claim_ids:string[];roles:string[];effective_from?:string|null;effective_until?:string|null;
 }
 export interface ControlledClaim {
- claim_id:string;vaccine:string;topic:'disease'|'benefits'|'side_effects'|'insurance_process';product_ref:string|null;product_refs?:string[];population?:{min_age_exclusive:number};
+ claim_id:string;vaccine:string;topic:'disease'|'benefits'|'side_effects'|'insurance_process';product_ref:string|null;product_refs?:string[];population?:{min_age_exclusive:number;max_age_inclusive?:number};
  personalised:false;content_review:'reviewed_education';citation_ids:string[];
  wording:Partial<Record<'de'|'fr'|'en'|'it',string>>;language_review:Partial<Record<'de'|'fr'|'en'|'it',string>>;
  permissions:{local_display:boolean;external_processing:boolean;print?:boolean;qr?:boolean};effective_from?:string|null;effective_until?:string|null;
