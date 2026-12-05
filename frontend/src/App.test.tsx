@@ -58,7 +58,8 @@ describe('counter assistant (prototype: rules approved for prototype testing by 
     recordAll();
     const de = verdicts();
     for (const [l, lang] of [['FR', 'fr'], ['EN', 'en'], ['IT', 'it']] as const) {
-      fireEvent.click(screen.getByRole('button', { name: l }));
+      fireEvent.click(screen.getByRole('button', { name: /^(Sprache|Langue|Language|Lingua):/ }));
+      fireEvent.click(screen.getByRole('menuitemradio', { name: { FR: 'Français', EN: 'English', IT: 'Italiano' }[l] }));
       expect(document.documentElement.lang).toBe(lang);
       expect(verdicts()).toEqual(de);
     }

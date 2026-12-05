@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react';
 import { CANTONS } from './integration/engine';
 import type { Lang } from './integration/types';
-import { LANGS, UI_TEXT } from './i18n/ui';
+import { UI_TEXT } from './i18n/ui';
 import { defaultSettings, emptyBooklet, emptyPatient, withLinkedHistory, type BookletState, type Patient, type ReviewEntry, type Settings } from './state';
 import { Counter, useAssessment } from './features/counter/Counter';
 import { Booklet } from './features/booklet/Booklet';
 import { Explainer } from './features/explainer/Explainer';
 import { Icon, type IconName } from './components/Icon';
+import { LangMenu } from './components/LangMenu';
+import { DateField } from './components/DateField';
 
 type Tab = 'counter' | 'booklet' | 'explainer';
 
@@ -56,7 +58,7 @@ export function App() {
 
   return <div className="app">
     <nav className="rail no-print" aria-label="Module">
-      <div className="mark" aria-hidden="true"><span /></div>
+      <div className="mark" aria-hidden="true">IK</div>
       <div role="tablist" aria-orientation="vertical">
         {tabs.map(x => <button key={x.id} type="button" role="tab" aria-selected={tab === x.id} id={`tab-${x.id}`}
           aria-controls={`panel-${x.id}`} onClick={() => setTab(x.id)}><Icon name={x.icon} size={24} /><span>{x.label}</span></button>)}
@@ -80,11 +82,9 @@ export function App() {
             </select>
           </label>
           <label className="ctl"><span>{u.date}</span>
-            <input type="date" value={settings.date} required onChange={e => e.target.value && setSettings({ ...settings, date: e.target.value })} />
+            <DateField value={settings.date} required label={u.date} placeholder={u.datePlaceholder} onChange={d => d && setSettings({ ...settings, date: d })} />
           </label>
-          <div className="lang" role="group" aria-label={u.language}>
-            {LANGS.map(l => <button key={l.code} type="button" lang={l.code} aria-pressed={lang === l.code} onClick={() => setLang(l.code)}>{l.label}</button>)}
-          </div>
+          <LangMenu value={lang} onChange={setLang} label={u.language} />
         </div>
       </header>
       <main><div id={`panel-${tab}`} role="tabpanel" aria-labelledby={`tab-${tab}`}>
@@ -102,7 +102,6 @@ export function App() {
 function Timer({ seconds, label, target, done }: { seconds: number; label: string; target: string; done: boolean }) {
   const over = seconds > 30;
   return <span className={`timer ${over ? 'over' : ''} ${done ? 'done' : ''}`} data-done={done} title={label} aria-label={`${label}: ${seconds} s (${target})`}>
-    <span className="timer-ring" aria-hidden="true" style={{ ['--p' as string]: `${Math.min(seconds, 30) / 30 * 360}deg` }} />
     <span className="timer-num">{seconds} s</span><span className="timer-target">{target}</span>
   </span>;
 }

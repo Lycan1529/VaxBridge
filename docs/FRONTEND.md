@@ -105,7 +105,7 @@ A 4000 px camera-size photo takes 3.5 s. In the browser tour with the stand-in A
 
 **Timer.** It starts at the first input for a person and stops, turning green with "fertig", once every selected vaccine has an answer (no open question, no "information missing"). It stays frozen until "Neue Person".
 
-**Look.** GSK-style orange (#f36633) on warm white with a dark side rail. Fonts are Bricolage Grotesque (headings) and Figtree (text), both bundled locally (OFL, no CDN). Large touch targets, and one result card per vaccine coloured by verdict.
+**Look (06.12.2026 redesign: official clinical document).** Neutral ink greys on white, one navy accent (#173a63) for actions and selection, GSK orange only in the small brand mark. IBM Plex Sans for text and IBM Plex Mono for dates, figures and source references, bundled locally (OFL, no CDN). 4px spacing grid, radius 4–8, hairlines instead of shadows, no animation. Result cards are white with a coloured status bar on the left. Language is a menu with flags at the top right; dates are typed and shown as numbers only (DD.MM.YYYY).
 
 ## P0 safety correction (04.12.2026) — supersedes the verdict behaviour described below
 Follows Codex's independent review (PR #4) and the team lead's P0 instruction. Optional features are paused.
@@ -157,7 +157,7 @@ Checked against two public design checklists: unslop by Damir Sokolovsky (CC BY 
 - Status tags are quiet outlines. Colour is kept only for those that need attention.
 - No coloured glow under the scan button. "Booklet available: yes" is no longer red, which is kept for pregnancy and immunodeficiency.
 - Template middle dots removed from copy. The footer no longer says "nothing leaves the device", which stopped being true once photos go to Claude.
-- The empty counter shows one quiet figure, `Query` from hairline (MIT, https://github.com/lucasmarkes/hairline, pinned at 0.5.1, no dependencies), instead of an icon.
+- The hairline `Query` figure in the empty counter was removed in the 06.12.2026 redesign (it read as too playful for a clinical tool); the dependency is gone.
 - Each card shows the canton's own conditions in the "allowed in this canton" row, under "Check before vaccinating", instead of folded under Notes. For Zurich they include contraindications and autoimmune disease, which the app does not ask about. The text comes from the source data and is in English only.
 - Astryx (Meta's design system) was reviewed but not adopted: replacing the components the day before the demo is too large a change.
 

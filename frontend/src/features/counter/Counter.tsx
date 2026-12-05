@@ -8,7 +8,6 @@ import { fill, RISK_FACTORS, UI_TEXT } from '../../i18n/ui';
 import { parseQuick } from './quickInput';
 import { contextInput, type Patient, type Settings } from '../../state';
 import { ResultCard } from './ResultCard';
-import { Query } from '@lucasmarkes/hairline/react';
 import { needsReview } from '../booklet/review';
 
 /** Answers for the selected vaccines (prototype mode: rules approved for prototype testing by GSK). */
@@ -141,7 +140,7 @@ export function Counter({ lang, patient, settings, results, onChange, onSettings
           <button type="button" className="link" onClick={() => onChange({ ...patient, history: null, historyName: null, historyLink: null, birthDate: null })}>{u.remove}</button>
         </div>}
 
-        {!results && <div className="empty"><Query className="empty-figure" aria-hidden="true" intensity={0.4} /><p>{u.emptyHint}</p></div>}
+        {!results && <div className="empty"><p>{u.emptyHint}</p></div>}
         {results && !results.ok && <div className="alert" role="status">{v1AgeText(u, results.reason)}</div>}
         {results && results.ok && <>
           {extra.length > 0 && <div className="questions" role="group" aria-label={u.openQuestions}>

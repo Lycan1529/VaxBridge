@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { DEMO_BOOKLETS, KNOWN_PRODUCT_NAMES, swissDate } from '../../integration/engine';
+import { DateField, parseSwissDate, toSwiss } from '../../components/DateField';
 import type { BookletEntry, Lang } from '../../integration/types';
 import { extractionRecord } from '../../integration/v1';
 import { fill, UI_TEXT } from '../../i18n/ui';
@@ -16,7 +17,9 @@ const FLAG_TEXT: Record<Flag, 'flagConfirmed' | 'flagRejected' | 'flagCorrected'
 };
 const PAGES = ['dtp', 'influenza', 'tbe', 'mmr', 'other'] as const;
 const VERIFIED = ['stamp', 'signature', 'none', 'patient_report', 'copied'] as const;
-const DATE_RE = /^\d{4}(-\d{2}-\d{2})?$/;
+/** A booklet date typed as numbers: DD.MM.YYYY, or the year alone (YYYY). Returns the stored form (ISO or year). */
+const entryDate = (text: string): string | null => (/^\d{4}$/.test(text.trim()) ? text.trim() : parseSwissDate(text));
+const shownDate = (stored: string) => (/^\d{4}$/.test(stored) ? stored : toSwiss(stored));
 
 /**
  * Booklet review. This tab only TRANSCRIBES and lets the pharmacist confirm, correct or reject each line.
@@ -157,7 +160,7 @@ export function Booklet({ lang, booklet, settings, onChange, onUpdate, onCanton,
         </select>
       </label>
       <label className="ctl"><span>{u.birthDate}</span>
-        <input type="date" value={booklet.birthDate} onChange={e => onChange({ ...booklet, birthDate: e.target.value })} />
+        <DateField value={booklet.birthDate} label={u.birthDate} placeholder={u.datePlaceholder} onChange={d => onChange({ ...booklet, birthDate: d })} />
       </label>
       <label className={`ctl${askInitials && !reviewer ? ' ask' : ''}`}><span>{u.reviewer}</span>
         <input ref={reviewerInput} value={settings.reviewer} maxLength={12} placeholder={u.reviewerPlaceholder} autoComplete="off" onChange={e => onReviewer(e.target.value)} />
@@ -221,17 +224,17 @@ function EntryRow({ e, all, lang, reviewer, onNeedReviewer, onConfirm, onReject,
 }) {
   const u = UI_TEXT[lang];
   const [editing, setEditing] = useState(false);
-  const [date, setDate] = useState(e.date);
+  const [date, setDate] = useState(shownDate(e.date));
   const [product, setProduct] = useState(e.product);
   const [verified, setVerified] = useState<BookletEntry['verified'] | ''>(e.verified ?? '');
   const flags = flagsFor(e, all);
   const hit = recognised(e);
   const pending = needsReview(e);
-  const validEdit = DATE_RE.test(date) && product.trim().length > 0;
+  const validEdit = !!entryDate(date) && product.trim().length > 0;
   const can = !!reviewer;
   const signed = (f: () => void) => () => (can ? f() : onNeedReviewer());
   return <tr className={pending ? 'needs-review' : e.review === 'rejected' ? 'unreadable' : ''} data-review={e.review}>
-    <td>{editing ? <input aria-label={u.entryDate} value={date} placeholder="YYYY-MM-DD" onChange={x => setDate(x.target.value)} /> : (swissDate(e.date) || '—')}</td>
+    <td>{editing ? <input aria-label={u.entryDate} className="datefield" inputMode="numeric" value={date} placeholder={u.datePlaceholder} onChange={x => setDate(x.target.value)} /> : (swissDate(e.date) || '—')}</td>
     <td>{editing
       ? <input aria-label={u.entryProduct} list="known-products" value={product} onChange={x => setProduct(x.target.value)} />
       : <>{e.legible === false ? '—' : e.product || '—'}{hit && <div className="sub">{u.recognisedAs} {hit.product.antigens.join(' + ')}</div>}</>}</td>
@@ -244,7 +247,7 @@ function EntryRow({ e, all, lang, reviewer, onNeedReviewer, onConfirm, onReject,
       {pending && e.second && <SecondBadge c={e.second} lang={lang} />}</td>
     <td className="actions">
       {editing ? <>
-        <button type="button" disabled={!validEdit} onClick={signed(() => { onCorrect({ date, product: product.trim(), verified: verified || undefined }); setEditing(false); })}>{u.save}</button>
+        <button type="button" disabled={!validEdit} onClick={signed(() => { onCorrect({ date: entryDate(date)!, product: product.trim(), verified: verified || undefined }); setEditing(false); })}>{u.save}</button>
         <button type="button" onClick={() => { setDate(e.date); setProduct(e.product); setVerified(e.verified ?? ''); setEditing(false); }}>{u.cancel}</button>
       </> : <>
         {pending && e.legible !== false && <button type="button" className="act-main" onClick={signed(onConfirm)}>{u.confirm}</button>}
@@ -286,17 +289,17 @@ function AddEntry({ lang, onAdd, reviewer, onNeedReviewer }: { lang: Lang; onAdd
   const [product, setProduct] = useState('');
   const [page, setPage] = useState<string>('other');
   const [verified, setVerified] = useState<BookletEntry['verified']>('stamp');
-  const valid = DATE_RE.test(date) && product.trim().length > 0;
+  const valid = !!entryDate(date) && product.trim().length > 0;
   return <form className="add-entry" onSubmit={ev => {
     ev.preventDefault();
     if (!valid) return;
     if (!reviewer) { onNeedReviewer(); return; }
-    onAdd({ date, product: product.trim(), raw: product.trim(), page, verified });
+    onAdd({ date: entryDate(date)!, product: product.trim(), raw: product.trim(), page, verified });
     setDate(''); setProduct('');
   }}>
     <datalist id="known-products">{KNOWN_PRODUCT_NAMES.map(n => <option key={n} value={n} />)}</datalist>
     <strong>{u.addEntry}</strong>
-    <label><span>{u.entryDate}</span><input value={date} placeholder="YYYY-MM-DD / YYYY" onChange={e => setDate(e.target.value)} /></label>
+    <label><span>{u.entryDate}</span><input className="datefield" inputMode="numeric" value={date} placeholder={`${u.datePlaceholder} / ${u.datePlaceholder.slice(-4)}`} onChange={e => setDate(e.target.value)} /></label>
     <label><span>{u.entryProduct}</span><input list="known-products" value={product} onChange={e => setProduct(e.target.value)} /></label>
     <label><span>{u.entryPage}</span><select value={page} onChange={e => setPage(e.target.value)}>{PAGES.map(p => <option key={p} value={p}>{u.pageOpt[p]}</option>)}</select></label>
     <label><span>{u.entryVerified}</span><select value={verified} onChange={e => setVerified(e.target.value as BookletEntry['verified'])}>{VERIFIED.map(v => <option key={v} value={v}>{u.verifiedOpt[v]}</option>)}</select></label>

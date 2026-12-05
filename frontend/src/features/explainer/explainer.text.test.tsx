@@ -38,14 +38,14 @@ describe('patient explainer with fetched Infovac texts', () => {
     expect(within(handout).getByRole('link', { name: 'infovac.ch/de/grippe' })).toHaveAttribute('href', 'https://www.infovac.ch/de/grippe');
     expect(within(handout).getByRole('link', { name: 'swissmedicinfo.ch' })).toBeInTheDocument();
 
-    fireEvent.click(within(screen.getByRole('group', { name: 'Sprache der Information' })).getByRole('button', { name: 'IT' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Sprache der Information:/ })); fireEvent.click(screen.getByRole('menuitemradio', { name: 'Italiano' }));
     expect(within(handout).getByText('Krankheitstext it')).toBeInTheDocument();
     expect(within(handout).queryByText('Krankheitstext de')).toBeNull();
   });
 
   it('writes no English text of its own: English shows the DE/FR/IT links only', () => {
     openExplainer();
-    fireEvent.click(within(screen.getByRole('group', { name: 'Sprache der Information' })).getByRole('button', { name: 'EN' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Sprache der Information:/ })); fireEvent.click(screen.getByRole('menuitemradio', { name: 'English' }));
     const handout = document.querySelector<HTMLElement>('.handout')!;
     expect(within(handout).queryByText(/Krankheitstext/)).toBeNull();
     expect(within(handout).getByText(/German, French and Italian only/)).toBeInTheDocument();

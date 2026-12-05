@@ -3,7 +3,8 @@ import { CANTONS, swissDate, t } from '../../integration/engine';
 import type { Lang } from '../../integration/types';
 import type { ProtoOutcome } from '../../integration/v1';
 import { Icon } from '../../components/Icon';
-import { fill, LANGS, PATIENT_VERDICT, UI_TEXT } from '../../i18n/ui';
+import { fill, PATIENT_VERDICT, UI_TEXT } from '../../i18n/ui';
+import { LangMenu } from '../../components/LangMenu';
 import type { Settings } from '../../state';
 import { INFOVAC_PAGES, isInfoLang, PATIENT_INFO, SWISSMEDICINFO_URL, type InfoPage } from './patientInfo';
 import { Paragraphs } from './Paragraphs';
@@ -57,10 +58,7 @@ export function Explainer({ uiLang, results, settings }: { uiLang: Lang; results
 
   return <section className="pane explainer" aria-labelledby="explainer-title">
     <div className="input-row no-print">
-      <div className="lang" role="group" aria-label={u.explainerLang}>
-        <span>{u.explainerLang}</span>
-        {LANGS.map(l => <button key={l.code} type="button" aria-pressed={lang === l.code} onClick={() => setLang(l.code)}>{l.label}</button>)}
-      </div>
+      <div className="ctl-inline"><span>{u.explainerLang}</span><LangMenu value={lang} onChange={setLang} label={u.explainerLang} /></div>
       <button type="button" onClick={() => window.print()}><Icon name="print" size={20} /> {u.print}</button>
       <button type="button" className="primary" data-testid="open-patient-window" onClick={openWindow}>{PATIENT_TEXT[uiLang].open}</button>
     </div>

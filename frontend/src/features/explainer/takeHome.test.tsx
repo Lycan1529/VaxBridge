@@ -43,7 +43,8 @@ describe('take-home link (QR code)', () => {
     expect(screen.queryByTestId('qr')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Als PDF speichern' }));
     expect(print).toHaveBeenCalledOnce();
-    fireEvent.click(screen.getByRole('button', { name: 'EN' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Language/ }));
+    fireEvent.click(screen.getByRole('menuitemradio', { name: 'English' }));
     expect(screen.getByRole('button', { name: 'Save as PDF' })).toBeInTheDocument();
     print.mockRestore();
   });

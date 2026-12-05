@@ -9,7 +9,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import QRCode from 'qrcode';
 import type { Lang } from '../../integration/types';
-import { LANGS } from '../../i18n/ui';
+import { LangMenu } from '../../components/LangMenu';
 import { swissDate } from '../../integration/engine';
 import { ask, askAvailable } from './askClient';
 import { Paragraphs } from './Paragraphs';
@@ -103,13 +103,11 @@ export function PatientSheet({ sheet, lang, setLang, talk, setTalk, onPrint, onC
 
   return <article className="patient-sheet" lang={lang} data-testid="patient-sheet">
     <div className="pw-bar no-print">
-      <div className="lang" role="group" aria-label="Language">
-        {LANGS.map(l => <button key={l.code} type="button" aria-pressed={lang === l.code} onClick={() => setLang(l.code)}>{l.label}</button>)}
-      </div>
       <span className="pw-bar-end">
         <button type="button" className="primary" onClick={onPrint}>{takeHome ? p.savePdf : p.print}</button>
         {onClose && <button type="button" onClick={onClose}>{p.close}</button>}
       </span>
+      <LangMenu value={lang} onChange={setLang} label="Language / Sprache / Langue / Lingua" />
     </div>
 
     {takeHome && <p className="hint no-print">{p.takeHomeNote}</p>}
