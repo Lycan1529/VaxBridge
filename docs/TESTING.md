@@ -112,3 +112,11 @@ TDD red-to-green executed;14Node review/handoff tests pass,344Python regressions
 
 ## Controlled Q&A components
 12new TDDcomponent tests withsyntheticprovider pass;combinedrelease/timeline/conversation30tests pass. Tests verify approvedclaim-only rendering,source-role/claimbinding,egressminimisation,permissions,scope,locale/product/policydate,timeout,cancellationandconcurrency. No actualprovider,clinicalapproval,integratedendpoint/UIorFenrirCVacceptance claimed. BlanketQ&Aoff is superseded;optionaloperatorshutdown test remains valid as a control.
+
+Task09C: release/conversation/timeline Node suite 33 passed; eight-category/four-locale synthetic coverage and 96 pending private catalogue selections (all abstained; zero provider calls). Full collected Python suite, 12 schema checks and privacy scan passed. No medical/language approval or frontend acceptance inferred; CV/RT ledgers unchanged. See qa/TASK09C_EDUCATION_CATALOGUE.md.
+
+Task09D: maximum-age regression observed red then green; release/conversation/timeline suite34passed;108private candidate/locale selections abstained with zero provider calls. Python suite,12schemas/privacy/diff checks passed. Complete raw FI API hashes remain distinct from unavailable PDF hashes. No medical/language approval, catalogue activation or integrated acceptance inferred; see qa/TASK09D_EDUCATION_GAPS.md.
+
+Expanded booklet dataset:28raw image checksums/sizes verified;40private source-transcribed records structurally validated;9proposed holdout images uninspected by Codex;14existing timeline tests passed. This is inventory/engineering verification, not expanded extraction or source-region visual acceptance. Fenrir allocation/prior-exposure acknowledgements and second-reader review pending; see qa/EXPANDED_BOOKLET_DATASET.md.
+
+Booklet performance:9synthetic timing/control tests passed; release/conversation/timeline/performance suite43passed. Actual iPad/Safari single/multi benchmark, compression-legibility comparison, provider parallelism and independent accuracy remain NOT RUN; private ledger contains no invented metrics. See qa/BOOKLET_PERFORMANCE.md.
