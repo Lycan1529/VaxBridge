@@ -198,10 +198,14 @@ view is used, with a note.
   nothing is stored or logged (the server logs failures by error code only).
 - **Print** prints the whole explanation, including every question and answer. **End conversation** stops further
   questions.
-- **QR code** ("Zum Mitnehmen"): the summary itself is inside the code as plain text (possible vaccines, timing,
-  "two on one day", the no-recommendation note, and the questions and answers while they fit in ~1100 characters).
-  There is no web address and nothing is hosted (no storage, no deployment). Some phone cameras show text codes only
-  with a QR app.
+- **QR code** ("Zum Mitnehmen") holds a **link to a take-home page on the laptop** (`…/#mitnehmen=…`). The page
+  shows the whole explanation (rebuilt from codes in the link, with the Infovac texts and word list) plus the
+  conversation, and a **Save as PDF** button (on iPhone: Print → Save to Files / Share). The data sits after `#`,
+  which browsers never send to a server: the laptop serves only the app and stores nothing. Questions that would make
+  the code too big are left out (they are on the printout). Limits: the phone must be on the same Wi-Fi as the laptop;
+  the app must be opened via the laptop's network address, not `localhost`; scan with the phone's camera app, not the
+  Google app (which sent the earlier plain-text summary to Google); the link stays in the phone's browser history.
+  A public host would need team approval (deployment, Infovac rights).
 
 Switching: on with `CLAUDE_VERIFY=on` (same credentials and model as the cross-check); `CLAUDE_EXPLAIN=off` turns
 questions off while keeping the cross-check. Without the laptop server the window still works, without questions.

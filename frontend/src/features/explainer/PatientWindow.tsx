@@ -14,7 +14,8 @@ import { swissDate } from '../../integration/engine';
 import { ask, askAvailable } from './askClient';
 import { Paragraphs } from './Paragraphs';
 import { PATIENT_TEXT } from './patientText';
-import { citeText, qrText, sheetText, type QA, type Sheet, type SheetItem } from './sheet';
+import { buildSheet, citeText, sheetText, type QA, type Sheet, type SheetItem } from './sheet';
+import { readTakeHome, takeHomeLink } from './takeHome';
 
 const ext = { target: '_blank', rel: 'noreferrer noopener' } as const;
 
@@ -57,9 +58,11 @@ export function PatientPortal({ target, children }: { target: HTMLElement; child
 
 export interface Talk { qa: QA[]; ended: boolean }
 
-export function PatientSheet({ sheet, lang, setLang, talk, setTalk, onPrint, onClose }: {
+export function PatientSheet({ sheet, lang, setLang, talk, setTalk, onPrint, onClose, takeHome = false }: {
   sheet: Sheet; lang: Lang; setLang: (l: Lang) => void;
   talk: Talk; setTalk: (f: (t: Talk) => Talk) => void; onPrint: () => void; onClose?: () => void;
+  /** the page opened from the QR code on the patient's phone: read-only, no questions, no QR */
+  takeHome?: boolean;
 }) {
   const p = PATIENT_TEXT[lang];
   const [chatOn, setChatOn] = useState<boolean | null>(null);
@@ -70,15 +73,16 @@ export function PatientSheet({ sheet, lang, setLang, talk, setTalk, onPrint, onC
   const context = useMemo(() => sheetText(sheet), [sheet]);
   const live = useRef(true);
 
-  useEffect(() => { live.current = true; askAvailable().then(on => live.current && setChatOn(on)); return () => { live.current = false; }; }, []);
+  useEffect(() => { if (takeHome) return; live.current = true; askAvailable().then(on => live.current && setChatOn(on)); return () => { live.current = false; }; }, [takeHome]);
   useEffect(() => {
-    const q = qrText(sheet, talk.qa);
+    if (takeHome) return;
+    const link = takeHomeLink(sheet, talk.qa);
     let on = true;
-    QRCode.toString(q.text, { type: 'svg', errorCorrectionLevel: 'L', margin: 1 })
-      .then(svg => on && setQr({ svg, complete: q.complete }))
+    QRCode.toString(link.url, { type: 'svg', errorCorrectionLevel: 'L', margin: 1 })
+      .then(svg => on && setQr({ svg, complete: link.complete }))
       .catch(() => on && setQr(null));
     return () => { on = false; };
-  }, [sheet, talk.qa]);
+  }, [sheet, talk.qa, takeHome]);
 
   // no <form>: a native form submit would reload the window (seen on iPad Safari) and wipe the conversation
   async function submit() {
@@ -103,11 +107,12 @@ export function PatientSheet({ sheet, lang, setLang, talk, setTalk, onPrint, onC
         {LANGS.map(l => <button key={l.code} type="button" aria-pressed={lang === l.code} onClick={() => setLang(l.code)}>{l.label}</button>)}
       </div>
       <span className="pw-bar-end">
-        <button type="button" className="primary" onClick={onPrint}>{p.print}</button>
+        <button type="button" className="primary" onClick={onPrint}>{takeHome ? p.savePdf : p.print}</button>
         {onClose && <button type="button" onClick={onClose}>{p.close}</button>}
       </span>
     </div>
 
+    {takeHome && <p className="hint no-print">{p.takeHomeNote}</p>}
     <h1>{p.windowTitle}</h1>
     <p className="pw-meta">{swissDate(sheet.date)}</p>
     <p className="pw-intro">{p.intro}</p>
@@ -143,7 +148,7 @@ export function PatientSheet({ sheet, lang, setLang, talk, setTalk, onPrint, onC
           <p className="a"><strong>{p.answer}:</strong> {x.answered ? x.a : <span data-testid="refusal">{p.refusal}</span>}</p>
         </li>)}
       </ol>}
-      {talk.ended
+      {takeHome ? null : talk.ended
         ? <p className="gate" role="status">{p.sessionEnded}</p>
         : chatOn === false
           ? <p className="gate no-print">{p.chatOff}</p>
@@ -159,13 +164,14 @@ export function PatientSheet({ sheet, lang, setLang, talk, setTalk, onPrint, onC
           </div>}
     </section>
 
-    <section className="pw-qr" data-testid="qr">
+    {!takeHome && <section className="pw-qr" data-testid="qr">
       <h2>{p.qrTitle}</h2>
       <div className="pw-qr-row">
         {qr && <div className="pw-qr-code" role="img" aria-label={p.qrTitle} dangerouslySetInnerHTML={{ __html: qr.svg }} />}
-        <div><p>{p.qrHint}</p>{qr && !qr.complete && <p className="hint">{p.qrTooLong}</p>}</div>
+        <div><p>{p.qrHint}</p>{qr && !qr.complete && <p className="hint">{p.qrTooLong}</p>}
+          {/^(localhost|127\.)/.test(location.hostname) && <p className="gate">{p.localOnly}</p>}</div>
       </div>
-    </section>
+    </section>}
   </article>;
 }
 
@@ -186,4 +192,19 @@ function Item({ item, lang }: { item: SheetItem; lang: Lang }) {
       </div>)
       : <p className="pw-src">{p.noInfoText} {item.links.map((l, i) => <span key={l}>{i ? ' · ' : ''}<a href={l} {...ext}>{l.replace(/^https:\/\/www\./, '')}</a></span>)}</p>}
   </section>;
+}
+
+/** The page the QR code opens on the patient's phone: the sheet rebuilt from the link, with "Save as PDF". */
+export function TakeHomePage({ hash }: { hash: string }) {
+  const read = useMemo(() => readTakeHome(hash), [hash]);
+  const [lang, setLang] = useState<Lang>(read?.lang ?? 'de');
+  const sheet = useMemo(() => read && buildSheet(
+    { ok: true, results: [...read.sheet.possible, ...read.sheet.others].map(i => ({ vaccine: i.vaccine, verdict: i.verdictCode, history: i.due ? { due: i.due } : null })),
+      questions: [], authorisation: null, together: read.sheet.together?.cite?.id ? { value: 'yes', code: 'TOGETHER_OK', cite: [read.sheet.together.cite.id] } : null } as never,
+    lang, read.sheet.date, read.sheet.canton), [read, lang]);
+  useEffect(() => { document.title = PATIENT_TEXT[lang].windowTitle; document.documentElement.lang = lang; }, [lang]);
+  if (!read || !sheet) return <p className="gate" role="alert">{PATIENT_TEXT.de.badLink} / {PATIENT_TEXT.en.badLink}</p>;
+  return <div className="take-home">
+    <PatientSheet sheet={sheet} lang={lang} setLang={setLang} talk={{ qa: read.qa, ended: true }} setTalk={() => {}} onPrint={() => window.print()} takeHome />
+  </div>;
 }

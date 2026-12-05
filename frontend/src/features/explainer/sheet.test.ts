@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildSheet, qrText, sheetText } from './sheet';
+import { buildSheet, sheetText } from './sheet';
 
 const item = (vaccine: string, verdict: string, due: string | null = null) => ({ vaccine, verdict, history: due ? { due } : null }) as never;
 const outcome = (results: unknown[], together: unknown = { value: 'yes', code: 'TOGETHER_OK', cite: ['coadmin'] }) =>
@@ -17,15 +17,5 @@ describe('patient sheet', () => {
     const text = sheetText(s);
     expect(text).toMatch(/does not recommend any particular vaccine/);
     expect(text).toMatch(/Source: /);
-  });
-
-  it('keeps the QR summary short and leaves out questions that do not fit', () => {
-    const s = buildSheet(outcome([item('influenza', 'GIVE_SELFPAY')], null), 'de', '2027-01-15', 'ZH');
-    const short = qrText(s, [{ q: 'Was kostet es?', a: 'Selbst bezahlen.', answered: true }, { q: 'Welche?', a: '', answered: false }]);
-    expect(short.complete).toBe(true);
-    expect(short.text).toMatch(/Frage: Welche\?\nAntwort: Diese Frage kann nicht beantwortet werden/);
-    const long = qrText(s, Array.from({ length: 20 }, () => ({ q: 'x'.repeat(100), a: 'y'.repeat(200), answered: true })));
-    expect(long.complete).toBe(false);
-    expect(long.text.length).toBeLessThanOrEqual(1100);
   });
 });

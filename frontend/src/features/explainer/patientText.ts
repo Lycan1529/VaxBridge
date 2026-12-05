@@ -16,7 +16,7 @@ export interface PatientText {
   glossaryTitle: string; glossary: [string, string][];
   chatTitle: string; chatHint: string; chatPlaceholder: string; ask: string; asking: string; chatOff: string; chatFailed: string;
   you: string; answer: string; refusal: string;
-  print: string; qrTitle: string; qrHint: string; qrTooLong: string;
+  print: string; qrTitle: string; qrHint: string; qrTooLong: string; savePdf: string; takeHomeNote: string; badLink: string; localOnly: string;
   source: string; endSession: string; sessionEnded: string;
 }
 
@@ -47,7 +47,7 @@ export const PATIENT_TEXT: Record<Lang, PatientText> = {
     chatPlaceholder: 'Ihre Frage', ask: 'Fragen', asking: 'Antwort wird gesucht …', chatOff: 'Fragen sind auf diesem Gerät gerade nicht möglich. Bitte fragen Sie die Apothekerin oder den Apotheker.', chatFailed: 'Die Frage konnte nicht beantwortet werden. Bitte nochmals versuchen oder die Apothekerin / den Apotheker fragen.',
     you: 'Frage', answer: 'Antwort',
     refusal: 'Diese Frage kann nicht beantwortet werden: Es gibt dafür nicht genügend verlässliche Daten, oder es lässt sich keine sichere Aussage zu Impfungen machen. Das dient Ihrer Sicherheit und der Transparenz. Bitte wenden Sie sich an Ihre Ärztin oder Ihren Arzt.',
-    print: 'Ganze Erklärung drucken', qrTitle: 'Zum Mitnehmen', qrHint: 'Mit der Handy-Kamera scannen: Die Zusammenfassung erscheint als Text und kann gespeichert werden. Sie wird nirgends gespeichert, sie steckt im Code selbst.', qrTooLong: 'Die Fragen und Antworten stehen auf dem gedruckten Blatt.',
+    print: 'Ganze Erklärung drucken', qrTitle: 'Zum Mitnehmen', qrHint: 'Mit der Handy-Kamera scannen (nicht mit der Google-App): Es öffnet sich eine Seite mit dieser Erklärung, die Sie als PDF speichern können. Ihre Angaben stecken nur im Link selbst und werden nirgends gespeichert. Das Handy muss im selben WLAN sein wie dieser Computer.', savePdf: 'Als PDF speichern', takeHomeNote: 'Tippen Sie auf «Als PDF speichern» und wählen Sie dann «Sichern in Dateien» oder «Teilen».', badLink: 'Dieser Link ist ungültig oder unvollständig.', localOnly: 'Hinweis: Diese Seite läuft unter «localhost». Öffnen Sie sie über die Netzwerk-Adresse des Computers, sonst funktioniert der QR-Code auf dem Handy nicht.', qrTooLong: 'Die Fragen und Antworten stehen auf dem gedruckten Blatt.',
     source: 'Quelle', endSession: 'Gespräch beenden', sessionEnded: 'Gespräch beendet. Sie können die Erklärung jetzt drucken.',
   },
   fr: {
@@ -76,7 +76,7 @@ export const PATIENT_TEXT: Record<Lang, PatientText> = {
     chatPlaceholder: 'Votre question', ask: 'Demander', asking: 'Recherche de la réponse …', chatOff: 'Les questions ne sont pas possibles sur cet appareil pour le moment. Demandez au pharmacien ou à la pharmacienne.', chatFailed: 'La question n’a pas pu être traitée. Réessayez ou demandez au pharmacien / à la pharmacienne.',
     you: 'Question', answer: 'Réponse',
     refusal: 'Cette question ne peut pas recevoir de réponse : les données fiables sont insuffisantes, ou aucune conclusion sûre sur les vaccins n’est possible. C’est une mesure de sécurité et de transparence. Veuillez consulter votre médecin.',
-    print: 'Imprimer toute l’explication', qrTitle: 'À emporter', qrHint: 'Scannez avec l’appareil photo du téléphone : le résumé s’affiche en texte et peut être enregistré. Il n’est stocké nulle part, il est contenu dans le code lui-même.', qrTooLong: 'Les questions et réponses figurent sur la fiche imprimée.',
+    print: 'Imprimer toute l’explication', qrTitle: 'À emporter', qrHint: 'Scannez avec l’appareil photo du téléphone (pas avec l’app Google) : une page s’ouvre avec cette explication, que vous pouvez enregistrer en PDF. Vos données se trouvent uniquement dans le lien et ne sont stockées nulle part. Le téléphone doit être sur le même Wi-Fi que cet ordinateur.', savePdf: 'Enregistrer en PDF', takeHomeNote: 'Touchez « Enregistrer en PDF », puis choisissez « Enregistrer dans Fichiers » ou « Partager ».', badLink: 'Ce lien n’est pas valide ou est incomplet.', localOnly: 'Remarque : cette page tourne sous « localhost ». Ouvrez-la via l’adresse réseau de l’ordinateur, sinon le code QR ne fonctionnera pas sur le téléphone.', qrTooLong: 'Les questions et réponses figurent sur la fiche imprimée.',
     source: 'Source', endSession: 'Terminer l’entretien', sessionEnded: 'Entretien terminé. Vous pouvez maintenant imprimer l’explication.',
   },
   en: {
@@ -105,7 +105,7 @@ export const PATIENT_TEXT: Record<Lang, PatientText> = {
     chatPlaceholder: 'Your question', ask: 'Ask', asking: 'Looking for the answer …', chatOff: 'Questions are not available on this device right now. Please ask the pharmacist.', chatFailed: 'The question could not be answered. Please try again or ask the pharmacist.',
     you: 'Question', answer: 'Answer',
     refusal: 'This question cannot be answered: there is not enough reliable data, or no reliable conclusion about vaccines can be drawn. This is to keep you safe and the information transparent. Please ask a doctor or physician.',
-    print: 'Print the full explanation', qrTitle: 'To take home', qrHint: 'Scan with your phone camera: the summary appears as text and can be saved. It is not stored anywhere; it is inside the code itself.', qrTooLong: 'The questions and answers are on the printed sheet.',
+    print: 'Print the full explanation', qrTitle: 'To take home', qrHint: 'Scan with the phone camera (not the Google app): a page opens with this explanation, which you can save as a PDF. Your details are only inside the link itself and are not stored anywhere. The phone must be on the same Wi-Fi as this computer.', savePdf: 'Save as PDF', takeHomeNote: 'Tap “Save as PDF”, then choose “Save to Files” or “Share”.', badLink: 'This link is not valid or is incomplete.', localOnly: 'Note: this page runs on “localhost”. Open it via the computer’s network address, otherwise the QR code will not work on the phone.', qrTooLong: 'The questions and answers are on the printed sheet.',
     source: 'Source', endSession: 'End conversation', sessionEnded: 'Conversation ended. You can print the explanation now.',
   },
   it: {
@@ -134,7 +134,7 @@ export const PATIENT_TEXT: Record<Lang, PatientText> = {
     chatPlaceholder: 'La sua domanda', ask: 'Chiedi', asking: 'Ricerca della risposta …', chatOff: 'Al momento le domande non sono possibili su questo dispositivo. Chieda alla farmacista o al farmacista.', chatFailed: 'Non è stato possibile rispondere. Riprovi o chieda alla farmacista / al farmacista.',
     you: 'Domanda', answer: 'Risposta',
     refusal: 'A questa domanda non si può rispondere: non ci sono dati affidabili sufficienti, oppure non si può trarre una conclusione sicura sui vaccini. Serve alla sua sicurezza e alla trasparenza. Si rivolga al suo medico.',
-    print: 'Stampa tutta la spiegazione', qrTitle: 'Da portare a casa', qrHint: 'Scansioni con la fotocamera del telefono: il riassunto appare come testo e può essere salvato. Non è salvato da nessuna parte, è contenuto nel codice stesso.', qrTooLong: 'Domande e risposte sono sul foglio stampato.',
+    print: 'Stampa tutta la spiegazione', qrTitle: 'Da portare a casa', qrHint: 'Scansionare con la fotocamera del telefono (non con l’app Google): si apre una pagina con questa spiegazione, che può salvare come PDF. I suoi dati sono solo nel link stesso e non vengono salvati da nessuna parte. Il telefono deve essere sulla stessa rete Wi-Fi di questo computer.', savePdf: 'Salva come PDF', takeHomeNote: 'Tocchi «Salva come PDF», poi scelga «Salva su File» o «Condividi».', badLink: 'Questo link non è valido o è incompleto.', localOnly: 'Nota: questa pagina gira su «localhost». La apra tramite l’indirizzo di rete del computer, altrimenti il codice QR non funziona sul telefono.', qrTooLong: 'Domande e risposte sono sul foglio stampato.',
     source: 'Fonte', endSession: 'Termina il colloquio', sessionEnded: 'Colloquio terminato. Ora può stampare la spiegazione.',
   },
 };

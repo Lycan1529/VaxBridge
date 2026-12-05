@@ -12,7 +12,7 @@ import { PATIENT_TEXT } from './patientText';
 
 export interface Line { text: string; cite?: Citation | null }
 export interface SheetItem {
-  vaccine: string; name: string; possible: boolean; verdict: string;
+  vaccine: string; name: string; possible: boolean; verdict: string; verdictCode: string; due: string | null;
   cost: 'covered' | 'self' | null; timing: Line[]; info: InfoPage[]; links: string[];
 }
 export interface Sheet { lang: Lang; date: string; canton: string; possible: SheetItem[]; others: SheetItem[]; together: Line | null }
@@ -39,6 +39,8 @@ export function buildSheet(results: Extract<ProtoOutcome, { ok: true }>, lang: L
     name: t(lang, 'vaccine', r.vaccine),
     possible: POSSIBLE.has(r.verdict),
     verdict: r.verdict === 'NEED_INFO' ? '' : PATIENT_VERDICT[lang][r.verdict],
+    verdictCode: r.verdict,
+    due: r.history?.due ?? null,
     cost: r.verdict === 'GIVE_COVERED' ? 'covered' : r.verdict === 'GIVE_SELFPAY' ? 'self' : null,
     timing: POSSIBLE.has(r.verdict) ? timing(r, lang, date) : [],
     info: isInfoLang(lang) ? (PATIENT_INFO?.vaccines[r.vaccine] ?? []).map(x => x[lang]).filter((x): x is InfoPage => !!x) : [],
@@ -72,22 +74,4 @@ export function sheetText(s: Sheet): string {
   if (s.others.length) L.push('', `## ${p.otherTitle}`, ...s.others.map(i => `${i.name}: ${i.verdict}`));
   L.push('', `## ${p.glossaryTitle}`, ...p.glossary.map(([w, d]) => `${w}: ${d}`));
   return L.join('\n');
-}
-
-/** Short summary for the QR code (plain text, no address, nothing stored anywhere). */
-export function qrText(s: Sheet, qa: QA[], max = 1100): { text: string; complete: boolean } {
-  const p = PATIENT_TEXT[s.lang];
-  const head = [`${p.windowTitle} – ${swissDate(s.date)}`, ''];
-  for (const i of s.possible) head.push(`• ${i.name}: ${i.verdict}`, ...i.timing.map(x => `  ${x.text}`));
-  if (!s.possible.length) head.push(p.noneTitle);
-  if (s.together && s.possible.length >= 2) head.push('', s.together.text);
-  head.push('', p.noAdvice);
-  let text = head.join('\n');
-  let complete = true;
-  for (const x of qa) {
-    const add = `\n\n${p.you}: ${x.q}\n${p.answer}: ${x.answered ? x.a : p.refusal}`;
-    if (text.length + add.length > max) { complete = false; break; }
-    text += add;
-  }
-  return { text, complete };
 }
