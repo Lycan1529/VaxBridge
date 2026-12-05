@@ -35,3 +35,9 @@ Fenrir RT01–RT13 mapped under docs/qa/RUNTIME_AUDIT_RECONCILIATION.md; origina
 
 ## Task05 Codex handoff
 Codex-owned demo-v0 adapter, local evidence bundle builder and verification runners ready for coordinated Claude integration. Frontend owner hold respected. Pending: Claude adapter/citation lookup switch, independent service-date UI/confirmation facts, exact integrated revision and Fenrir browser verification. No production approval. See integration/README-demo.md.
+
+## Task07 preparation
+Read-only Explainer audit and educational evidence-gap register complete; proposed response types in integration/conversation-v0.d.mts. No conversational runtime/frontend implementation. Pending Claude contract agreement, reviewed education/translation rights and existing integrated acceptance. Personalised NO-GO unchanged. See CONVERSATIONAL_EXTENSION.md.
+
+## Task07B MVP plan
+Accepted conversational foundation narrowed to one evidence-ready category, three guided education topics, product/topic follow-up and explicit unavailable/manual-review states in the existing Explainer. Four-language UI retained; personal NO-GO unchanged. No implementation/content work in this task. Depends on Member3 reviewed permitted mini-pack and a Claude slot after Task06. Plan: superpowers/plans/2026-12-05-conversational-mvp.md.

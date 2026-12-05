@@ -97,3 +97,6 @@ Independent route/native tests and full identity checks are documented under doc
 
 ## Task05 demo boundary
 Executed against pinned frontend/runtime3616d8ec0e53a86b69960987baab6b052d5aab0e: eight source-derived clinical cases across eight categories with DE/FR/EN/IT parity, plus30 date/production/unknown-age controls including both calculation boundaries. Synthetic adapter and bundle/privacy regressions run separately. These are scoped demo verification, not qualified clinical approval or an update to the RT browser ledger. Commands/limitations: integration/README-demo.md.
+
+## Task07 proposal checks
+TypeScript declaration check passed for integration/conversation-v0.d.mts using the existing frontend compiler; privacy/framework/RT-map checks passed. No conversational runtime, actual source/language review, browser/load/security or acceptance tests executed. RT ledger remains 0 PASS,0 FAIL,2 BLOCKED,11 NOT RUN. Future checks are listed in CONVERSATIONAL_EXTENSION.md.
