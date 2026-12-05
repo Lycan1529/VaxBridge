@@ -8,7 +8,7 @@ import { corrected, flagsFor, fromPhoto, fromReader, needsReview, newPharmacistE
 import { readBookletText } from './extract';
 import { readBookletPhoto, warmUpOcr } from './ocr';
 import { Icon } from '../../components/Icon';
-import { compareReadings, mergeExtra, secondRead, secondReaderAvailable, type AiEntry, type SecondCheck } from './secondReader';
+import { aiRows, compareReadings, readingsMatch, secondRead, secondReaderAvailable, type AiEntry, type SecondCheck } from './secondReader';
 
 const FLAG_TEXT: Record<Flag, 'flagConfirmed' | 'flagRejected' | 'flagCorrected' | 'flagUncertain' | 'flagUnreadable' | 'flagYearOnly' | 'flagNoDate' | 'flagDuplicate' | 'flagUnverified' | 'flagUnrecognised' | 'flagPharmacist' | 'flagPhoto' | 'flagTravel'> = {
   confirmed: 'flagConfirmed', rejected: 'flagRejected', corrected: 'flagCorrected', uncertain: 'flagUncertain', unreadable: 'flagUnreadable', yearOnly: 'flagYearOnly', noDate: 'flagNoDate', duplicate: 'flagDuplicate',
@@ -48,28 +48,51 @@ export function Booklet({ lang, booklet, settings, onChange, onUpdate, onCanton,
     onCanton(d.canton);
     onChange({ id: nextBookletId(), source, label: `${source} · ${d.patient}`, birthDate: d.birthDate, entries: fromReader(d.entries), photoUrl: null, photo: null });
   };
+  // set for a booklet once the cross-check has read a page differently: its later pages are read by the cross-check alone
+  const aiOnly = useRef<number | null>(null);
   const readPhoto = async (photo: Blob | null = booklet.photo, id: number = booklet.id) => {
     if (!photo) return;
     setOcr({ state: 'reading', progress: 0, found: 0 });
-    // the second reader starts at the same time; its answer is only compared once the device reading is in
+    // the result is applied to the CURRENT booklet, and only if it is still the same booklet and the same photo:
+    // a reading that finishes after "New person", another booklet or another/removed photo is discarded
+    const same = (b: BookletState) => b.id === id && b.photo === photo;
     const ai = useAi ? secondRead(photo).then(r => ({ r }), (e: Error) => ({ e })) : null;
+    /** Claude's reading of this photo as pending rows (birth date only fills an EMPTY field). */
+    const useAiReading = (r: { birthDate: string | null; entries: AiEntry[] }, replace: ReviewEntry[], agreed: Record<number, SecondCheck> = {}) => {
+      const rows = fromPhoto(aiRows(r.entries));
+      // a line both readers read the same way keeps its "same in cross-check" mark
+      const matched = new Map(Object.values(agreed).flatMap(c => c.status === 'agree' ? [[c.ai, c] as const] : []));
+      rows.forEach((row, i) => { const c = matched.get(r.entries[i]); if (c) row.second = c; });
+      const drop = new Set(replace.map(e => e.id));
+      // rows the pharmacist already confirmed, corrected or rejected are never replaced
+      onUpdate(b => same(b) ? { ...b, birthDate: b.birthDate || r.birthDate || '', entries: [...b.entries.filter(e => !drop.has(e.id) || e.review !== 'pending' || e.corrections.length > 0), ...rows] } : b);
+      setOcr({ state: 'done', progress: 1, found: rows.length });
+    };
     try {
+      if (ai && aiOnly.current === id) {
+        const out = await ai;
+        if (!same(current.current)) { setOcr({ state: 'idle', progress: 0, found: 0 }); return; }
+        if (!('e' in out)) { useAiReading(out.r, []); return; }
+        // cross-check not reachable (offline, limit): read on the device as before
+      }
       const lines = await readBookletPhoto(photo, p => setOcr(o => ({ ...o, progress: p })));
-      // the result is applied to the CURRENT booklet, and only if it is still the same booklet and the same photo:
-      // a reading that finishes after "New person", another booklet or another/removed photo is discarded
-      const same = (b: BookletState) => b.id === id && b.photo === photo;
       if (!same(current.current)) { setOcr({ state: 'idle', progress: 0, found: 0 }); return; }
       const reading = readBookletText(lines, +settings.date.slice(0, 4), current.current.birthDate || null);
       const found = fromPhoto(reading.entries);
-      // a birth date read from the photo only fills an EMPTY field; the pharmacist sees and can change it
       onUpdate(b => same(b) ? { ...b, birthDate: b.birthDate || reading.birthDate || '', entries: [...b.entries, ...found] } : b);
       setOcr({ state: 'done', progress: 1, found: found.length });
-      if (ai) {
+      if (ai && aiOnly.current !== id) {
         const out = await ai;
-        // a failed or late comparison simply adds no hints: the rows are already there to check
+        // a failed or late cross-check changes nothing: the device rows are there to check
         if (!same(current.current) || 'e' in out) return;
-        const { checks, extra } = compareReadings(found, out.r.entries);
-        onUpdate(b => same(b) ? { ...b, entries: b.entries.map(e => checks[e.id] ? { ...e, second: checks[e.id] } : e), secondExtra: mergeExtra(b.secondExtra ?? [], extra) } : b);
+        const result = compareReadings(found, out.r.entries);
+        if (readingsMatch(result)) {
+          onUpdate(b => same(b) ? { ...b, entries: b.entries.map(e => result.checks[e.id] ? { ...e, second: result.checks[e.id] } : e) } : b);
+          return;
+        }
+        // the device read this page differently: use the cross-check's reading, and only it for the next pages
+        aiOnly.current = id;
+        useAiReading(out.r, found, result.checks);
       }
     } catch {
       setOcr({ state: 'failed', progress: 0, found: 0 });
@@ -142,7 +165,6 @@ export function Booklet({ lang, booklet, settings, onChange, onUpdate, onCanton,
         onCorrect={after => updateEntry(e.id, x => corrected(x, after, reviewer, stamp()))}
         onRemove={() => removeEntry(e.id)} />)}</tbody>
     </table></div>}
-    {(booklet.secondExtra?.length ?? 0) > 0 && <SecondExtra extra={booklet.secondExtra!} lang={lang} />}
     <AddEntry lang={lang} disabled={!reviewer} onAdd={e => onChange({ ...booklet, entries: [...booklet.entries, newPharmacistEntry(e, reviewer, stamp())] })} />
 
     {booklet.entries.length > 0 && (pending.length
@@ -215,14 +237,6 @@ function SecondBadge({ c, lang }: { c: SecondCheck; lang: Lang }) {
   return <span className="second missing" data-second="missing">{u.secondMissing}</span>;
 }
 
-function SecondExtra({ extra, lang }: { extra: AiEntry[]; lang: Lang }) {
-  const u = UI_TEXT[lang];
-  return <section className="second-extra" aria-label={fill(u.secondExtraTitle, { n: String(extra.length) })}>
-    <h4>{fill(u.secondExtraTitle, { n: String(extra.length) })}</h4>
-    <ul>{extra.map((x, i) => <li key={i}><strong>{swissDate(x.date) || x.date || '—'} · {x.product || '—'}</strong> <span className="raw">{x.text}</span></li>)}</ul>
-    <p className="hint">{u.secondExtraHint}</p>
-  </section>;
-}
 
 /** Where the line came from and what happened to it: original reading, photo position, corrections, review. */
 function Trace({ e, lang }: { e: ReviewEntry; lang: Lang }) {

@@ -1,10 +1,12 @@
 /*
- * Second reader (verification only). The on-device reading stays the first reading; Claude, called through
- * the laptop's own server at ./api/verify (the API key never reaches this page), reads the same photo
- * independently and the two readings are compared line by line. Agreement is shown as a hint: it never
- * confirms a row. Every row stays pending until the pharmacist confirms, corrects or rejects it.
+ * Cross-check reader. Claude, called through the laptop's own server at ./api/verify (the API key never
+ * reaches this page), reads the same photo independently. Where its reading and the on-device reading
+ * differ, Claude's reading is used for the rows (it read the test booklets far more reliably); once that has
+ * happened for a booklet, later pages are read by Claude alone. Nothing is confirmed by either reader:
+ * every row stays pending until the pharmacist confirms, corrects or rejects it.
  * This is the only module that makes a network request, and only to this app's own server.
  */
+import type { BookletEntry } from '../../integration/types';
 import type { ReviewEntry } from '../../state';
 import { engine } from '../../integration/engine';
 
@@ -84,9 +86,18 @@ export function compareReadings(rows: Pick<ReviewEntry, 'id' | 'date' | 'product
   return { checks, extra: free.map(k => ai[k]) };
 }
 
-/** Lines only the cross-check found, without repeats (the same page photographed twice lists them once). */
-export function mergeExtra(have: AiEntry[], add: AiEntry[]): AiEntry[] {
-  const key = (x: AiEntry) => `${x.date ?? ''}|${norm(x.product)}`;
-  const seen = new Set(have.map(key));
-  return [...have, ...add.filter(x => !seen.has(key(x)) && (seen.add(key(x)), true))];
+/**
+ * Claude's lines as booklet rows. A date read only to the month (YYYY-MM) is kept as the year, which the rules
+ * treat as "year only"; the full line stays in the original text. Anything Claude was unsure of is "uncertain".
+ */
+export function aiRows(ai: AiEntry[]): BookletEntry[] {
+  return ai.map(a => {
+    const month = !!a.date && /^\d{4}-\d{2}$/.test(a.date);
+    return { date: month ? a.date!.slice(0, 4) : a.date ?? '', product: a.product ?? '', raw: a.text, legible: a.legible && !month ? true : 'uncertain' };
+  });
+}
+
+/** True when the two readings of one photo match line for line (nothing differs, nothing missing, nothing extra). */
+export function readingsMatch(c: { checks: Record<number, SecondCheck>; extra: AiEntry[] }): boolean {
+  return c.extra.length === 0 && Object.values(c.checks).every(x => x.status === 'agree');
 }

@@ -1,4 +1,4 @@
-import type { AiEntry, SecondCheck } from './features/booklet/secondReader';
+import type { SecondCheck } from './features/booklet/secondReader';
 /* In-memory consultation state. Never persisted: no localStorage, sessionStorage, cookies or logging. */
 import { REFERENCE_DATE } from './integration/engine';
 import type { BookletEntry, Tri, VaccineId } from './integration/types';
@@ -52,8 +52,6 @@ export interface BookletState {
   entries: ReviewEntry[];
   photoUrl: string | null; // object URL, memory only
   photo: Blob | null;      // the uploaded image, memory only
-  /** lines only the second reader found (not added as rows) */
-  secondExtra?: AiEntry[];
 }
 
 export interface Settings { canton: string; date: string; reviewer: string }

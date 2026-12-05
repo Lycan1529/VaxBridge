@@ -250,8 +250,8 @@ describe('booklet camera', () => {
   });
 });
 
-describe('booklet cross-check (Claude, verification only)', () => {
-  it('runs when the laptop server has it on; shows quiet hints, never confirms', async () => {
+describe('booklet cross-check (Claude)', () => {
+  it('replaces a page the device misread with the cross-check reading, then reads later pages by cross-check alone; never confirms', async () => {
     const posts: string[] = [];
     vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
       if (url.endsWith('api/verify/status')) return new Response(JSON.stringify({ enabled: true, model: 'claude-opus-5-5' }));
@@ -273,12 +273,23 @@ describe('booklet cross-check (Claude, verification only)', () => {
       expect(await screen.findByText(/an einen KI-Dienst \(Anthropic\) übermittelt/)).toBeInTheDocument();
       expect(screen.queryByRole('checkbox')).toBeNull();
       fireEvent.change(screen.getByLabelText(/Impfausweis fotografieren/), { target: { files: [new File(['x'], 'p.jpg', { type: 'image/jpeg' })] } });
-      await waitFor(() => expect(document.querySelectorAll('[data-second="agree"]')).toHaveLength(1));
+      // the device read 3 lines (one heading, one undated); the cross-check read 2: its reading is used
+      await waitFor(() => expect(document.querySelectorAll('table.entries tbody tr')).toHaveLength(2));
       expect(JSON.parse(posts[0])).toEqual({ image: 'QUJD', mediaType: 'image/jpeg' }); // the shape the laptop server reads
-      expect(screen.getByRole('region', { name: /Nur im Abgleich gelesen \(1\)/ })).toHaveTextContent('Menveo');
+      const rows = () => Array.from(document.querySelectorAll<HTMLElement>('table.entries tbody tr'));
+      expect(rows()[0]).toHaveTextContent('Boostrix Polio');
+      expect(rows()[0].querySelector('[data-second="agree"]')).not.toBeNull(); // both readers read this line the same
+      expect(rows()[1]).toHaveTextContent('Menveo');
+      expect(rows()[1]).toHaveTextContent('02.03.2021');
+      expect(screen.queryByText(/Dukor/)).toBeNull(); // the misread line is gone
       expect(screen.queryByText(/Zweitprüfung|Claude/)).toBeNull(); // no AI branding or running/status lines
-      const rows = document.querySelectorAll<HTMLElement>('table.entries tbody tr');
-      expect(Array.from(rows).every(r => r.dataset.review === 'pending')).toBe(true); // agreement confirms nothing
+      expect(rows().every(r => r.dataset.review === 'pending')).toBe(true); // nothing is confirmed automatically
+      // next page: the device reader is skipped, the cross-check alone reads it
+      const ocrCalls = vi.mocked(readBookletPhoto).mock.calls.length;
+      fireEvent.change(screen.getByLabelText(/Nächste Seite fotografieren/), { target: { files: [new File(['y'], 'p2.jpg', { type: 'image/jpeg' })] } });
+      await waitFor(() => expect(rows()).toHaveLength(4));
+      expect(vi.mocked(readBookletPhoto).mock.calls.length).toBe(ocrCalls);
+      expect(posts).toHaveLength(2);
     } finally {
       vi.unstubAllGlobals(); ctx.mockRestore(); jpg.mockRestore();
     }

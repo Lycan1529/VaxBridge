@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { compareReadings, mergeExtra, sameProduct, type AiEntry } from './secondReader';
+import { aiRows, compareReadings, readingsMatch, sameProduct, type AiEntry } from './secondReader';
 
 const ai = (date: string | null, product: string | null): AiEntry => ({ date, product, text: `${date} ${product}`, legible: true });
 
@@ -40,10 +40,20 @@ describe('second reader comparison', () => {
   });
 });
 
-describe('lines only the cross-check found', () => {
-  it('are listed once even when the same page is photographed twice', () => {
-    const a = [ai('2016-01-19', 'FSME Immun'), ai('1997-09', 'MMR')];
-    expect(mergeExtra(a, [ai('2016-01-19', 'FSME-Immun'), ai('1997-09', 'MMR'), ai('2015-04-03', 'FSME-Immun')]).map(x => x.date))
-      .toEqual(['2016-01-19', '1997-09', '2015-04-03']);
+describe('using the cross-check reading', () => {
+  it('only a line-for-line match keeps the device rows', () => {
+    const rows = [{ id: 1, date: '2016-01-19', product: 'FSME-Immun' }];
+    expect(readingsMatch(compareReadings(rows, [ai('2016-01-19', 'FSME Immun')]))).toBe(true);
+    expect(readingsMatch(compareReadings(rows, [ai('2016-01-18', 'FSME Immun')]))).toBe(false);
+    expect(readingsMatch(compareReadings(rows, [ai('2016-01-19', 'FSME Immun'), ai('1993-05-28', 'MMR')]))).toBe(false);
+    expect(readingsMatch(compareReadings([...rows, { id: 2, date: '', product: 'Dukor' }], [ai('2016-01-19', 'FSME Immun')]))).toBe(false);
+  });
+
+  it('turns lines into rows without inventing a day: a month-only date becomes year-only and uncertain', () => {
+    expect(aiRows([ai('1997-09', 'MMR'), { date: null, product: 'FSME Immun', text: '?.1.16 FSME Immun', legible: false }, ai('2015-05-08', 'FSME-Immun')])).toEqual([
+      { date: '1997', product: 'MMR', raw: '1997-09 MMR', legible: 'uncertain' },
+      { date: '', product: 'FSME Immun', raw: '?.1.16 FSME Immun', legible: 'uncertain' },
+      { date: '2015-05-08', product: 'FSME-Immun', raw: '2015-05-08 FSME-Immun', legible: true },
+    ]);
   });
 });

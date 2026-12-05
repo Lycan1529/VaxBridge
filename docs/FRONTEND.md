@@ -60,15 +60,15 @@ The header carries a PROTOTYP badge, and the footer says the tool is not for pat
 
 **Booklet camera (05.12.2026).** In the Impfausweis tab, a large "Impfausweis fotografieren" button opens the tablet's rear camera (`<input capture="environment">`, works on iPad Safari even when the app is served over plain http from the laptop, unlike a live camera view, which needs https). Reading starts as soon as the picture is taken, on the device. The button then reads "Nächste Seite fotografieren", and each page adds its rows. Every row stays pending until the pharmacist confirms it. On iOS, a photo taken this way is not saved to the camera roll. Browser test with the two B5 photos on an iPad view: first page read in about 15 s, 13 rows after two pages (11 with a date), 0 external requests, nothing stored. The "Foto des Impfausweises" file field stays for laptops.
 
-**Cross-check with Claude (05.12.2026, verification only; GSK permission and team-lead approval as reported by the user, recorded on issue #7).** How it works:
-- The on-device reading stays the first reading. When the laptop server is started with `CLAUDE_VERIFY=on`, every photo also goes, shrunk to at most 2000 px, to the laptop's own server at `./api/verify`. That server asks Claude (`claude-opus-5-5`, effort low, fast mode with fallback to standard speed, structured output, server-side refusal fallback) for an independent transcription.
-- Each photo row gets a quiet hint:
-  - "Abgleich gleich";
-  - "Abgleich liest: <date · product>";
-  - "Im Abgleich nicht gefunden".
-- "Nur im Abgleich gelesen" lists lines only the cross-check found; they are not added.
-- Agreement confirms nothing; every row stays pending.
-- There is no checkbox and no status line, at the user's request (a clean prototype). The photo hint changes to say plainly that the photo is sent to an AI service (Anthropic), because the device-only sentence would otherwise be false.
+**Cross-check with Claude (05.12.2026).** GSK permission (verification of data read from the booklet) and team-lead approval were reported by the user and recorded on issue #7. On the same day, after a real test showed the device reader missing or misreading most handwritten dates, the user directed that Claude's reading be used to fill and correct rows. That use goes beyond the "verification" wording, so a confirmation is requested on #7. How it works:
+- When the laptop server is started with `CLAUDE_VERIFY=on`, every photo also goes, shrunk to at most 2000 px, to the laptop's own server at `./api/verify`. That server asks Claude (`claude-opus-5-5`, effort low, fast mode with fallback to standard speed, structured output, server-side refusal fallback) for an independent transcription.
+- First page of a booklet: both readers run.
+  - If they match line for line, the device rows stay, each marked "Abgleich gleich".
+  - Otherwise Claude's lines replace the device rows of that page. Lines both read the same way keep "Abgleich gleich". Rows the pharmacist has already reviewed or corrected are never replaced.
+- After such a replacement, later pages of the same booklet are read by Claude alone, which is faster. If Claude cannot be reached, the device reads as before.
+- A month-only date (YYYY-MM) becomes year-only and "uncertain"; no day is ever filled in.
+- Nothing is confirmed automatically: every row stays pending until the pharmacist confirms, corrects or rejects it.
+- There is no checkbox and no status line, at the user's request (a clean prototype). The photo hint says plainly that the photo is sent to an AI service (Anthropic).
 
 Safeguards:
 - The key or `ant auth login` credential stays on the laptop. It is never in the page or the build.
