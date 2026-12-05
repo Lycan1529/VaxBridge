@@ -211,6 +211,18 @@ Switching: on with `CLAUDE_VERIFY=on` (same credentials and model as the cross-c
 questions off while keeping the cross-check. Without the laptop server the window still works, without questions.
 Infovac texts appear only where `scripts/fetch_patient_info.py` was run (not committed); English has links only.
 
+## Interactive layer (05.12.2026)
+Green means done / confirmed, yellow means still open. Tabs fade in when switched. In the counter, each section shows a yellow dot
+while open and turns green with a tick when complete; the next open section is briefly highlighted and scrolled into view only if
+it is off-screen (no extra taps). Result cards and timeline entries fade in one after another; expandable panels (calculation,
+notes, approval) fade their content in. The timeline has a progress strip (confirmed / to review / rejected) and coloured rail
+nodes; tapping the source crop opens a full-page zoom (buttons 100–500 %, pinch on iPad, Escape closes) centred on the marked
+place. The patient conversation shows chat bubbles, a typing indicator and four fixed starter questions per language; they are
+sent through the same bounded answer path as typed questions (answered only from the sheet, or refused). Motion is switched off
+with the system's "reduce motion" setting; print stays plain. No new dependencies: Vercel UI SDK (@ui-sdk/react 0.1.0-beta.24,
+beta), AI Elements (shadcn/Tailwind/AI SDK based; docs host not reachable from the build machine) and json-render (generative UI,
+Zod 4) were evaluated and not installed.
+
 ## Future vision · concept (05.12.2026)
 A small "✦ Future vision · concept" button in the footer opens a separate full-screen concept simulation
 (`frontend/src/features/vision/`). It does not change the prototype: it is loaded only when opened, shares no state with the

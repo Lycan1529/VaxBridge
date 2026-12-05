@@ -99,7 +99,7 @@ export function App() {
           <LangMenu value={lang} onChange={setLang} label={u.language} />
         </div>
       </header>
-      <main><div id={`panel-${tab}`} role="tabpanel" aria-labelledby={`tab-${tab}`}>
+      <main><div key={tab} className="tab-fade" id={`panel-${tab}`} role="tabpanel" aria-labelledby={`tab-${tab}`}>
         {tab === 'counter' && <Counter lang={lang} patient={patient} settings={settings} results={results} onChange={setPatient} onSettings={setSettings} onOpenBooklet={() => setTab('booklet')} onAllDone={onAllDone} onOpenOverview={() => setTab('explainer')} />}
         {tab === 'booklet' && <Booklet lang={lang} booklet={booklet} settings={settings} onChange={setBooklet} onUpdate={setBooklet}
           onCanton={c => setSettings(s => ({ ...s, canton: c }))} onReviewer={r => setSettings(s => ({ ...s, reviewer: r }))} onUseInCounter={useInCounter} />}

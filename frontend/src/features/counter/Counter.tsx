@@ -1,4 +1,4 @@
-import { useMemo, useState, useEffect } from 'react';
+import { useMemo, useRef, useState, useEffect } from 'react';
 import { CASE_VACCINES, swissDate, t } from '../../integration/engine';
 import type { Lang, Tri, VaccineId } from '../../integration/types';
 import { ageFromBirthDate, ageInput, prototypeAssess, type ProtoOutcome } from '../../integration/v1';
@@ -65,6 +65,27 @@ export function Counter({ lang, patient, settings, results, onChange, onSettings
     && results.results.length > 0 && results.results.every(r => r.verdict !== 'NEED_INFO');
   useEffect(() => { if (allDone) onAllDone?.(); }, [allDone]); // eslint-disable-line react-hooks/exhaustive-deps
   const extra = results && results.ok ? results.questions.filter(q => !FORM_QUESTIONS.has(q)) : [];
+  // a section that has just been completed glows green; the next open section is gently highlighted and brought into view
+  const sections = [
+    { id: 'f-age', done: steps[0].done }, { id: 'f-vaccines', done: steps[1].done },
+    { id: 'f-safety', done: steps[2].done && steps[3].done && steps[4].done }, { id: 'f-risk', done: steps[5].done },
+  ];
+  const doneKey = sections.map(x => (x.done ? 1 : 0)).join('');
+  const prevDone = useRef(doneKey);
+  const [spot, setSpot] = useState<string | null>(null);
+  useEffect(() => {
+    const before = prevDone.current; prevDone.current = doneKey;
+    const justDone = sections.findIndex((x, i) => x.done && before[i] === '0');
+    if (justDone < 0) return;
+    const next = [...sections.slice(justDone + 1), ...sections.slice(0, justDone)].find(x => !x.done);
+    if (!next) { setSpot(null); return; }
+    setSpot(next.id);
+    const reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.getElementById(next.id)?.scrollIntoView?.({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' });
+    const t = setTimeout(() => setSpot(s => (s === next.id ? null : s)), 1600);
+    return () => clearTimeout(t);
+  }, [doneKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  const sec = (id: string) => `${sections.find(x => x.id === id)?.done ? ' sec-done' : ' sec-open'}${spot === id ? ' spotlight' : ''}`;
   const jump = (id: string) => { const el = document.getElementById(id); el?.scrollIntoView({ block: 'center', behavior: 'smooth' }); el?.querySelector<HTMLElement>('input, button')?.focus({ preventScroll: true }); };
 
   return <section aria-labelledby="counter-title" className="pane counter">
@@ -72,7 +93,7 @@ export function Counter({ lang, patient, settings, results, onChange, onSettings
     <div className="workspace">
       <div className="intake">
         <div className="row-1">
-          <div className="panel age-panel">
+          <div className={`panel age-panel${sec('f-age')}`}>
             <div id="f-age" className={`age-box ${steps[0].done ? 'is-done' : ''}`}>
               <label className="age">
                 <span>{u.age}</span>
@@ -95,7 +116,7 @@ export function Counter({ lang, patient, settings, results, onChange, onSettings
             </p>}
           </form>
         </div>
-        <fieldset id="f-vaccines" className="panel tiles">
+        <fieldset id="f-vaccines" className={`panel tiles${sec('f-vaccines')}`}>
           <legend>{u.vaccines}</legend>
           {CASE_VACCINES.map(v => <button key={v} type="button" className="tile" aria-pressed={patient.vaccines.includes(v)}
             onClick={() => toggleVaccine(v)}>{t(lang, 'vaccine', v)}</button>)}
@@ -105,13 +126,13 @@ export function Counter({ lang, patient, settings, results, onChange, onSettings
           <button type="button" className="primary small" onClick={() => onChange({ ...patient, age: null })}>{u.ageUseBirth}</button>
         </div>}
 
-        <fieldset className="panel safety">
+        <fieldset id="f-safety" className={`panel safety${sec('f-safety')}`}>
           <legend>{u.safety}</legend>
           <TriToggle id="f-pregnant" label={u.pregnant} value={patient.pregnant} lang={lang} onChange={v => onChange({ ...patient, pregnant: v })} />
           <TriToggle id="f-immuno" label={u.immuno} value={patient.immunodeficient} lang={lang} onChange={v => onChange({ ...patient, immunodeficient: v })} />
           <TriToggle id="f-booklet" label={u.booklet} value={patient.hasBooklet} lang={lang} onChange={v => onChange({ ...patient, hasBooklet: v })} />
         </fieldset>
-        <fieldset id="f-risk" className="panel chips risks">
+        <fieldset id="f-risk" className={`panel chips risks${sec('f-risk')}`}>
           <legend>{u.riskFactors}</legend>
           <button type="button" className="chip chip-none" aria-pressed={patient.riskFactors !== null && patient.riskFactors.length === 0}
             onClick={() => onChange({ ...patient, riskFactors: [] })}>{u.riskNone}</button>

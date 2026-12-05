@@ -86,8 +86,8 @@ export function PatientSheet({ sheet, lang, setLang, talk, setTalk, onPrint, onC
   }, [sheet, talk.qa, takeHome]);
 
   // no <form>: a native form submit would reload the window (seen on iPad Safari) and wipe the conversation
-  async function submit() {
-    const q = question.trim();
+  async function submit(text?: string) {
+    const q = (text ?? question).trim();
     if (!q || busy || talk.ended) return;
     setBusy(true); setFailed(false);
     try {
@@ -146,6 +146,7 @@ export function PatientSheet({ sheet, lang, setLang, talk, setTalk, onPrint, onC
           <p className="q"><strong>{p.you}:</strong> {x.q}</p>
           <p className="a"><strong>{p.answer}:</strong> {x.answered ? x.a : <span data-testid="refusal">{p.refusal}</span>}</p>
         </li>)}
+        {busy && <li className="pw-typing no-print" aria-hidden="true"><span /><span /><span /></li>}
       </ol>}
       {takeHome ? null : talk.ended
         ? <p className="gate" role="status">{p.sessionEnded}</p>
@@ -153,6 +154,11 @@ export function PatientSheet({ sheet, lang, setLang, talk, setTalk, onPrint, onC
           ? <p className="gate no-print">{p.chatOff}</p>
           : <div className="pw-ask no-print">
             <p className="hint">{p.chatHint}</p>
+            {/* fixed starter questions: they are asked like typed ones and answered only from this sheet (or refused) */}
+            {chatOn === true && <div className="pw-suggest" role="group" aria-label={p.suggestTitle}>
+              {p.suggestions.filter(x => !talk.qa.some(q => q.q === x)).map(x =>
+                <button key={x} type="button" className="chip" disabled={busy} onClick={() => void submit(x)}>{x}</button>)}
+            </div>}
             <div className="pw-ask-row">
               <input aria-label={p.chatPlaceholder} placeholder={p.chatPlaceholder} value={question} maxLength={500}
                 onChange={e => setQuestion(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); void submit(); } }} disabled={busy || chatOn !== true} autoComplete="off" />

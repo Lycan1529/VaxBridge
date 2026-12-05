@@ -3,7 +3,7 @@
  * where it was read. The pharmacist confirms, corrects, marks unclear / information missing, or rejects each one.
  * Nothing here decides anything clinical; only confirmed and corrected entries go on to the assessment.
  */
-import { useRef, useState, type PointerEvent } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import { KNOWN_PRODUCT_NAMES, swissDate } from '../../integration/engine';
 import { parseSwissDate, toSwiss } from '../../components/DateField';
 import type { BookletEntry, Lang } from '../../integration/types';
@@ -12,7 +12,7 @@ import type { Photo, ReviewEntry, TimelineState } from '../../state';
 import type { Box } from './ocr';
 import { blockers, corrected, flagsFor, needsReview, recognised, reviewed, type Flag } from './review';
 import { pagesOf } from './timeline';
-import { TL_TEXT } from './timelineText';
+import { TL_TEXT, type TlText } from './timelineText';
 import { Icon } from '../../components/Icon';
 import type { SecondCheck } from './secondReader';
 
@@ -35,14 +35,27 @@ export function Timeline({ lang, entries, photos, reviewer, used, onUpdate, onRe
   onUpdate: (id: number, f: (e: ReviewEntry) => ReviewEntry) => void; onRemove: (id: number) => void;
 }) {
   const withImages = photos.length > 0;
-  return <ol className="timeline" aria-label={TL_TEXT[lang].title}>
-    {chronological(entries).map(e => <Item key={e.id} e={e} all={entries} lang={lang} photos={photos} withImages={withImages} reviewer={reviewer}
-      used={used ? used.has(e.id) : null} onUpdate={f => onUpdate(e.id, f)} onRemove={() => onRemove(e.id)} />)}
-  </ol>;
+  const t = TL_TEXT[lang];
+  const n = entries.length;
+  const count = (f: (e: ReviewEntry) => boolean) => entries.filter(f).length;
+  const ok = count(e => e.review === 'confirmed'), no = count(e => e.review === 'rejected'), open = n - ok - no;
+  return <>
+    {n > 0 && <div className="tl-progress" data-testid="tl-progress">
+      <span className="tl-progress-text">{t.progress.replace('{done}', String(ok + no)).replace('{n}', String(n))}</span>
+      <span className="tl-progress-bar" aria-hidden="true">
+        {ok > 0 && <i className="ok" style={{ flexGrow: ok }} />}{open > 0 && <i className="open" style={{ flexGrow: open }} />}{no > 0 && <i className="no" style={{ flexGrow: no }} />}
+      </span>
+      <span className="tl-progress-keys"><span className="k ok">{t.states.confirmed} {ok}</span><span className="k open">{t.states.needs_review} {open}</span><span className="k no">{t.states.rejected} {no}</span></span>
+    </div>}
+    <ol className="timeline" aria-label={t.title}>
+      {chronological(entries).map((e, i) => <Item key={e.id} index={i} e={e} all={entries} lang={lang} photos={photos} withImages={withImages} reviewer={reviewer}
+        used={used ? used.has(e.id) : null} onUpdate={f => onUpdate(e.id, f)} onRemove={() => onRemove(e.id)} />)}
+    </ol>
+  </>;
 }
 
-function Item({ e, all, lang, photos, withImages, reviewer, used, onUpdate, onRemove }: {
-  e: ReviewEntry; all: ReviewEntry[]; lang: Lang; photos: Photo[]; withImages: boolean; reviewer: string; used: boolean | null;
+function Item({ index, e, all, lang, photos, withImages, reviewer, used, onUpdate, onRemove }: {
+  index: number; e: ReviewEntry; all: ReviewEntry[]; lang: Lang; photos: Photo[]; withImages: boolean; reviewer: string; used: boolean | null;
   onUpdate: (f: (e: ReviewEntry) => ReviewEntry) => void; onRemove: () => void;
 }) {
   const u = UI_TEXT[lang], t = TL_TEXT[lang];
@@ -57,7 +70,7 @@ function Item({ e, all, lang, photos, withImages, reviewer, used, onUpdate, onRe
   const at = () => new Date().toISOString();
   const act = (state: TimelineState) => { onUpdate(x => reviewed(x, state, reviewer, at(), notes.trim())); setNotes(''); };
   const flags = flagsFor(e, all).filter(f => FLAG_TEXT[f]);
-  return <li className={`tl-item state-${e.state}`} data-review={e.review} data-state={e.state} data-testid={`tl-${e.id}`}>
+  return <li className={`tl-item state-${e.state}${open ? ' is-open' : ''}`} data-review={e.review} data-state={e.state} data-testid={`tl-${e.id}`} style={{ '--i': index } as CSSProperties}>
     <span className="tl-dot" aria-hidden="true" />
     <div className="tl-card">
       <div className="tl-head">
@@ -99,6 +112,7 @@ function Detail({ e, lang, page, pages, withImages, reviewer, editing, setEditin
 }) {
   const u = UI_TEXT[lang], t = TL_TEXT[lang];
   const [selecting, setSelecting] = useState(false);
+  const [zoom, setZoom] = useState(false);
   const [onPageId, setOnPageId] = useState(page?.id ?? pages[0]?.id ?? '');
   const shown = pages.find(p => p.id === onPageId) ?? page ?? pages[0] ?? null;
   const [date, setDate] = useState(shownDate(e.date));
@@ -114,7 +128,10 @@ function Detail({ e, lang, page, pages, withImages, reviewer, editing, setEditin
   return <div className="tl-detail">
     {withImages && <div className="tl-source">
       <h4>{t.region}</h4>
-      {page && e.box && !selecting && <CropView page={page} box={e.box} label={t.region} />}
+      {page && e.box && !selecting && <button type="button" className="tl-zoom-btn" onClick={() => setZoom(true)} aria-label={`${t.region} – ${t.zoom}`}>
+        <CropView page={page} box={e.box} label={t.region} /><span className="tl-zoom-hint" aria-hidden="true"><Icon name="search" size={14} /> {t.zoom}</span>
+      </button>}
+      {zoom && page && e.box && <Zoom page={page} box={e.box} t={t} onClose={() => setZoom(false)} />}
       {(!e.box || !page) && !selecting && <p className="gate">{t.noRegion}</p>}
       {e.box && e.boxBy && <p className="hint">{t.regionBy[e.boxBy]}</p>}
       {shown && <>
@@ -188,6 +205,41 @@ function PageView({ page, box, selecting, onSelect, label }: { page: PageRef; bo
     onPointerUp={selecting && drag ? () => { const b = shown!; setDrag(null); if (b.width > 0.01 && b.height > 0.005) onSelect(b); } : undefined}>
     <img src={page.photo.url} alt="" draggable={false} style={{ width: `${page.photo.width / r.w * 100}%`, height: '100%', left: `${-r.x / r.w * 100}%`, top: 0 }} />
     {shown && <span className="tl-mark" style={{ left: `${shown.x * 100}%`, top: `${shown.y * 100}%`, width: `${shown.width * 100}%`, height: `${shown.height * 100}%` }} />}
+  </div>;
+}
+
+/** Full-screen view of the booklet page, zoomable (buttons, wheel or pinch on the iPad), opened at the marked place. */
+function Zoom({ page, box, t, onClose }: { page: PageRef; box: Box; t: TlText; onClose: () => void }) {
+  const r = pageRect(page);
+  const [z, setZ] = useState(2);
+  const view = useRef<HTMLDivElement>(null);
+  const closeBtn = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    closeBtn.current?.focus();
+    const esc = (ev: KeyboardEvent) => { if (ev.key === 'Escape') onClose(); };
+    document.addEventListener('keydown', esc);
+    return () => document.removeEventListener('keydown', esc);
+  }, [onClose]);
+  useEffect(() => { // keep the marked place in the middle when the zoom changes
+    const v = view.current; if (!v) return;
+    const inner = v.firstElementChild as HTMLElement | null; if (!inner) return;
+    v.scrollLeft = (box.x + box.width / 2) * inner.offsetWidth - v.clientWidth / 2;
+    v.scrollTop = (box.y + box.height / 2) * inner.offsetHeight - v.clientHeight / 2;
+  }, [z, box]);
+  const step = (d: number) => setZ(x => Math.min(5, Math.max(1, Math.round((x + d) * 2) / 2)));
+  return <div className="tl-zoom" role="dialog" aria-modal="true" aria-label={t.region} data-testid="tl-zoom" onClick={ev => { if (ev.target === ev.currentTarget) onClose(); }}>
+    <div className="tl-zoom-bar">
+      <button type="button" onClick={() => step(-0.5)} aria-label={t.zoomOut} disabled={z <= 1}>−</button>
+      <span className="tl-zoom-level" aria-live="polite">{Math.round(z * 100)} %</span>
+      <button type="button" onClick={() => step(0.5)} aria-label={t.zoomIn} disabled={z >= 5}>+</button>
+      <button type="button" ref={closeBtn} className="primary" onClick={onClose}>{t.closeZoom}</button>
+    </div>
+    <div className="tl-zoom-view" ref={view} onWheel={ev => { if (ev.ctrlKey || ev.metaKey) { ev.preventDefault(); step(ev.deltaY < 0 ? 0.5 : -0.5); } }}>
+      <div className="tl-zoom-page" style={{ width: `min(${z * 100}%, ${z * 90}vh * ${r.w / r.h})`, aspectRatio: `${r.w} / ${r.h}` }}>
+        <img src={page.photo.url} alt="" draggable={false} style={{ width: `${page.photo.width / r.w * 100}%`, height: '100%', left: `${-r.x / r.w * 100}%`, top: 0 }} />
+        <span className="tl-mark" style={{ left: `${box.x * 100}%`, top: `${box.y * 100}%`, width: `${box.width * 100}%`, height: `${box.height * 100}%` }} />
+      </div>
+    </div>
   </div>;
 }
 

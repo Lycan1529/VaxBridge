@@ -1,5 +1,5 @@
 /* Small inline line icons (no icon font, no network). Decorative: always aria-hidden, never part of a name. */
-export type IconName = 'check' | 'doctor' | 'minus' | 'clock' | 'question' | 'seal' | 'counter' | 'booklet' | 'info' | 'plus' | 'camera' | 'print';
+export type IconName = 'check' | 'doctor' | 'minus' | 'clock' | 'question' | 'seal' | 'counter' | 'booklet' | 'info' | 'plus' | 'camera' | 'print' | 'search';
 
 const PATHS: Record<IconName, string> = {
   check: 'M5 12.5l4.2 4.2L19 7',
@@ -14,6 +14,7 @@ const PATHS: Record<IconName, string> = {
   plus: 'M12 5v14M5 12h14',
   camera: 'M4 8h3l2-3h6l2 3h3v11H4zM12 17a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z',
   print: 'M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z',
+  search: 'M11 18a7 7 0 1 1 0-14 7 7 0 0 1 0 14zM16 16l4.5 4.5',
 };
 
 export function Icon({ name, size = 22 }: { name: IconName; size?: number }) {

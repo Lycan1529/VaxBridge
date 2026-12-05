@@ -350,6 +350,14 @@ describe('timeline review with photos', () => {
     fireEvent.pointerUp(page, { clientX: 0.7, clientY: 0.36, pointerId: 1 });
     expect(within(boostrix()).getByTestId('tl-crop')).toBeInTheDocument();
     expect(boostrix().textContent).toMatch(/von der Apotheke markiert/);
+    // the source crop opens a zoomable full-page view at the marked place
+    fireEvent.click(within(boostrix()).getByRole('button', { name: /Stelle im Impfausweis – Vergrössern/ }));
+    const zoom = screen.getByTestId('tl-zoom');
+    expect(zoom).toHaveTextContent('200 %');
+    fireEvent.click(within(zoom).getByRole('button', { name: 'Hineinzoomen' }));
+    expect(zoom).toHaveTextContent('250 %');
+    fireEvent.click(within(zoom).getByRole('button', { name: 'Schliessen' }));
+    expect(screen.queryByTestId('tl-zoom')).toBeNull();
     fireEvent.click(within(boostrix()).getByRole('button', { name: 'Bestätigen' }));
     expect(boostrix().dataset.state).toBe('corrected');
     for (const r of rows().filter(r => r !== boostrix())) fireEvent.click(within(r).getByRole('button', { name: 'Zählt nicht' }));
@@ -607,6 +615,11 @@ describe('patient explainer', () => {
       fireEvent.change(input, { target: { value: 'Tut es weh?' } });
       fireEvent.keyDown(input, { key: 'Enter' });
       await waitFor(() => expect(screen.getByTestId('transcript')).toHaveTextContent('Ein schmerzender Arm ist häufig.'));
+      // a starter question is asked like a typed one (same bounded answer path) and then leaves the list
+      const starter = within(screen.getByRole('group', { name: 'Häufige Fragen' })).getByRole('button', { name: 'Ab wann wirkt die Impfung?' });
+      fireEvent.click(starter);
+      await waitFor(() => expect(screen.getByTestId('transcript')).toHaveTextContent('Ab wann wirkt die Impfung?'));
+      expect(within(screen.getByRole('group', { name: 'Häufige Fragen' })).queryByRole('button', { name: 'Ab wann wirkt die Impfung?' })).toBeNull();
     } finally { ua.mockRestore(); open.mockRestore(); vi.unstubAllGlobals(); }
   });
 });
@@ -619,5 +632,16 @@ describe('future vision entry', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Back to the prototype' }));
     expect(screen.queryByRole('dialog', { name: /Future vision/ })).toBeNull();
     expect(screen.getByRole('tab', { selected: true })).toBeInTheDocument();
+  });
+});
+
+describe('section feedback', () => {
+  it('marks a finished counter section green and highlights the next open one', () => {
+    render(<App />);
+    const vaccines = document.getElementById('f-vaccines')!;
+    expect(vaccines.className).toMatch(/sec-open/);
+    fireEvent.click(screen.getByRole('button', { name: 'Grippe (Influenza)' }));
+    expect(vaccines.className).toMatch(/sec-done/);
+    expect(document.getElementById('f-safety')!.className).toMatch(/spotlight/);
   });
 });

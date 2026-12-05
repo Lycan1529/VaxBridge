@@ -13,9 +13,11 @@ export interface TlText {
   history: string; original: string; documentation: string; readable: string; saveCorrection: string; undated: string;
   used: string; notUsed: string; noImages: string; noneFound: string; absence: string; handoffBlocked: string; handoffDone: string;
   refused: string; exclusion: Record<string, string>; outOfScopeHint: string; none: string; by: string;
+  zoom: string; zoomIn: string; zoomOut: string; closeZoom: string; progress: string;
 }
 
 const de: TlText = {
+  zoom: 'Vergrössern', zoomIn: 'Hineinzoomen', zoomOut: 'Herauszoomen', closeZoom: 'Schliessen', progress: '{done} von {n} geprüft',
   title: 'Impfverlauf prüfen',
   intro: 'Alle gelesenen Einträge in zeitlicher Reihenfolge. Jeder Eintrag zeigt, wo im Impfausweis er gelesen wurde. In die Beurteilung gehen nur bestätigte und korrigierte Einträge.',
   states: { confirmed: 'Bestätigt', corrected: 'Korrigiert', needs_review: 'Zu prüfen', unclear: 'Unklar', rejected: 'Verworfen', information_missing: 'Angaben fehlen' },
@@ -36,6 +38,7 @@ const de: TlText = {
   outOfScopeHint: 'Diese Impfung gehört zu keiner der 8 geprüften Impfungen: «Zählt nicht» wählen (bleibt im Verlauf sichtbar).', none: '—', by: 'von',
 };
 const fr: TlText = {
+  zoom: 'Agrandir', zoomIn: 'Zoom avant', zoomOut: 'Zoom arrière', closeZoom: 'Fermer', progress: '{done} sur {n} vérifiées',
   title: 'Vérifier l’historique vaccinal',
   intro: 'Toutes les entrées lues, dans l’ordre chronologique. Chaque entrée montre où elle a été lue dans le carnet. Seules les entrées confirmées et corrigées entrent dans l’évaluation.',
   states: { confirmed: 'Confirmé', corrected: 'Corrigé', needs_review: 'À vérifier', unclear: 'Incertain', rejected: 'Écarté', information_missing: 'Informations manquantes' },
@@ -56,6 +59,7 @@ const fr: TlText = {
   outOfScopeHint: 'Ce vaccin ne fait partie d’aucune des 8 vaccinations évaluées : choisir « Ne compte pas » (reste visible).', none: '—', by: 'par',
 };
 const en: TlText = {
+  zoom: 'Zoom in', zoomIn: 'Zoom in', zoomOut: 'Zoom out', closeZoom: 'Close', progress: '{done} of {n} reviewed',
   title: 'Vaccination timeline review',
   intro: 'Every entry read, in date order. Each entry shows where in the booklet it was read. Only confirmed and corrected entries are used in the assessment.',
   states: { confirmed: 'Confirmed', corrected: 'Corrected', needs_review: 'Needs review', unclear: 'Unclear', rejected: 'Rejected', information_missing: 'Information missing' },
@@ -76,6 +80,7 @@ const en: TlText = {
   outOfScopeHint: 'This vaccine is not one of the 8 assessed vaccines: choose “Does not count” (stays visible in the timeline).', none: '—', by: 'by',
 };
 const it: TlText = {
+  zoom: 'Ingrandisci', zoomIn: 'Ingrandisci', zoomOut: 'Riduci', closeZoom: 'Chiudi', progress: '{done} di {n} verificate',
   title: 'Verifica della cronologia vaccinale',
   intro: 'Tutte le voci lette, in ordine cronologico. Ogni voce mostra dove è stata letta nel libretto. Nella valutazione entrano solo le voci confermate e corrette.',
   states: { confirmed: 'Confermato', corrected: 'Corretto', needs_review: 'Da verificare', unclear: 'Incerto', rejected: 'Scartato', information_missing: 'Informazioni mancanti' },
