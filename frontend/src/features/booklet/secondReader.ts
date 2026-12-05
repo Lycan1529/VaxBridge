@@ -83,3 +83,10 @@ export function compareReadings(rows: Pick<ReviewEntry, 'id' | 'date' | 'product
   }
   return { checks, extra: free.map(k => ai[k]) };
 }
+
+/** Lines only the cross-check found, without repeats (the same page photographed twice lists them once). */
+export function mergeExtra(have: AiEntry[], add: AiEntry[]): AiEntry[] {
+  const key = (x: AiEntry) => `${x.date ?? ''}|${norm(x.product)}`;
+  const seen = new Set(have.map(key));
+  return [...have, ...add.filter(x => !seen.has(key(x)) && (seen.add(key(x)), true))];
+}

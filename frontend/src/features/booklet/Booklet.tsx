@@ -8,7 +8,7 @@ import { corrected, flagsFor, fromPhoto, fromReader, needsReview, newPharmacistE
 import { readBookletText } from './extract';
 import { readBookletPhoto, warmUpOcr } from './ocr';
 import { Icon } from '../../components/Icon';
-import { compareReadings, secondRead, secondReaderAvailable, type AiEntry, type SecondCheck } from './secondReader';
+import { compareReadings, mergeExtra, secondRead, secondReaderAvailable, type AiEntry, type SecondCheck } from './secondReader';
 
 const FLAG_TEXT: Record<Flag, 'flagConfirmed' | 'flagRejected' | 'flagCorrected' | 'flagUncertain' | 'flagUnreadable' | 'flagYearOnly' | 'flagNoDate' | 'flagDuplicate' | 'flagUnverified' | 'flagUnrecognised' | 'flagPharmacist' | 'flagPhoto' | 'flagTravel'> = {
   confirmed: 'flagConfirmed', rejected: 'flagRejected', corrected: 'flagCorrected', uncertain: 'flagUncertain', unreadable: 'flagUnreadable', yearOnly: 'flagYearOnly', noDate: 'flagNoDate', duplicate: 'flagDuplicate',
@@ -69,7 +69,7 @@ export function Booklet({ lang, booklet, settings, onChange, onUpdate, onCanton,
         // a failed or late comparison simply adds no hints: the rows are already there to check
         if (!same(current.current) || 'e' in out) return;
         const { checks, extra } = compareReadings(found, out.r.entries);
-        onUpdate(b => same(b) ? { ...b, entries: b.entries.map(e => checks[e.id] ? { ...e, second: checks[e.id] } : e), secondExtra: [...(b.secondExtra ?? []), ...extra] } : b);
+        onUpdate(b => same(b) ? { ...b, entries: b.entries.map(e => checks[e.id] ? { ...e, second: checks[e.id] } : e), secondExtra: mergeExtra(b.secondExtra ?? [], extra) } : b);
       }
     } catch {
       setOcr({ state: 'failed', progress: 0, found: 0 });

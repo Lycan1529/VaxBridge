@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { compareReadings, sameProduct, type AiEntry } from './secondReader';
+import { compareReadings, mergeExtra, sameProduct, type AiEntry } from './secondReader';
 
 const ai = (date: string | null, product: string | null): AiEntry => ({ date, product, text: `${date} ${product}`, legible: true });
 
@@ -37,5 +37,13 @@ describe('second reader comparison', () => {
   it('a year-only reading never agrees with a full date', () => {
     const out = compareReadings([{ id: 1, date: '1968-05-01', product: 'Tetanus' }], [ai('1968', 'Tetanus')]);
     expect(out.checks[1].status).toBe('differs');
+  });
+});
+
+describe('lines only the cross-check found', () => {
+  it('are listed once even when the same page is photographed twice', () => {
+    const a = [ai('2016-01-19', 'FSME Immun'), ai('1997-09', 'MMR')];
+    expect(mergeExtra(a, [ai('2016-01-19', 'FSME-Immun'), ai('1997-09', 'MMR'), ai('2015-04-03', 'FSME-Immun')]).map(x => x.date))
+      .toEqual(['2016-01-19', '1997-09', '2015-04-03']);
   });
 });
