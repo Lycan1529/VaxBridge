@@ -32,3 +32,6 @@ Adopted Fenrir's unchanged originals in docs/qa with test traceability, suppleme
 ## Runtime audit reconciliation
 
 Fenrir RT01–RT13 mapped under docs/qa/RUNTIME_AUDIT_RECONCILIATION.md; original audit preserved. Separate independent ledger unchanged: 0 PASS, 0 FAIL, 2 BLOCKED (RT09/RT13), 11 NOT RUN. Corrected-build execution blocked awaiting Claude SHA/launch and resolved adapter/service-date/confirmation dependencies. Exact-revision and six-source manifest preflight added; identity checks are not RT execution or source/clinical approval.
+
+## Task05 Codex handoff
+Codex-owned demo-v0 adapter, local evidence bundle builder and verification runners ready for coordinated Claude integration. Frontend owner hold respected. Pending: Claude adapter/citation lookup switch, independent service-date UI/confirmation facts, exact integrated revision and Fenrir browser verification. No production approval. See integration/README-demo.md.

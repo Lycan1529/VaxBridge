@@ -94,3 +94,6 @@ Use `python -m scripts.prepare_runtime_review --check-map` to validate the separ
 ## Corrected candidate a89e564
 
 Independent route/native tests and full identity checks are documented under docs/qa/executions/a89e564.md. Stronger forged-approval and stale-history/late-OCR controls fail despite mechanical native1021/React65/build and 11-check acceptance passing. Codex338 tests pass against corrected engine root; parser harness RangeError fix has red/green proof and unexpected-TypeError regression. RT baseline is preserved separately; no owner fixes, activation, merge or deployment performed.
+
+## Task05 demo boundary
+Executed against pinned frontend/runtime3616d8ec0e53a86b69960987baab6b052d5aab0e: eight source-derived clinical cases across eight categories with DE/FR/EN/IT parity, plus30 date/production/unknown-age controls including both calculation boundaries. Synthetic adapter and bundle/privacy regressions run separately. These are scoped demo verification, not qualified clinical approval or an update to the RT browser ledger. Commands/limitations: integration/README-demo.md.
