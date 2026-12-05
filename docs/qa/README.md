@@ -15,3 +15,6 @@ JavaScript remains the proposed sole runtime. Python is ingestion/evidence valid
 Acceptance AC01–AC12 retain their matrix links. Original `T01` means a timing case in this framework; evidence source `T01` means the cantonal workbook. Keep namespaces explicit in receipts.
 
 Fenrir’s subsequent [runtime audit](TASK02_RUNTIME_SAFETY_AUDIT.md) is separately preserved unchanged. Its [RT01–RT13 reconciliation](RUNTIME_AUDIT_RECONCILIATION.md) and machine-readable map keep the independent ledger **0 PASS, 0 FAIL, 2 BLOCKED, 11 NOT RUN**; engineering checks do not alter it.
+
+## Current team-lead demo decision
+The [demonstration scope](DEMONSTRATION_SCOPE.md) supersedes blanket formal clinical-signoff prerequisites for fictional hackathon functionality. Preserve the original QA documents and historical receipts; report source/demo verification and clinical approval separately. Supported demo rules may run while qualified clinical approval remains not approved. Safety/source-integrity failures and unsupported/conflicting branches still cannot produce actionable outputs.

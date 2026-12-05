@@ -32,3 +32,6 @@ A reproducible local run, working core journey, clear mock labels, no exposed se
 - Do not retrieve or process the restricted source pack, use external AI, real patient data or booklet images until explicitly authorized. Never commit source files or fictional booklet images.
 - Reference date is 2026-12-05; data freeze is 2026-12-02; the federal reform starts 2027-01-01. Do not apply future rules early.
 - No autonomous multi-agent system, database, authentication, Docker or paid service in this foundation.
+
+## Team-lead demo scope (5 December 2026)
+Source-supported rules may be enabled for fictional hackathon demonstrations with a distinct demo-only status. Do not block all supported demo outputs solely for missing qualified clinical sign-off. Preserve source/date/provenance, uncertainty, validated-adapter/single-JS-runtime and pharmacist-confirmation gates; unsupported/conflicting branches remain non-actionable. Qualified clinical approval remains separate and required for future real-world use. No production deployment or real patient use. See docs/qa/DEMONSTRATION_SCOPE.md and coordinate owner boundaries in GitHub issue #7.

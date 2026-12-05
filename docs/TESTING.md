@@ -90,3 +90,7 @@ The four preserved originals under [docs/qa](qa/README.md) define acceptance and
 ## RT audit reconciliation
 
 Use `python -m scripts.prepare_runtime_review --check-map` to validate the separate RT ledger and crosswalk. Ten synthetic preflight tests cover ledger preservation, malformed prerequisites, SHA/checkout/file identity, source containment/checksums and no execution. These are harness engineering checks, not RT01–RT13 runs; the independent ledger remains 0 PASS, 0 FAIL, 2 BLOCKED, 11 NOT RUN. See docs/qa/EXECUTION.md for corrected-build prerequisites and source manifest format.
+
+## Corrected candidate a89e564
+
+Independent route/native tests and full identity checks are documented under docs/qa/executions/a89e564.md. Stronger forged-approval and stale-history/late-OCR controls fail despite mechanical native1021/React65/build and 11-check acceptance passing. Codex338 tests pass against corrected engine root; parser harness RangeError fix has red/green proof and unexpected-TypeError regression. RT baseline is preserved separately; no owner fixes, activation, merge or deployment performed.
