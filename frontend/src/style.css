@@ -69,7 +69,8 @@ legend { font-size: 13px; font-weight: 700; letter-spacing: .03em; text-transfor
 .quick { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
 .quick label { display: flex; flex-direction: column; gap: 4px; flex: 1 1 160px; font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .03em; }
 .quick input { font-size: 18px; color: var(--ink); font-weight: 400; text-transform: none; letter-spacing: 0; min-height: var(--tap); }
-.quick button { min-height: var(--tap); }
+.quick button { min-height: var(--tap); flex: none; }
+.quick input { width: 100%; min-width: 0; }
 .quick-preview { width: 100%; margin: 0; font-size: 14px; color: var(--muted); }
 .quick-unknown { color: var(--ask); }
 
@@ -96,7 +97,7 @@ legend { font-size: 13px; font-weight: 700; letter-spacing: .03em; text-transfor
 .tile[aria-pressed="true"]::after { content: ""; position: absolute; left: 18px; top: 50%; width: 6px; height: 11px; margin-top: -7px; border: solid var(--accent); border-width: 0 3px 3px 0; transform: rotate(45deg); }
 
 .safety { display: flex; flex-direction: column; gap: 8px; }
-.tri { display: grid; grid-template-columns: minmax(0, 1fr) repeat(3, minmax(76px, 104px)); align-items: center; gap: 6px; padding: 2px 0; }
+.tri { display: grid; grid-template-columns: minmax(0, 1fr) repeat(3, minmax(76px, 118px)); align-items: center; gap: 6px; padding: 2px 0; }
 .safety { display: block; }
 .safety .tri + .tri { margin-top: 6px; }
 .tri + .tri { border-top: 1px solid #eef2f0; padding-top: 10px; }
@@ -104,7 +105,7 @@ legend { font-size: 13px; font-weight: 700; letter-spacing: .03em; text-transfor
 .tri-label { position: relative; padding-left: 16px; }
 .tri-label::before { content: ""; position: absolute; left: 0; top: 50%; width: 9px; height: 9px; margin-top: -5px; border-radius: 50%; background: var(--ask); }
 .tri.is-done .tri-label::before { background: var(--ok); }
-.tri-opt { min-height: 50px; padding: 6px 8px; font-weight: 650; }
+.tri-opt { min-height: 50px; padding: 6px 4px; font-weight: 650; font-size: 15px; overflow-wrap: anywhere; line-height: 1.1; }
 .tri-opt[aria-checked="true"].tri-true { background: var(--bad); border-color: var(--bad); color: #fff; }
 .tri-opt[aria-checked="true"].tri-false { background: var(--ok); border-color: var(--ok); color: #fff; }
 .tri-opt[aria-checked="true"].tri-undefined { background: var(--off-bg); border-color: var(--line-2); color: var(--off); }
