@@ -5,6 +5,7 @@ import { UI_TEXT } from './i18n/ui';
 import { defaultSettings, emptyBooklet, emptyPatient, withLinkedHistory, type BookletState, type Patient, type ReviewEntry, type Settings } from './state';
 import { Counter, useAssessment } from './features/counter/Counter';
 import { Booklet } from './features/booklet/Booklet';
+import { warmUpOcr } from './features/booklet/ocr';
 import { Explainer } from './features/explainer/Explainer';
 import { Icon, type IconName } from './components/Icon';
 import { LangMenu } from './components/LangMenu';
@@ -31,6 +32,8 @@ export function App({ initialView = 'home' }: { initialView?: 'home' | 'workspac
   const results = useAssessment(patient, settings);
 
   useEffect(() => { document.documentElement.lang = lang; }, [lang]);
+  // the booklet reader loads in the background from the start, so the first photo does not wait for it
+  useEffect(() => { warmUpOcr(); }, []);
   const [theme, setTheme] = useState<Theme>(deviceTheme);
   const [vision, setVision] = useState(false);
   const closeVision = useCallback(() => setVision(false), []);

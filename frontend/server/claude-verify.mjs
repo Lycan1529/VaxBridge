@@ -157,7 +157,11 @@ export function verifyMiddleware({ enabled, makeClient, model = MODEL, log = () 
       const body = JSON.parse(await readBody(req));
       if (typeof body?.image !== 'string' || !MEDIA.has(body?.mediaType)) throw new VerifyError('bad_request');
       client ??= makeClient();
-      return send(res, 200, { ok: true, model, ...(await transcribe(client, body.image, body.mediaType, model)) });
+      const started = Date.now();
+      const reading = await transcribe(client, body.image, body.mediaType, model);
+      // timing only (no photo, no reading): shows on the laptop how long the cross-check takes
+      log(`Booklet cross-check answered in ${((Date.now() - started) / 1000).toFixed(1)} s`);
+      return send(res, 200, { ok: true, model, ...reading });
     } catch (e) {
       // no photo, reading or key in any log: only the kind of failure
       const code = e instanceof VerifyError ? e.code

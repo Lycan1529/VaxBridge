@@ -223,8 +223,10 @@ The app is named VaxBridge. Future Vision keeps the typing focus while the app c
 dialog every second, which closed the iPad keyboard in the live simulation).
 
 Also in this change: a patient question still waiting when the consultation changes is cancelled and its late answer dropped;
-the booklet cross-check is abandoned after 60 s (the device reading stands) and each page shows its reading time against the
-30 s target; the Patient Explainer shows general information per vaccine (Infovac's own words, no verdict, no personal cost)
+the booklet cross-check is abandoned after 60 s (the device reading stands). Speed (05.12.2026, after a 129 s page on the iPad):
+the reader loads when the app opens (first reader first); whichever reader finishes first is shown (if the cross-check answers
+and the device is not done 2 s later, its rows are used); on cross-check-only pages the device starts as back-up after 15 s;
+the laptop terminal prints how long each cross-check took. The per-page timing line was removed at the project owner's request; the Patient Explainer shows general information per vaccine (Infovac's own words, no verdict, no personal cost)
 before any assessment.
 
 Not applied, at the project owner's instruction (05.12.2026): wiring Codex's demo release boundary / independent insurance

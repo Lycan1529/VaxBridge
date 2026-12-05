@@ -86,8 +86,12 @@ function reader(i: number): Promise<Tesseract.Worker> {
 }
 const progress: ((p: number) => void)[] = [];
 
-/** Load both readers in the background (called when the booklet tab opens). Failures surface on first use. */
-export function warmUpOcr() { for (const i of [0, 1]) reader(i).catch(() => {}); }
+/**
+ * Load the readers in the background (called when the app opens and again when the booklet tab opens; loading runs once).
+ * One after the other: the first reader, enough for a single page, is ready in about half the time on a slow network.
+ * Failures surface on first use.
+ */
+export function warmUpOcr() { reader(0).then(() => reader(1)).catch(() => {}); }
 
 export async function readBookletPhoto(image: Blob, onProgress?: (fraction: number) => void): Promise<OcrLine[]> {
   const pages = await preparePages(image);

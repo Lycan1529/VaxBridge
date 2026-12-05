@@ -415,6 +415,31 @@ describe('booklet pages read in parallel', () => {
 });
 
 describe('booklet cross-check (Claude)', () => {
+  it('shows the cross-check reading when it answers first and the device reader is still busy (no waiting for the slower reader)', async () => {
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => url.endsWith('api/verify/status')
+      ? new Response(JSON.stringify({ enabled: true, model: 'claude-opus-5-5' }))
+      : new Response(JSON.stringify({ ok: true, model: 'claude-opus-5-5', birthDate: null, entries: [
+        { date: '2021-03-02', product: 'Menveo', text: '02.03.21 Menveo', legible: true }] }))));
+    vi.stubGlobal('createImageBitmap', async () => ({ width: 3000, height: 2000, close() {} }));
+    const ctx = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({ drawImage() {} } as never);
+    const jpg = vi.spyOn(HTMLCanvasElement.prototype, 'toDataURL').mockReturnValue('data:image/jpeg;base64,QUJD');
+    vi.mocked(readBookletPhoto).mockImplementationOnce(() => new Promise(() => {})); // the device never finishes
+    try {
+      render(<App initialView="workspace" />);
+      fireEvent.click(screen.getByRole('tab', { name: 'Impfausweis' }));
+      globalThis.URL.createObjectURL = vi.fn(() => 'blob:photo');
+      globalThis.URL.revokeObjectURL = vi.fn();
+      await screen.findByText(/an einen KI-Dienst \(Anthropic\) übermittelt/);
+      fireEvent.change(screen.getByLabelText(/Impfausweis fotografieren/), { target: { files: [new File(['x'], 'p.jpg', { type: 'image/jpeg' })] } });
+      await waitFor(() => expect(document.querySelectorAll('ol.timeline > li')).toHaveLength(1), { timeout: 4000 });
+      expect(screen.getByText(/02\.03\.2021/)).toBeInTheDocument();
+      expect(screen.queryByText(/Foto wird gelesen/)).toBeNull(); // reading finished
+      expect(screen.queryByTestId('scan-time')).toBeNull(); // no timing line
+    } finally {
+      vi.unstubAllGlobals(); ctx.mockRestore(); jpg.mockRestore();
+    }
+  });
+
   it('replaces a page the device misread with the cross-check reading, then reads later pages by cross-check alone; never confirms', async () => {
     const posts: string[] = [];
     vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {

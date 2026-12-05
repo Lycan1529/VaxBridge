@@ -707,9 +707,6 @@ details > summary::marker { color: var(--accent); }
 .mark-btn { display: grid; place-items: center; width: 48px; height: 48px; min-height: 0; margin: 0 auto 8px; padding: 0; border: 0; background: none; border-radius: 12px; cursor: pointer; }
 .mark-btn:hover { transform: scale(1.05); }
 .mark-btn .vb-logo { width: 40px; height: 40px; }
-.scan-time { margin: 8px 0 0; display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; background: var(--go-bg); color: var(--green); }
-.scan-time::before { content: "⏱"; }
-.scan-time.slow { background: var(--hold-bg); color: var(--hold-ink); }
 .general-info { margin-top: 20px; padding: 20px; border-radius: var(--r); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }
 .general-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
 .general-head h2 { margin: 0; font-size: 20px; }
