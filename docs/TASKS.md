@@ -68,3 +68,6 @@ Private28image inventory prepared (12original/16added), with checksums and team-
 
 ## Missing Chapter performance
 Codex-owned local monotonic instrumentation and nine synthetic timing tests prepared; Claude hook adoption/optimisation and Fenrir actual iPad/Safari measurements pending. Private12run ledger NOT RUN, accuracy/timings null. Target30s/max60s not achieved or accepted from unit tests. See qa/BOOKLET_PERFORMANCE.md; Issue7CODEX044.
+
+## Final integration phase
+Scope frozen. Existing exact-snapshot integration probes against observed frontend c8476391ad3ba27a1e6f2a98a5dbd34c8c2525e2 exit1 (12failed/2passed controls); critical middleware and existing boundary-adoption gaps remain Claude-owned. No new framework/features or owner edits. Individual content clearance, exact integrated candidate and Fenrir acceptance/actual iPad performance pending; see qa/TASK08_ALIGNMENT.md.

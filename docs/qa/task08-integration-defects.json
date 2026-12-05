@@ -345,5 +345,19 @@
       ]
     }
   ],
-  "release_directive": "Superseded: retain controlled Claude Q&A; personal NO-GO across every surface; authorised fictional/permitted content only; booklet extraction permission separate"
+  "release_directive": "Superseded: retain controlled Claude Q&A; personal NO-GO across every surface; authorised fictional/permitted content only; booklet extraction permission separate",
+  "latest_integration_checkpoint": {
+    "observed_frontend_revision": "c8476391ad3ba27a1e6f2a98a5dbd34c8c2525e2",
+    "codex_component_revision": "b8b2e119505dd7d018c46b10b8365efb632efaf1",
+    "evidence": "executions/final-integration-c847639.json",
+    "probe_summary": {
+      "pass": 2,
+      "fail": 12
+    },
+    "scope": "existing_static_and_synthetic_middleware_probes_only",
+    "independent_acceptance": "not_updated",
+    "critical_owner_action": "Claude adopt existing validated demo/release/controlled_QA boundaries and independent_service_date; provide exact integrated candidate",
+    "content_clearance": "no documented eligible claim approvals or channel permissions received",
+    "device_performance": "actual_iPad_Safari_NOT_RUN"
+  }
 }
