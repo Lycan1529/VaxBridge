@@ -86,3 +86,7 @@ Local verification: 318 Python tests; 12 schemas; privacy checker; foundation fr
 ## Fenrir independent QA framework
 
 The four preserved originals under [docs/qa](qa/README.md) define acceptance and demo gates. Traceability covers 49 original and 6 supplementary cases: 37 partial mappings, 18 missing, zero full acceptance passes. Fresh integration execution: 326 Python tests, 12 schemas, privacy guard, foundation frontend 2 tests/build; read-only owner snapshot 8022bf6 native 512 mechanical checks and React 54 tests. Source-dependent clinical expectations remain pending independent sign-off. CI checks framework integrity and adversarial adapter properties; actual browser, visual, accessibility and timing acceptance are separate gates.
+
+## RT audit reconciliation
+
+Use `python -m scripts.prepare_runtime_review --check-map` to validate the separate RT ledger and crosswalk. Ten synthetic preflight tests cover ledger preservation, malformed prerequisites, SHA/checkout/file identity, source containment/checksums and no execution. These are harness engineering checks, not RT01–RT13 runs; the independent ledger remains 0 PASS, 0 FAIL, 2 BLOCKED, 11 NOT RUN. See docs/qa/EXECUTION.md for corrected-build prerequisites and source manifest format.
