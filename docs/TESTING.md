@@ -112,3 +112,5 @@ TDD red-to-green executed;14Node review/handoff tests pass,344Python regressions
 
 ## Controlled Q&A components
 12new TDDcomponent tests withsyntheticprovider pass;combinedrelease/timeline/conversation30tests pass. Tests verify approvedclaim-only rendering,source-role/claimbinding,egressminimisation,permissions,scope,locale/product/policydate,timeout,cancellationandconcurrency. No actualprovider,clinicalapproval,integratedendpoint/UIorFenrirCVacceptance claimed. BlanketQ&Aoff is superseded;optionaloperatorshutdown test remains valid as a control.
+
+Task09C: release/conversation/timeline Node suite 33 passed; eight-category/four-locale synthetic coverage and 96 pending private catalogue selections (all abstained; zero provider calls). Full collected Python suite, 12 schema checks and privacy scan passed. No medical/language approval or frontend acceptance inferred; CV/RT ledgers unchanged. See qa/TASK09C_EDUCATION_CATALOGUE.md.

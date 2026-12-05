@@ -56,3 +56,6 @@ Fenrir T01–T09mapped to Task08register without duplicates; one new accessibili
 
 ## Controlled conversational Q&A decision
 Latest team-lead decision retains ClaudeQ&A,superseding blanketshutdown. Owned release module now supports minimised authorised-fictional reviewed-claim selection,source/locale/channel gates,timeout/cancellation/stale binding and bounded concurrency; personalNO-GOprojection unchanged. Claudeowns pendingexistingendpoint/UIadoption. No livecalls or owneredits; Task04priority. Issue7CODEX034/035.
+
+## Task09C catalogue handoff
+Eight-category private review coverage prepared: 22 disabled candidates / 24 topic slots, two explicit side-effect gaps. New stable PE-CV-07 and PE-RS-09; existing Task09/09B IDs preserved. No activation, frontend edits or provider calls. Product/edition, language, permission and independent acceptance blockers remain; see qa/TASK09C_EDUCATION_CATALOGUE.md.
