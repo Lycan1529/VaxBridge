@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { CANTONS } from './integration/engine';
 import type { Lang } from './integration/types';
 import { UI_TEXT } from './i18n/ui';
@@ -21,7 +21,8 @@ export function App() {
   const [settings, setSettings] = useState<Settings>(defaultSettings);
   const [rawPatient, setPatient] = useState<Patient>(emptyPatient);
   const [booklet, setBooklet] = useState<BookletState>(emptyBooklet);
-  const patient = withLinkedHistory(rawPatient, booklet);
+  // memoised: the clock below re-renders every second, and a new patient object would count as a new consultation
+  const patient = useMemo(() => withLinkedHistory(rawPatient, booklet), [rawPatient, booklet]);
   const [now, setNow] = useState(Date.now());
   const u = UI_TEXT[lang];
   const results = useAssessment(patient, settings);

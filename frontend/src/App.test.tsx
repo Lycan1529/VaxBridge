@@ -645,3 +645,30 @@ describe('section feedback', () => {
     expect(document.getElementById('f-safety')!.className).toMatch(/spotlight/);
   });
 });
+
+describe('patient conversation with a linked booklet', () => {
+  it('keeps the answer on screen while the clock ticks (it used to vanish after a second)', async () => {
+    const ua = vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X)');
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => new Response(JSON.stringify(url.endsWith('status') ? { enabled: true } : { ok: true, answerable: true, answer: 'Ein schmerzender Arm ist häufig.' }))));
+    try {
+      render(<App />);
+      fireEvent.click(screen.getByRole('tab', { name: 'Impfausweis' }));
+      fireEvent.change(screen.getByRole('combobox', { name: 'Impfausweis' }), { target: { value: 'B1' } });
+      fireEvent.change(screen.getByLabelText('Prüfende Person (Kürzel)'), { target: { value: 'AB' } });
+      for (const row of Array.from(document.querySelectorAll<HTMLElement>('ol.timeline > li'))) closeRow(row);
+      fireEvent.click(screen.getByRole('button', { name: /Schalter-Assistenten verwenden/ }));
+      fireEvent.change(screen.getByRole('spinbutton'), { target: { value: '34' } });
+      fireEvent.click(screen.getByRole('button', { name: /Zeckenenzephalitis|FSME/ }));
+      answer(/Schwanger/, 'Nein'); answer(/Immun/, 'Nein');
+      fireEvent.click(screen.getByRole('button', { name: 'Keine bekannt' }));
+      fireEvent.click(screen.getByRole('tab', { name: 'Patienten-Info' }));
+      fireEvent.click(screen.getByTestId('open-patient-window'));
+      const input = await waitFor(() => { const i = screen.getByLabelText('Ihre Frage'); expect(i).toBeEnabled(); return i; });
+      fireEvent.change(input, { target: { value: 'Tut es weh?' } });
+      fireEvent.keyDown(input, { key: 'Enter' });
+      await waitFor(() => expect(screen.getByTestId('transcript')).toHaveTextContent('Ein schmerzender Arm ist häufig.'));
+      await act(() => new Promise(r => setTimeout(r, 2200))); // two clock ticks
+      expect(screen.getByTestId('transcript')).toHaveTextContent('Ein schmerzender Arm ist häufig.');
+    } finally { ua.mockRestore(); vi.unstubAllGlobals(); }
+  }, 10000);
+});

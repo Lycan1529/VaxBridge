@@ -28,7 +28,9 @@ export function Explainer({ uiLang, results, settings, onBack }: { uiLang: Lang;
     [ready, results, patientLang, settings.date, settings.canton]);
 
   // a new consultation (new answers) starts a new conversation; the old one is gone (memory only)
-  useEffect(() => { setTalk({ qa: [], ended: false }); }, [results]);
+  // compared by content, not object identity, so a re-render with the same answers never wipes the conversation
+  const consultation = useMemo(() => JSON.stringify(results), [results]);
+  useEffect(() => { setTalk({ qa: [], ended: false }); }, [consultation]);
   useEffect(() => {
     if (!pw || pw.win === window) return;
     // only a really closed window ends it (Safari fires "pagehide" when merely switching tabs)
