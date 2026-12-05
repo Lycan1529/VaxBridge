@@ -11,7 +11,7 @@ import { UI_TEXT } from '../../i18n/ui';
 import type { Photo, ReviewEntry, TimelineState } from '../../state';
 import type { Box } from './ocr';
 import { blockers, corrected, flagsFor, needsReview, recognised, reviewed, type Flag } from './review';
-import { pagesOf } from './timeline';
+import { pagesOf } from './timelineHandoff';
 import { TL_TEXT, type TlText } from './timelineText';
 import { Icon } from '../../components/Icon';
 import type { SecondCheck } from './secondReader';

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { BookletState, Photo } from '../../state';
 import { blockers, categoriesOf, corrected, fromPhoto, fromReader, reviewed } from './review';
-import { handoff, pagesOf } from './timeline';
+import { handoff, pagesOf } from './timelineHandoff';
 
 const photo: Photo = { id: 1, url: 'blob:x', width: 2000, height: 1400, spread: true };
 const box = { x: 0.1, y: 0.4, width: 0.5, height: 0.05 };

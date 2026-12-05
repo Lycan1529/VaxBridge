@@ -11,7 +11,7 @@ import { isSpread, readBookletPhoto, warmUpOcr } from './ocr';
 import { Icon } from '../../components/Icon';
 import { aiRows, compareReadings, readingsMatch, secondRead, secondReaderAvailable, type AiEntry, type SecondCheck } from './secondReader';
 import { Timeline } from './Timeline';
-import { handoff as timelineHandoff, rowId } from './timeline';
+import { handoff as timelineHandoff, rowId } from './timelineHandoff';
 import { TL_TEXT } from './timelineText';
 import type { TimelineHandoff } from '../../../../integration/booklet-timeline.mjs';
 
