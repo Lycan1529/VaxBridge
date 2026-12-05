@@ -16,10 +16,23 @@ const TONE: Record<string, 'pos' | 'neg' | 'open' | 'neutral'> = {
 };
 
 /** One vaccine: the engine's answer, the four separately sourced rule layers, and who approved the rules. */
-export function ResultCard({ r, lang, canton, date }: { r: ProtoItem; lang: Lang; canton: string; date?: string }) {
+export function ResultCard({ r, lang, canton, date, compact = false }: { r: ProtoItem; lang: Lang; canton: string; date?: string; compact?: boolean }) {
   const u = UI_TEXT[lang];
   const doctorReasons = r.layers.doctor.reasons || [];
   const tone = (k: string, v: string) => (k === 'doctor' ? (v === 'yes' ? 'neg' : v === 'no' ? 'pos' : 'open') : TONE[v] ?? 'neutral');
+  const overdue = !!(r.history?.due && date && r.history.due < date && ['BOOSTER_DUE', 'CATCH_UP', 'DUE'].includes(r.history.status));
+  const overdueLine = overdue && <p className="overdue" data-testid="overdue" role="status"><Icon name="clock" size={16} /> {fill(u.overdue, { date: swissDate(r.history!.due!) })}</p>;
+  // at the counter: one line per vaccine (name + answer); the full sources are on the overview tab
+  if (compact) return <article className={`card compact verdict-${r.verdict}`} aria-labelledby={`v-${r.vaccine}`} data-verdict={r.verdict}>
+    <header className="card-head">
+      <span className="ico" aria-hidden="true"><Icon name={ICON[r.verdict] ?? 'question'} /></span>
+      <div className="card-title">
+        <h3 id={`v-${r.vaccine}`} className="vname">{t(lang, 'vaccine', r.vaccine)}</h3>
+        <p className="verdict">{r.reason === 'HISTORY_UNRESOLVED' ? u.bookletCheckTitle : t(lang, 'verdict', r.verdict)}</p>
+      </div>
+    </header>
+    {overdueLine}
+  </article>;
   return <article className={`card verdict-${r.verdict}`} aria-labelledby={`v-${r.vaccine}`} data-verdict={r.verdict}>
     <header className="card-head">
       <span className="ico" aria-hidden="true"><Icon name={ICON[r.verdict] ?? 'question'} /></span>
@@ -45,8 +58,7 @@ export function ResultCard({ r, lang, canton, date }: { r: ProtoItem; lang: Lang
       })}
     </ul>
     {/* display only: the due date comes from the rules; a date before today's consultation date is shown as overdue */}
-    {r.history?.due && date && r.history.due < date && ['BOOSTER_DUE', 'CATCH_UP', 'DUE'].includes(r.history.status) &&
-      <p className="overdue" data-testid="overdue" role="status"><Icon name="clock" size={18} /> {fill(u.overdue, { date: swissDate(r.history.due) })}</p>}
+    {overdueLine}
     {doctorReasons.length > 0 && <MsgList items={doctorReasons} group="reason" lang={lang} className="notes doctor" />}
     {r.history && <CalcSteps steps={r.history.calc} lang={lang}
       summary={t(lang, 'status', r.history.status) + (r.history.due ? ` · ${u.due} ${swissDate(r.history.due)}` : '')} />}

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 import { CASE_VACCINES, swissDate, t } from '../../integration/engine';
 import type { Lang, Tri, VaccineId } from '../../integration/types';
 import { ageFromBirthDate, ageInput, prototypeAssess, type ProtoOutcome } from '../../integration/v1';
@@ -19,9 +19,9 @@ export function useAssessment(patient: Patient, settings: Settings): ProtoOutcom
 /** Questions the form itself asks; any other engine question is asked in the result column. */
 const FORM_QUESTIONS = new Set(['PREGNANT', 'IMMUNODEFICIENT', 'HAS_BOOKLET']);
 
-export function Counter({ lang, patient, settings, results, onChange, onSettings, onOpenBooklet }: {
+export function Counter({ lang, patient, settings, results, onChange, onSettings, onOpenBooklet, onAllDone, onOpenOverview }: {
   lang: Lang; patient: Patient; settings: Settings; results: ProtoOutcome | null;
-  onChange: (p: Patient) => void; onSettings: (s: Settings) => void; onOpenBooklet?: () => void;
+  onChange: (p: Patient) => void; onSettings: (s: Settings) => void; onOpenBooklet?: () => void; onAllDone?: () => void; onOpenOverview?: () => void;
 }) {
   const u = UI_TEXT[lang];
   const [quick, setQuick] = useState('');
@@ -61,6 +61,9 @@ export function Counter({ lang, patient, settings, results, onChange, onSettings
       && !(results && results.ok && results.questions.some(q => q.startsWith('RISK_')))) },
   ];
   const doneCount = steps.filter(x => x.done).length;
+  const allDone = doneCount === steps.length && !!results && results.ok && results.questions.length === 0
+    && results.results.length > 0 && results.results.every(r => r.verdict !== 'NEED_INFO');
+  useEffect(() => { if (allDone) onAllDone?.(); }, [allDone]); // eslint-disable-line react-hooks/exhaustive-deps
   const extra = results && results.ok ? results.questions.filter(q => !FORM_QUESTIONS.has(q)) : [];
   const jump = (id: string) => { const el = document.getElementById(id); el?.scrollIntoView({ block: 'center', behavior: 'smooth' }); el?.querySelector<HTMLElement>('input, button')?.focus({ preventScroll: true }); };
 
@@ -155,8 +158,9 @@ export function Counter({ lang, patient, settings, results, onChange, onSettings
           </div>}
           {results.results.some(r => r.reason === 'HISTORY_UNRESOLVED') && <BookletCheck lang={lang} patient={patient} onOpenBooklet={onOpenBooklet} />}
           <div className="results">
-            {results.results.map(r => <ResultCard key={r.vaccine} r={r} lang={lang} canton={settings.canton} date={settings.date} />)}
+            {results.results.map(r => <ResultCard key={r.vaccine} r={r} lang={lang} canton={settings.canton} date={settings.date} compact />)}
           </div>
+          {allDone && onOpenOverview && <button type="button" className="primary" onClick={onOpenOverview}>{u.showOverview}</button>}
           {results.together && <div className="together"><strong>{u.together}</strong> {t(lang, 'together', results.together.code)} <Citations ids={results.together.cite} lang={lang} /></div>}
         </>}
       </aside>

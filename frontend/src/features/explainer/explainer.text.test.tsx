@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../../App';
 
 // Fixed stand-in for the fetched Infovac file, so the test does not depend on the build machine.
@@ -13,7 +13,11 @@ vi.mock('./patientInfo', async orig => {
   return { ...real, PATIENT_INFO: { source: 'Infovac', retrieved: '2026-12-04', notice: '', vaccines: { influenza: [{ de: page('de'), fr: page('fr'), it: page('it') }] } } };
 });
 
-function openExplainer() {
+let open: ReturnType<typeof vi.spyOn>;
+beforeEach(() => { open = vi.spyOn(window, 'open').mockImplementation(() => null); }); // patient view shown in the page
+afterEach(() => open.mockRestore());
+
+function openOptions() {
   render(<App />);
   fireEvent.change(screen.getByLabelText('Datum'), { target: { value: '2027-01-15' } });
   fireEvent.change(screen.getByRole('spinbutton'), { target: { value: '55' } });
@@ -23,32 +27,31 @@ function openExplainer() {
   for (let i = 0; i < 5 && document.querySelector('.question'); i++) {
     fireEvent.click(within(document.querySelector<HTMLElement>('.question')!).getByRole('button', { name: 'Nein' }));
   }
-  fireEvent.click(screen.getByRole('tab', { name: 'Patienten-Info' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Ihre Möglichkeiten' }));
+  return within(screen.getByTestId('patient-sheet'));
 }
+const pickLang = (name: string) => {
+  fireEvent.click(screen.getByRole('button', { name: /^Language/ }));
+  fireEvent.click(screen.getByRole('menuitemradio', { name }));
+};
 
-describe('patient explainer with fetched Infovac texts', () => {
-  it('shows disease and side effects verbatim with source, date and link, in the chosen language', () => {
-    openExplainer();
-    const handout = document.querySelector<HTMLElement>('.handout')!;
-    expect(within(handout).getByText('Krankheitstext de')).toBeInTheDocument();
-    expect(within(handout).getByRole('heading', { name: 'Nebenwirkungen de' })).toBeInTheDocument();
-    expect(within(handout).getByText('Nebenwirkungstext de')).toBeInTheDocument();
-    expect(handout.querySelectorAll('.info ul li')).toHaveLength(2);
-    expect(within(handout).getByText(/Quelle: Infovac .*Stand 06\.10\.2026, abgerufen am 04\.12\.2026\. Text unverändert übernommen\./)).toBeInTheDocument();
-    expect(within(handout).getByRole('link', { name: 'infovac.ch/de/grippe' })).toHaveAttribute('href', 'https://www.infovac.ch/de/grippe');
-    expect(within(handout).getByRole('link', { name: 'swissmedicinfo.ch' })).toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole('button', { name: /^Sprache der Information:/ })); fireEvent.click(screen.getByRole('menuitemradio', { name: 'Italiano' }));
-    expect(within(handout).getByText('Krankheitstext it')).toBeInTheDocument();
-    expect(within(handout).queryByText('Krankheitstext de')).toBeNull();
+describe('patient view with fetched Infovac texts', () => {
+  it('shows disease (benefit) and side effects verbatim with the source link, in the chosen language', () => {
+    const sheet = openOptions();
+    const item = within(sheet.getByTestId('possible-influenza'));
+    expect(item.getByText('Krankheitstext de')).toBeInTheDocument();
+    expect(item.getByText('Nebenwirkungstext de')).toBeInTheDocument();
+    expect(sheet.getByTestId('possible-influenza').querySelectorAll('.pw-info ul li')).toHaveLength(2);
+    expect(item.getByRole('link', { name: 'infovac.ch/de/grippe' })).toHaveAttribute('href', 'https://www.infovac.ch/de/grippe');
+    pickLang('Italiano');
+    expect(screen.getByText('Krankheitstext it')).toBeInTheDocument();
+    expect(screen.queryByText('Krankheitstext de')).toBeNull();
   });
 
-  it('writes no English text of its own: English shows the DE/FR/IT links only', () => {
-    openExplainer();
-    fireEvent.click(screen.getByRole('button', { name: /^Sprache der Information:/ })); fireEvent.click(screen.getByRole('menuitemradio', { name: 'English' }));
-    const handout = document.querySelector<HTMLElement>('.handout')!;
-    expect(within(handout).queryByText(/Krankheitstext/)).toBeNull();
-    expect(within(handout).getByText(/German, French and Italian only/)).toBeInTheDocument();
-    expect(within(handout).getAllByRole('link', { name: /^(DE|FR|IT)$/ })).toHaveLength(3);
+  it('writes no English text of its own: English shows the Infovac link only', () => {
+    openOptions();
+    pickLang('English');
+    expect(screen.queryByText(/Krankheitstext/)).toBeNull();
+    expect(screen.getByTestId('possible-influenza').querySelector('a')).toHaveAttribute('href', expect.stringContaining('infovac.ch/de/'));
   });
 });

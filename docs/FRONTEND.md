@@ -211,6 +211,16 @@ Switching: on with `CLAUDE_VERIFY=on` (same credentials and model as the cross-c
 questions off while keeping the cross-check. Without the laptop server the window still works, without questions.
 Infovac texts appear only where `scripts/fetch_patient_info.py` was run (not committed); English has links only.
 
+## Counter → overview → patient view (06.12.2026)
+
+- **Counter:** one line per vaccine (name + answer, plus "overdue" if any). No sources here, so the page stays short.
+- **Overview (Patienten-Info tab):** opens by itself once the checklist is 6/6 and every vaccine has an answer (once per
+  person; "Zurück zum Schalter" and "Alle Details ansehen" switch back and forth). Every vaccine with all sourced
+  details: the four rule layers, canton conditions, notes, approval. Printable.
+- **"Ihre Möglichkeiten":** opens the patient view with ONLY the vaccines possible today (plain words, Infovac texts,
+  timing, two-on-one-day, questions, print, QR). Named "possibilities", not "recommendations": nothing is recommended.
+- The former plain-words handout on this tab was removed; its content lives in the patient view.
+
 ## Live demo script (about 3 minutes, prototype answers)
 **Before going on stage:** run from `feature/frontend`:
 1. `npm ci --prefix frontend`

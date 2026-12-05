@@ -54,6 +54,10 @@ export function App() {
       return c;
     });
   }, [patient.started, touched, complete]);
+  // once the checklist is complete and every vaccine has an answer, the overview opens by itself
+  // (once per person; going back to the counter stays possible)
+  const [shown, setShown] = useState<number | null>(null);
+  const onAllDone = () => { if (shown !== patient.started) { setShown(patient.started); setTab('explainer'); } };
   const seconds = clock.from == null ? 0 : Math.max(0, Math.floor(((clock.to ?? now) - clock.from) / 1000));
 
   return <div className="app">
@@ -88,10 +92,10 @@ export function App() {
         </div>
       </header>
       <main><div id={`panel-${tab}`} role="tabpanel" aria-labelledby={`tab-${tab}`}>
-        {tab === 'counter' && <Counter lang={lang} patient={patient} settings={settings} results={results} onChange={setPatient} onSettings={setSettings} onOpenBooklet={() => setTab('booklet')} />}
+        {tab === 'counter' && <Counter lang={lang} patient={patient} settings={settings} results={results} onChange={setPatient} onSettings={setSettings} onOpenBooklet={() => setTab('booklet')} onAllDone={onAllDone} onOpenOverview={() => setTab('explainer')} />}
         {tab === 'booklet' && <Booklet lang={lang} booklet={booklet} settings={settings} onChange={setBooklet} onUpdate={setBooklet}
           onCanton={c => setSettings(s => ({ ...s, canton: c }))} onReviewer={r => setSettings(s => ({ ...s, reviewer: r }))} onUseInCounter={useInCounter} />}
-        {tab === 'explainer' && <Explainer key={lang} uiLang={lang} results={results} settings={settings} />}
+        {tab === 'explainer' && <Explainer key={lang} uiLang={lang} results={results} settings={settings} onBack={() => setTab('counter')} />}
       </div></main>
       <footer className="foot no-print">{u.prototypeNote} {u.footer}</footer>
     </div>

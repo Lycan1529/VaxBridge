@@ -280,6 +280,22 @@ legend { padding: 0; margin-bottom: 12px; font-size: 15px; font-weight: 600; col
 .ctl.ask input { outline: 2px solid var(--warn); outline-offset: 2px; }
 .gate.ask { outline: 2px solid var(--warn); }
 
+/* compact result rows at the counter */
+.card.compact .card-head { border-bottom: 0; padding: 8px 12px; align-items: center; }
+.card.compact .verdict { font-size: 15px; }
+.card.compact .overdue { margin: 0 12px 8px; }
+.results:has(.compact) { gap: 8px; }
+
+/* ---------- overview tab: every vaccine with full details ---------- */
+.overview-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; }
+.overview-head h2 { margin: 0; font-size: 20px; }
+.overview-head .meta { margin: 4px 0 0; color: var(--muted); font-size: 13px; font-family: var(--mono); }
+.overview-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.overview-actions button { display: inline-flex; align-items: center; gap: 8px; }
+.overview .proto-label { margin: 0; align-self: flex-start; }
+.overview-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 12px; align-items: start; }
+@media (max-width: 900px) { .overview-grid { grid-template-columns: 1fr; } }
+
 /* ---------- patient handout ---------- */
 .explainer > .input-row { justify-content: space-between; align-items: center; }
 .handout { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 32px; max-width: 840px; }
@@ -375,8 +391,12 @@ legend { padding: 0; margin-bottom: 12px; font-size: 15px; font-weight: 600; col
   .app { display: block; }
   body, :root { background: #fff; }
   .handout { border: 0; padding: 0; max-width: none; }
+  .overview-grid { grid-template-columns: 1fr 1fr; }
+  .overview .card { break-inside: avoid; }
+  .card .cite-body, .card .calc ol { display: none; }
   .handout .info details > summary { list-style: none; }
-  body:has(.patient-overlay) .handout, body:has(.patient-overlay) .explainer > .input-row { display: none !important; }
+  body:has(.patient-overlay) .handout, body:has(.patient-overlay) .explainer > .input-row,
+  body:has(.patient-overlay) .overview > :not(.patient-overlay) { display: none !important; }
   .patient-overlay { position: static; overflow: visible; background: #fff; }
   .patient-window-body, .patient-sheet { background: #fff; }
   .patient-sheet { padding: 0; max-width: none; border: 0; min-height: 0; font-size: 11pt; }

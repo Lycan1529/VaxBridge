@@ -37,16 +37,25 @@ describe('counter assistant (prototype: rules approved for prototype testing by 
     expect(layersOf('influenza')).toEqual(['recommended=optional', 'covered=no', 'canton=allowed', 'doctor=no']);
     expect(within(card('influenza')).getByText(/Für Prototyp-Tests freigegeben von GSK am 05\.12\.2026/)).toBeInTheDocument();
     expect(within(card('influenza')).getAllByRole('group').length + card('influenza').querySelectorAll('.cite').length).toBeGreaterThan(0);
-    expect(screen.getByText('6/6')).toBeInTheDocument();
+    // once complete, the overview with all details opens by itself
+    expect(screen.getByRole('tab', { name: 'Patienten-Info' })).toHaveAttribute('aria-selected', 'true');
     // the canton's own conditions are shown openly on the card, at the canton row, not folded away
     const cond = within(card('influenza')).getByTestId('canton-conditions');
     expect(cond.closest('[data-layer="canton"]')).not.toBeNull();
     expect(cond).toHaveTextContent(/Vor dem Impfen prüfen \(Bedingungen ZH\).*autoimmune disease/);
+    // the counter keeps one line per vaccine, without the sources
+    fireEvent.click(screen.getByRole('button', { name: 'Zurück zum Schalter' }));
+    expect(screen.getByText('6/6')).toBeInTheDocument();
+    expect(card('influenza')).toHaveClass('compact');
+    expect(card('influenza').querySelector('[data-layer]')).toBeNull();
+    // it does not jump to the overview again for the same person
+    expect(screen.getByRole('tab', { name: /Schalter/ })).toHaveAttribute('aria-selected', 'true');
   });
 
   it('one changed fact changes the answer: a flu risk condition makes it covered; pregnancy sends to the doctor', () => {
     gskExample();
     recordAll();
+    fireEvent.click(screen.getByRole('tab', { name: /Schalter/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Grippe-Risikoerkrankung' }));
     expect(verdicts()[0]).toBe('GIVE_COVERED');
     answer(/Schwanger/, 'Ja');
@@ -411,16 +420,21 @@ describe('patient explainer', () => {
     expect(screen.queryByText(/Kann heute in der Apotheke geimpft werden/)).toBeNull();
   });
 
-  it('explains the answer in plain words and names the approval basis', () => {
-    gskExample();
-    recordAll();
-    fireEvent.click(screen.getByRole('tab', { name: 'Patienten-Info' }));
-    expect(screen.getByText('Kann heute in der Apotheke geimpft werden – die Kosten tragen Sie selbst.')).toBeInTheDocument();
-    expect(screen.getByText('Für Sie derzeit nicht routinemässig empfohlen.')).toBeInTheDocument();
-    expect(screen.getByText(/Regelwerk, das GSK für Tests dieses Prototyps freigegeben hat/)).toBeInTheDocument();
-    // the printed sheet itself says prototype / not for patient care (header and footer are not printed)
-    expect(screen.getByTestId('proto-label').closest('.handout')).not.toBeNull();
-    expect(screen.getByTestId('proto-label')).toHaveTextContent('Nicht für die Patientenversorgung');
+  it('shows every vaccine in the overview; "Your options" explains only the possible ones in plain words', () => {
+    const open = vi.spyOn(window, 'open').mockImplementation(() => null);
+    try {
+      gskExample();
+      recordAll();
+      const overview = document.querySelector<HTMLElement>('.overview')!;
+      expect(within(overview).getAllByRole('article')).toHaveLength(2);
+      // the printed overview itself says prototype / not for patient care (header and footer are not printed)
+      expect(screen.getByTestId('proto-label').closest('.no-print')).toBeNull();
+      expect(screen.getByTestId('proto-label')).toHaveTextContent('Nicht für die Patientenversorgung');
+      fireEvent.click(screen.getByRole('button', { name: 'Ihre Möglichkeiten' }));
+      const sheet = within(screen.getByTestId('patient-sheet'));
+      expect(sheet.getByText('Kann heute in der Apotheke geimpft werden – die Kosten tragen Sie selbst.')).toBeInTheDocument();
+      expect(sheet.queryByTestId('possible-zoster')).toBeNull();
+    } finally { open.mockRestore(); }
   });
 
   it('opens the patient window: only the possible vaccine is highlighted; questions are answered from the sheet or refused with the fixed sentence; print keeps the conversation; QR holds a summary', async () => {
