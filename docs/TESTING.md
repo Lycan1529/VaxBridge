@@ -100,3 +100,12 @@ Executed against pinned frontend/runtime3616d8ec0e53a86b69960987baab6b052d5aab0e
 
 ## Task07 proposal checks
 TypeScript declaration check passed for integration/conversation-v0.d.mts using the existing frontend compiler; privacy/framework/RT-map checks passed. No conversational runtime, actual source/language review, browser/load/security or acceptance tests executed. RT ledger remains 0 PASS,0 FAIL,2 BLOCKED,11 NOT RUN. Future checks are listed in CONVERSATIONAL_EXTENSION.md.
+
+## Task08 exact-candidate diagnostics
+Read-only frontend1e7b4e47afeba58c473b4cc1347ec179440226fa: native1039/1039,React106/106 and build passed;8source-derived adapter category cases passed separately. New integration probe2PASS/12FAIL; Chromium diagnostics4PASS/3FAIL (synthetic API/OCR, no actual model call). Failures intentionally remain red; no complete joint acceptance or target-device timing claimed. Repro and scoped receipts: qa/TASK08_ALIGNMENT.md.
+
+## Timeline evidence-review boundary
+TDD red-to-green executed;14Node review/handoff tests pass,344Python regressions and12schemas/RT-map/privacy checks pass. Two private synthetic TBE/DT histories passed through timeline handoff and the existing real demo adapter against prior source-derived due-date expectations; actual source-image/crop accuracy NOT TESTED. New timeline tests added to CI. Frontend timeline screen,visual source evidence and end-to-end owner wiring remain pending; no personal-output release.
+
+## Release policy components
+4TDDrelease properties +14timeline tests pass;8real validated-adapter synthetic fixtures return no personal decisions through release projection.344Python tests,type/framework/RT-map/privacy checks pass. Guard mounting,all actual UI/print/QR/take-home surfaces,shutdown,device access and corrected integrated runtime remain unverified/pendingClaude. Fenrir CV16NOT RUN and originalRTledger preserved; no live external calls.

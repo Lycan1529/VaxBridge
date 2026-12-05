@@ -1,0 +1,2713 @@
+[
+  {
+    "evidence_id": "PE-FL-01",
+    "classification": "reported_full_passage",
+    "product_specificity": "General vaccine-category information",
+    "passage_form": "quotation_or_reference",
+    "existing_evidence_ids": [],
+    "direct_page_candidate_ids": [],
+    "quote_candidate_ids": [],
+    "inherited_candidate_ids": [],
+    "js_citation_ids_from_existing_crosswalk": [],
+    "unresolved_existing_ids": [],
+    "discrepancies": [
+      "ROW_FULL_SOURCE_REGISTER_SNIPPET"
+    ],
+    "education_content_review": "pending",
+    "activation_status": "disabled",
+    "source_id": "X07",
+    "original_locator": "p. (web page)",
+    "source_text_status": "all_fragments_normalised_match",
+    "physical_page_matches": [
+      1
+    ],
+    "patient_reuse_clearance": "not_recorded_item_specific",
+    "language_review": {
+      "de": "pending_or_missing",
+      "fr": "pending_or_missing",
+      "en": "pending_or_missing",
+      "it": "pending_or_missing"
+    },
+    "runtime_usable": false,
+    "pe_evidence_dependencies": []
+  },
+  {
+    "evidence_id": "PE-FL-02",
+    "classification": "reported_full_passage",
+    "product_specificity": "General vaccine-category information",
+    "passage_form": "ellipsis_excerpt",
+    "existing_evidence_ids": [
+      "FL-01"
+    ],
+    "direct_page_candidate_ids": [
+      "CAND-influenza-D01-p15-1188-797f82223887",
+      "CAND-herpes_zoster-D01-p15-0-65351777b756",
+      "CAND-herpes_zoster-D01-p15-3029-7ae614bffeaa",
+      "CAND-herpes_zoster-D01-p15-5418-b9eb21a8f076",
+      "CAND-herpes_zoster-D01-p15-6290-8ce14fcfde30",
+      "CAND-dtp_polio_booster-D01-p15-1318-83b99576eced",
+      "CAND-pneumococcal-D01-p15-2661-7c35a125f023",
+      "CAND-pneumococcal-D01-p15-4385-7f239d8ea133"
+    ],
+    "quote_candidate_ids": [],
+    "inherited_candidate_ids": [
+      "CAND-influenza-D01-p15-1188-797f82223887",
+      "CAND-influenza-D01-p6-5012-3580eb389880"
+    ],
+    "js_citation_ids_from_existing_crosswalk": [
+      "flu_cov_65",
+      "flu_rec_65"
+    ],
+    "unresolved_existing_ids": [],
+    "discrepancies": [],
+    "education_content_review": "pending",
+    "activation_status": "disabled",
+    "source_id": "D01",
+    "original_locator": "p.15 \u00a71.5.c",
+    "source_text_status": "all_fragments_normalised_match",
+    "physical_page_matches": [
+      15
+    ],
+    "patient_reuse_clearance": "not_recorded_item_specific",
+    "language_review": {
+      "de": "pending_or_missing",
+      "fr": "pending_or_missing",
+      "en": "pending_or_missing",
+      "it": "pending_or_missing"
+    },
+    "runtime_usable": false,
+    "pe_evidence_dependencies": []
+  },
+  {
+    "evidence_id": "PE-FL-03",
+    "classification": "incomplete_snippet",
+    "product_specificity": "General vaccine-category information",
+    "passage_form": "ellipsis_excerpt",
+    "existing_evidence_ids": [],
+    "direct_page_candidate_ids": [],
+    "quote_candidate_ids": [],
+    "inherited_candidate_ids": [],
+    "js_citation_ids_from_existing_crosswalk": [],
+    "unresolved_existing_ids": [],
+    "discrepancies": [],
+    "education_content_review": "pending",
+    "activation_status": "disabled",
+    "source_id": "X03",
+    "original_locator": "section 'Die Impfung'",
+    "source_text_status": "source_unavailable_or_cross_reference",
+    "physical_page_matches": [],
+    "patient_reuse_clearance": "not_recorded_item_specific",
+    "language_review": {
+      "de": "pending_or_missing",
+      "fr": "pending_or_missing",
+      "en": "pending_or_missing",
+      "it": "pending_or_missing"
+    },
+    "runtime_usable": false,
+    "pe_evidence_dependencies": []
+  },
+  {
+    "evidence_id": "PE-FL-04",
+    "classification": "incomplete_snippet",
+    "product_specificity": "General vaccine-category information",
+    "passage_form": "ellipsis_excerpt",
+    "existing_evidence_ids": [],
+    "direct_page_candidate_ids": [],
+    "quote_candidate_ids": [],
+    "inherited_candidate_ids": [],
+    "js_citation_ids_from_existing_crosswalk": [],
+    "unresolved_existing_ids": [],
+    "discrepancies": [
+      "X05_SOURCE_REGISTER_2023_ROW_USES_2024"
+    ],
+    "education_content_review": "pending",
+    "activation_status": "disabled",
+    "source_id": "X05",
+    "original_locator": "section 'Wie wirksam ist die Impfung?' (2024 file)",
+    "source_text_status": "source_unavailable_or_cross_reference",
+    "physical_page_matches": [],
+    "patient_reuse_clearance": "not_recorded_item_specific",
+    "language_review": {
+      "de": "pending_or_missing",
+      "fr": "pending_or_missing",
+      "en": "pending_or_missing",
+      "it": "pending_or_missing"
+    },
+    "runtime_usable": false,
+    "pe_evidence_dependencies": []
+  },
+  {
+    "evidence_id": "PE-FL-05",
+    "classification": "reported_full_passage",
+    "product_specificity": "General vaccine-category information",
+    "passage_form": "ellipsis_excerpt",
+    "existing_evidence_ids": [],
+    "direct_page_candidate_ids": [],
+    "quote_candidate_ids": [],
+    "inherited_candidate_ids": [],
+    "js_citation_ids_from_existing_crosswalk": [],
+    "unresolved_existing_ids": [],
+    "discrepancies": [
+      "ROW_FULL_SOURCE_REGISTER_SNIPPET",
+      "FINDING_COMBINES_SECOND_SOURCE_NOT_IN_PRIMARY_SOURCE_FIELD"
+    ],
+    "education_content_review": "pending",
+    "activation_status": "disabled",
+    "source_id": "X07",
+    "original_locator": "p. (web page)",
+    "source_text_status": "all_fragments_normalised_match",
+    "physical_page_matches": [
+      1
+    ],
+    "patient_reuse_clearance": "not_recorded_item_specific",
+    "language_review": {
+      "de": "pending_or_missing",
+      "fr": "pending_or_missing",
+      "en": "pending_or_missing",
+      "it": "pending_or_missing"
+    },
+    "runtime_usable": false,
+    "pe_evidence_dependencies": []
+  },
+  {
+    "evidence_id": "PE-FL-06",
+    "classification": "reported_full_passage",
+    "product_specificity": "General vaccine-category information",
+    "passage_form": "quotation_or_reference",
+    "existing_evidence_ids": [],
+    "direct_page_candidate_ids": [],
+    "quote_candidate_ids": [],
+    "inherited_candidate_ids": [],
+    "js_citation_ids_from_existing_crosswalk": [],
+    "unresolved_existing_ids": [],
+    "discrepancies": [
+      "ROW_FULL_SOURCE_REGISTER_SNIPPET"
+    ],
+    "education_content_review": "pending",
+    "activation_status": "disabled",
+    "source_id": "X05",
+    "original_locator": "section 'Welche Nebenwirkungen k\u00f6nnen auftreten?' (2023)",
+    "source_text_status": "source_unavailable_or_cross_reference",
+    "physical_page_matches": [],
+    "patient_reuse_clearance": "not_recorded_item_specific",
+    "language_review": {
+      "de": "pending_or_missing",
+      "fr": "pending_or_missing",
+      "en": "pending_or_missing",
+      "it": "pending_or_missing"
+    },
+    "runtime_usable": false,
+    "pe_evidence_dependencies": []
+  },
+  {
+    "evidence_id": "PE-FL-07",
+    "classification": "incomplete_snippet",
+    "product_specificity": "General vaccine-category information",
+    "passage_form": "ellipsis_excerpt",
+    "existing_evidence_ids": [],
+    "direct_page_candidate_ids": [],
+    "quote_candidate_ids": [],
+    "inherited_candidate_ids": [],
+    "js_citation_ids_from_existing_crosswalk": [],
+    "unresolved_existing_ids": [],
+    "discrepancies": [],
+    "education_content_review": "pending",
+    "activation_status": "disabled",
+    "source_id": "X05",
+    "original_locator": "section 'Welche Nebenwirkungen k\u00f6nnen auftreten?' (2023)",
+    "source_text_status": "source_unavailable_or_cross_reference",
+    "physical_page_matches": [],
+    "patient_reuse_clearance": "not_recorded_item_specific",
+    "language_review": {
+      "de": "pending_or_missing",
+      "fr": "pending_or_missing",
+      "en": "pending_or_missing",
+      "it": "pending_or_missing"
+    },
+    "runtime_usable": false,
+    "pe_evidence_dependencies": []
+  },
+  {
+    "evidence_id": "PE-FL-08",
+    "classification": "reported_full_passage",
+    "product_specificity": "General vaccine-category information",
+    "passage_form": "quotation_or_reference",
+    "existing_evidence_ids": [
+      "XX-06"
+    ],
+    "direct_page_candidate_ids": [
+      "CAND-herpes_zoster-D01-p43-3629-9420d1bf8bbd",
+      "CAND-rsv-D01-p43-534-268bbc68cb17"
+    ],
+    "quote_candidate_ids": [],
+    "inherited_candidate_ids": [
+      "CAND-herpes_zoster-D01-p43-3629-9420d1bf8bbd",
+      "CAND-rsv-D01-p43-534-268bbc68cb17"
+    ],
+    "js_citation_ids_from_existing_crosswalk": [],
+    "unresolved_existing_ids": [],
+    "discrepancies": [],
+    "education_content_review": "pending",
+    "activation_status": "disabled",
+    "source_id": "D01",
+    "original_locator": "p.43 \u00a75.c and \u00a75.d",
+    "source_text_status": "all_fragments_normalised_match",
+    "physical_page_matches": [
+      43
+    ],
+    "patient_reuse_clearance": "not_recorded_item_specific",
+    "language_review": {
+      "de": "pending_or_missing",
+      "fr": "pending_or_missing",
+      "en": "pending_or_missing",
+      "it": "pending_or_missing"
+    },
+    "runtime_usable": false,
+    "pe_evidence_dependencies": []
+  },
+  {
+    "evidence_id": "PE-FL-09",
+    "classification": "reported_full_passage",
+    "product_specificity": "General vaccine-category information",
+    "passage_form": "quotation_or_reference",
+    "existing_evidence_ids": [
+      "FL-02",
+      "FL-08"
+    ],
+    "direct_page_candidate_ids": [
+      "CAND-herpes_zoster-D01-p43-3629-9420d1bf8bbd",
+      "CAND-rsv-D01-p43-534-268bbc68cb17"
+    ],
+    "quote_candidate_ids": [],
+    "inherited_candidate_ids": [
+      "CAND-influenza-D01-p25-6341-7790dd9c6f37"
+    ],
+    "js_citation_ids_from_existing_crosswalk": [
+      "flu_cov_preg",
+      "flu_cov_risk",
+      "flu_rec_risk",
+      "mo_immuno",
+      "mo_live",
+      "mo_postexp",
+      "mo_pregnancy",
+      "mo_unknown"
+    ],
+    "unresolved_existing_ids": [],
+    "discrepancies": [
+      "FINDING_COMBINES_SECOND_SOURCE_NOT_IN_PRIMARY_SOURCE_FIELD"
+    ],
+    "education_content_review": "pending",
+    "activation_status": "disabled",
+    "source_id": "D01",
+    "original_locator": "p.43 \u00a75.c",
+    "source_text_status": "all_fragments_normalised_match",
+    "physical_page_matches": [
+      43
+    ],
+    "patient_reuse_clearance": "not_recorded_item_specific",
+    "language_review": {
+      "de": "pending_or_missing",
+      "fr": "pending_or_missing",
+      "en": "pending_or_missing",
+      "it": "pending_or_missing"
+    },
+    "runtime_usable": false,
+    "pe_evidence_dependencies": []
+  },
+  {
+    "evidence_id": "PE-FL-10",
+    "classification": "existing_evidence_cross_reference",
+    "product_specificity": "General vaccine-category information",
+    "passage_form": "ellipsis_excerpt",
+    "existing_evidence_ids": [
+      "FL-01",
+      "FL-02",
+      "FL-06",
+      "FL-07",
+      "FL-08",
+      "XX-03"
+    ],
+    "direct_page_candidate_ids": [],
+    "quote_candidate_ids": [],
+    "inherited_candidate_ids": [
+      "CAND-influenza-D01-p15-1188-797f82223887",
+      "CAND-influenza-D01-p24-6889-eae953ec91b7",
+      "CAND-influenza-D01-p25-6341-7790dd9c6f37",
+      "CAND-influenza-D01-p6-5012-3580eb389880"
+    ],
+    "js_citation_ids_from_existing_crosswalk": [
+      "flu_cov_65",
+      "flu_cov_preg",
+      "flu_cov_risk",
+      "flu_highdose",
+      "flu_optional",
+      "flu_rec_65",
+      "flu_rec_risk",
+      "franchise",
+      "mo_immuno",
+      "mo_live",
+      "mo_postexp",
+      "mo_pregnancy",
+      "mo_unknown",
+      "no_travel_job"
+    ],
+    "unresolved_existing_ids": [],
+    "discrepancies": [
+      "CROSS_REFERENCE_BUNDLE_MIXES_CLINICAL_CANTONAL_AND_INSURANCE_DIMENSIONS_SPLIT_REQUIRED"
+    ],
+    "education_content_review": "pending",
+    "activation_status": "disabled",
+    "source_id": "D02/D03",
+    "original_locator": "FL-01: D01 p.15 \u00a71.5.c; FL-02: D01 p.25 \u00a73.1.e; FL-06: D02 p.6 \u00a74.6; FL-07: D01 p.25; FL-08: D03 p.3-4 \u00a72.1; XX-03: D02 p.2 \u00a72",
+    "source_text_status": "source_unavailable_or_cross_reference",
+    "physical_page_matches": [],
+    "patient_reuse_clearance": "not_recorded_item_specific",
+    "language_review": {
+      "de": "pending_or_missing",
+      "fr": "pending_or_missing",
+      "en": "pending_or_missing",
+      "it": "pending_or_missing"
+    },
+    "runtime_usable": false,
+    "pe_evidence_dependencies": []
+  },
+  {
+    "evidence_id": "PE-CV-01",
+    "classification": "reported_full_passage",
+    "product_specificity": "General vaccine-category information",
+    "passage_form": "quotation_or_reference",
+    "existing_evidence_ids": [
+      "CV-01"
+    ],
+    "direct_page_candidate_ids": [
+      "CAND-covid_19-D01-p16-4975-2d25e10eae33",
+      "CAND-dtp_polio_booster-D01-p16-2632-76f5df84453b",
+      "CAND-dtp_polio_booster-D01-p16-8196-3afc8a15c0d3",
+      "CAND-pneumococcal-D01-p16-0-9861e2b4197f",
+      "CAND-pneumococcal-D01-p16-2110-7942867695e0",
+      "CAND-pneumococcal-D01-p16-9192-728a3bcdfef5"
+    ],
+    "quote_candidate_ids": [],
+    "inherited_candidate_ids": [
+      "CAND-covid_19-D01-p16-4975-2d25e10eae33"
+    ],
+    "js_citation_ids_from_existing_crosswalk": [
+      "covid_cov_65",
+      "covid_rec_65"
+    ],
+    "unresolved_existing_ids": [],
+    "discrepancies": [],
+    "education_content_review": "pending",
+    "activation_status": "disabled",
+    "source_id": "D01",
+    "original_locator": "p.16 \u00a71.5.e",
+    "source_text_status": "all_fragments_normalised_match",
+    "physical_page_matches": [
+      16
+    ],
+    "patient_reuse_clearance": "not_recorded_item_specific",
+    "language_review": {
+      "de": "pending_or_missing",
+      "fr": "pending_or_missing",
+      "en": "pending_or_missing",
+      "it": "pending_or_missing"
+    },
+    "runtime_usable": false,
+    "pe_evidence_dependencies": []
+  },
+  {
+    "evidence_id": "PE-CV-02",
+    "classification": "reported_full_passage",
+    "product_specificity": "General vaccine-category information",
+    "passage_form": "quotation_or_reference",
+    "existing_evidence_ids": [
+      "CV-04",
+      "CV-05"
+    ],
+    "direct_page_candidate_ids": [
+      "CAND-covid_19-D01-p29-2841-60b0937f93f5",
+      "CAND-covid_19-D01-p29-4285-8f3351b3c127",
+      "CAND-covid_19-D01-p29-6771-2f8b3c6228ac",
+      "CAND-covid_19-D01-p29-8303-e57b83a635ea",
+      "CAND-rsv-D01-p29-0-2a28a5f059b2"
+    ],
+    "quote_candidate_ids": [],
+    "inherited_candidate_ids": [
+      "CAND-covid_19-D01-p16-4975-2d25e10eae33",
+      "CAND-covid_19-D01-p30-4598-8d12f29ea8b9",
+      "CAND-covid_19-D01-p30-5332-a250772d272a"
+    ],
+    "js_citation_ids_from_existing_crosswalk": [
+      "covid_interval"
+    ],
+    "unresolved_existing_ids": [],
+    "discrepancies": [],
+    "education_content_review": "pending",
+    "activation_status": "disabled",
+    "source_id": "D01",
+    "original_locator": "p.29 \u00a73.1.k",
+    "source_text_status": "all_fragments_normalised_match",
+    "physical_page_matches": [
+      29
+    ],
+    "patient_reuse_clearance": "not_recorded_item_specific",
+    "language_review": {
+      "de": "pending_or_missing",
+      "fr": "pending_or_missing",
+      "en": "pending_or_missing",
+      "it": "pending_or_missing"
+    },
+    "runtime_usable": false,
+    "pe_evidence_dependencies": []
+  },
+  {
+    "evidence_id": "PE-CV-03",
+    "classification": "reported_full_passage",
+    "product_specificity": "General vaccine-category information",
+    "passage_form": "quotation_or_reference",
+    "existing_evidence_ids": [
+      "CV-06"
+    ],
+    "direct_page_candidate_ids": [
+      "CAND-covid_19-D01-p29-2841-60b0937f93f5",
+      "CAND-covid_19-D01-p29-4285-8f3351b3c127",
+      "CAND-covid_19-D01-p29-6771-2f8b3c6228ac",
+      "CAND-covid_19-D01-p29-8303-e57b83a635ea",
+      "CAND-rsv-D01-p29-0-2a28a5f059b2"
+    ],
+    "quote_candidate_ids": [],
+    "inherited_candidate_ids": [
+      "CAND-covid_19-D01-p29-2841-60b0937f93f5",
+      "CAND-covid_19-D01-p29-4285-8f3351b3c127",
+      "CAND-covid_19-D01-p29-6771-2f8b3c6228ac",
+      "CAND-covid_19-D01-p29-8303-e57b83a635ea"
+    ],
+    "js_citation_ids_from_existing_crosswalk": [
+      "covid_cov_risk",
+      "mo_pregnancy"
+    ],
+    "unresolved_existing_ids": [],
+    "discrepancies": [],
+    "education_content_review": "pending",
+    "activation_status": "disabled",
+    "source_id": "D01",
+    "original_locator": "p.29 \u00a73.1.k",
+    "source_text_status": "all_fragments_normalised_match",
+    "physical_page_matches": [
+      29
+    ],
+    "patient_reuse_clearance": "not_recorded_item_specific",
+    "language_review": {
+      "de": "pending_or_missing",
+      "fr": "pending_or_missing",
+      "en": "pending_or_missing",
+      "it": "pending_or_missing"
+    },
+    "runtime_usable": false,
+    "pe_evidence_dependencies": []
+  },
+  {
+    "evidence_id": "PE-CV-04",
+    "classification": "reported_full_passage",
+    "product_specificity": "General vaccine-category information",
+    "passage_form": "quotation_or_reference",
+    "existing_evidence_ids": [
+      "FL-09"
+    ],
+    "direct_page_candidate_ids": [],
+    "quote_candidate_ids": [],
+    "inherited_candidate_ids": [],
+    "js_citation_ids_from_existing_crosswalk": [
+      "coadmin",
+      "coadmin_rsv"
+    ],
+    "unresolved_existing_ids": [],
+    "discrepancies": [
+      "ROW_FULL_SOURCE_REGISTER_SNIPPET"
+    ],
+    "education_content_review": "pending",
+    "activation_status": "disabled",
+    "source_id": "X07",
+    "original_locator": "p. (web page)",
+    "source_text_status": "all_fragments_normalised_match",
+    "physical_page_matches": [
+      1
+    ],
+    "patient_reuse_clearance": "not_recorded_item_specific",
+    "language_review": {
+      "de": "pending_or_missing",
+      "fr": "pending_or_missing",
+      "en": "pending_or_missing",
+      "it": "pending_or_missing"
+    },
+    "runtime_usable": false,
+    "pe_evidence_dependencies": []
+  },
+  {
+    "evidence_id": "PE-CV-05",
+    "classification": "reported_full_passage",
+    "product_specificity": "General vaccination safety (all vaccines)",
+    "passage_form": "quotation_or_reference",
+    "existing_evidence_ids": [
+      "XX-06"
+    ],
+    "direct_page_candidate_ids": [
+      "CAND-herpes_zoster-D01-p43-3629-9420d1bf8bbd",
+      "CAND-rsv-D01-p43-534-268bbc68cb17"
+    ],
+    "quote_candidate_ids": [
+      "CAND-rsv-D01-p43-534-268bbc68cb17"
+    ],
+    "inherited_candidate_ids": [
+      "CAND-herpes_zoster-D01-p43-3629-9420d1bf8bbd",
+      "CAND-rsv-D01-p43-534-268bbc68cb17"
+    ],
+    "js_citation_ids_from_existing_crosswalk": [],
+    "unresolved_existing_ids": [],
+    "discrepancies": [],
+    "education_content_review": "pending",
+    "activation_status": "disabled",
+    "source_id": "D01",
+    "original_locator": "p.43 \u00a75.c",
+    "source_text_status": "all_fragments_normalised_match",
+    "physical_page_matches": [
+      43
+    ],
+    "patient_reuse_clearance": "not_recorded_item_specific",
+    "language_review": {
+      "de": "pending_or_missing",
+      "fr": "pending_or_missing",
+      "en": "pending_or_missing",
+      "it": "pending_or_missing"
+    },
+    "runtime_usable": false,
+    "pe_evidence_dependencies": []
+  },
+  {
+    "evidence_id": "PE-CV-06",
+    "classification": "existing_evidence_cross_reference",
+    "product_specificity": "General vaccine-category information",
+    "passage_form": "quotation_or_reference",
+    "existing_evidence_ids": [
+      "CV-01",
+      "CV-02",
+      "CV-06",
+      "CV-09",
+      "XX-03"
+    ],
+    "direct_page_candidate_ids": [],
+    "quote_candidate_ids": [],
+    "inherited_candidate_ids": [
+      "CAND-covid_19-D01-p16-4975-2d25e10eae33",
+      "CAND-covid_19-D01-p29-2841-60b0937f93f5",
+      "CAND-covid_19-D01-p29-4285-8f3351b3c127",
+      "CAND-covid_19-D01-p29-6771-2f8b3c6228ac",
+      "CAND-covid_19-D01-p29-8303-e57b83a635ea"
+    ],
+    "js_citation_ids_from_existing_crosswalk": [
+      "T01:AG|COVID-19",
+      "T01:AI|COVID-19",
+      "T01:AR|COVID-19",
+      "T01:BE|COVID-19",
+      "T01:BL|COVID-19",
+      "T01:BS|COVID-19",
+      "T01:FR|COVID-19",
+      "T01:GE|COVID-19",
+      "T01:GL|COVID-19",
+      "T01:GR|COVID-19",
+      "T01:JU|COVID-19",
+      "T01:LU|COVID-19",
+      "T01:NE|COVID-19",
+      "T01:NW|COVID-19",
+      "T01:OW|COVID-19",
+      "T01:SG|COVID-19",
+      "T01:SH|COVID-19",
+      "T01:SO|COVID-19",
+      "T01:SZ|COVID-19",
+      "T01:TG|COVID-19",
+      "T01:TI|COVID-19",
+      "T01:UR|COVID-19",
+      "T01:VD|COVID-19",
+      "T01:VS|COVID-19",
+      "T01:ZG|COVID-19",
+      "T01:ZH|COVID-19",
+      "covid_cov_65",
+      "covid_cov_risk",
+      "covid_rec_65",
+      "franchise",
+      "mo_pregnancy",
+      "no_travel_job"
+    ],
+    "unresolved_existing_ids": [],
+    "discrepancies": [],
+    "education_content_review": "pending",
+    "activation_status": "disabled",
+    "source_id": "D02/D03",
+    "original_locator": "CV-01: D02 p.17 \u00a74.16; CV-02: D02 p.17-18 \u00a74.16; CV-06: D02 p.17; CV-09: T01 Rules AG|COVID-19; XX-03: D02 p.2 \u00a72",
+    "source_text_status": "source_unavailable_or_cross_reference",
+    "physical_page_matches": [],
+    "patient_reuse_clearance": "not_recorded_item_specific",
+    "language_review": {
+      "de": "pending_or_missing",
+      "fr": "pending_or_missing",
+      "en": "pending_or_missing",
+      "it": "pending_or_missing"
+    },
+    "runtime_usable": false,
+    "pe_evidence_dependencies": []
+  },
+  {
+    "evidence_id": "PE-TB-01",
+    "classification": "reported_full_passage",
+    "product_specificity": "General vaccine-category information",
+    "passage_form": "quotation_or_reference",
+    "existing_evidence_ids": [],
+    "direct_page_candidate_ids": [],
+    "quote_candidate_ids": [],
+    "inherited_candidate_ids": [],
+    "js_citation_ids_from_existing_crosswalk": [],
+    "unresolved_existing_ids": [],
+    "discrepancies": [],
+    "education_content_review": "pending",
+    "activation_status": "disabled",
+    "source_id": "X01",
+    "original_locator": "p.5 \u00a72.2",
+    "source_text_status": "all_fragments_normalised_match",
+    "physical_page_matches": [
+      5
+    ],
+    "patient_reuse_clearance": "not_recorded_item_specific",
+    "language_review": {
+      "de": "pending_or_missing",
+      "fr": "pending_or_missing",
+      "en": "pending_or_missing",
+      "it": "pending_or_missing"
+    },
+    "runtime_usable": false,
+    "pe_evidence_dependencies": []
+  },
+  {
+    "evidence_id": "PE-TB-02",
+    "classification": "reported_full_passage",
+    "product_specificity": "General vaccine-category information",
+    "passage_form": "quotation_or_reference",
+    "existing_evidence_ids": [],
+    "direct_page_candidate_ids": [],
+    "quote_candidate_ids": [],
+    "inherited_candidate_ids": [],
+    "js_citation_ids_from_existing_crosswalk": [],
+    "unresolved_existing_ids": [],
+    "discrepancies": [],
+    "education_content_review": "pending",
+    "activation_status": "disabled",
+    "source_id": "X01",
+    "original_locator": "p.5 \u00a72.3 and \u00a72.4",
+    "source_text_status": "all_fragments_normalised_match",
+    "physical_page_matches": [
+      5
+    ],
+    "patient_reuse_clearance": "not_recorded_item_specific",
+    "language_review": {
+      "de": "pending_or_missing",
+      "fr": "pending_or_missing",
+      "en": "pending_or_missing",
+      "it": "pending_or_missing"
+    },
+    "runtime_usable": false,
+    "pe_evidence_dependencies": []
+  },
+  {
+    "evidence_id": "PE-TB-03",
+    "classification": "reported_full_passage",
+    "product_specificity": "General vaccine-category information",
+    "passage_form": "quotation_or_reference",
+    "existing_evidence_ids": [
+      "TB-01"
+    ],
+    "direct_page_candidate_ids": [],
+    "quote_candidate_ids": [],
+    "inherited_candidate_ids": [
+      "CAND-tbe-D01-p22-0-a35a29d5ea82",
+      "CAND-tbe-D01-p22-5340-0379fce7e02c",
+      "CAND-tbe-D01-p22-7365-d32f2248477d"
+    ],
+    "js_citation_ids_from_existing_crosswalk": [
+      "tbe_area",
+      "tbe_cov"
+    ],
+    "unresolved_existing_ids": [],
+    "discrepancies": [],
+    "education_content_review": "pending",
+    "activation_status": "disabled",
+    "source_id": "X01",
+    "original_locator": "p.7 \u00a75.4 (and p.5 \u00a71)",
+    "source_text_status": "all_fragments_normalised_match",
+    "physical_page_matches": [
+      7
+    ],
+    "patient_reuse_clearance": "not_recorded_item_specific",
+    "language_review": {
+      "de": "pending_or_missing",
+      "fr": "pending_or_missing",
+      "en": "pending_or_missing",
+      "it": "pending_or_missing"
+    },
+    "runtime_usable": false,
+    "pe_evidence_dependencies": []
+  },
+  {
+    "evidence_id": "PE-TB-04",
+    "classification": "reported_full_passage",
+    "product_specificity": "General vaccine-category information",
+    "passage_form": "ellipsis_excerpt",
+    "existing_evidence_ids": [],
+    "direct_page_candidate_ids": [],
+    "quote_candidate_ids": [],
+    "inherited_candidate_ids": [],
+    "js_citation_ids_from_existing_crosswalk": [],
+    "unresolved_existing_ids": [],
+    "discrepancies": [],
+    "education_content_review": "pending",
+    "activation_status": "disabled",
+    "source_id": "X01",
+    "original_locator": "p.7 \u00a76.3; p.9 \u00a77",
+    "source_text_status": "all_fragments_normalised_match",
+    "physical_page_matches": [
+      7
+    ],
+    "patient_reuse_clearance": "not_recorded_item_specific",
+    "language_review": {
+      "de": "pending_or_missing",
+      "fr": "pending_or_missing",
+      "en": "pending_or_missing",
+      "it": "pending_or_missing"
+    },
+    "runtime_usable": false,
+    "pe_evidence_dependencies": []
+  },
+  {
+    "evidence_id": "PE-TB-05",
+    "classification": "reported_full_passage",
+    "product_specificity": "General vaccine-category information",
+    "passage_form": "quotation_or_reference",
+    "existing_evidence_ids": [],
+    "direct_page_candidate_ids": [],
+    "quote_candidate_ids": [],
+    "inherited_candidate_ids": [],
+    "js_citation_ids_from_existing_crosswalk": [],
+    "unresolved_existing_ids": [],
+    "discrepancies": [],
+    "education_content_review": "pending",
+    "activation_status": "disabled",
+    "source_id": "X01",
+    "original_locator": "pp.8-9 \u00a76.6; p.9 \u00a78",
+    "source_text_status": "all_fragments_normalised_match",
+    "physical_page_matches": [
+      9
+    ],
+    "patient_reuse_clearance": "not_recorded_item_specific",
+    "language_review": {
+      "de": "pending_or_missing",
+      "fr": "pending_or_missing",
+      "en": "pending_or_missing",
+      "it": "pending_or_missing"
+    },
+    "runtime_usable": false,
+    "pe_evidence_dependencies": []
+  },
+  {
+    "evidence_id": "PE-TB-06",
+    "classification": "reported_full_passage",
+    "product_specificity": "Product-specific information",
+    "passage_form": "quotation_or_reference",
+    "existing_evidence_ids": [],
+    "direct_page_candidate_ids": [],
+    "quote_candidate_ids": [],
+    "inherited_candidate_ids": [],
+    "js_citation_ids_from_existing_crosswalk": [],
+    "unresolved_existing_ids": [],
+    "discrepancies": [],
+    "education_content_review": "pending",
+    "activation_status": "disabled",
+    "source_id": "X01",
+    "original_locator": "p.10 \u00a79.1",
+    "source_text_status": "all_fragments_normalised_match",
+    "physical_page_matches": [
+      10
+    ],
+    "patient_reuse_clearance": "not_recorded_item_specific",
+    "language_review": {
+      "de": "pending_or_missing",
+      "fr": "pending_or_missing",
+      "en": "pending_or_missing",
+      "it": "pending_or_missing"
+    },
+    "runtime_usable": false,
+    "pe_evidence_dependencies": []
+  },
+  {
+    "evidence_id": "PE-TB-07",
+    "classification": "reported_full_passage",
+    "product_specificity": "Product-specific information",
+    "passage_form": "ellipsis_excerpt",
+    "existing_evidence_ids": [],
+    "direct_page_candidate_ids": [],
+    "quote_candidate_ids": [],
+    "inherited_candidate_ids": [],
+    "js_citation_ids_from_existing_crosswalk": [],
+    "unresolved_existing_ids": [],
+    "discrepancies": [],
+    "education_content_review": "pending",
+    "activation_status": "disabled",
+    "source_id": "X01",
+    "original_locator": "p.10 \u00a79.1",
+    "source_text_status": "all_fragments_normalised_match",
+    "physical_page_matches": [
+      10
+    ],
+    "patient_reuse_clearance": "not_recorded_item_specific",
+    "language_review": {
+      "de": "pending_or_missing",
+      "fr": "pending_or_missing",
+      "en": "pending_or_missing",
+      "it": "pending_or_missing"
+    },
+    "runtime_usable": false,
+    "pe_evidence_dependencies": []
+  },
+  {
+    "evidence_id": "PE-TB-08",
+    "classification": "incomplete_snippet",
+    "product_specificity": "General vaccine-category information",
+    "passage_form": "quotation_or_reference",
+    "existing_evidence_ids": [],
+    "direct_page_candidate_ids": [],
+    "quote_candidate_ids": [],
+    "inherited_candidate_ids": [],
+    "js_citation_ids_from_existing_crosswalk": [],
+    "unresolved_existing_ids": [],
+    "discrepancies": [],
+    "education_content_review": "pending",
+    "activation_status": "disabled",
+    "source_id": "X02",
+    "original_locator": "section 'Nebenwirkungen der FSME-Impfung'",
+    "source_text_status": "all_fragments_normalised_match",
+    "physical_page_matches": [
+      1
+    ],
+    "patient_reuse_clearance": "not_recorded_item_specific",
+    "language_review": {
+      "de": "pending_or_missing",
+      "fr": "pending_or_missing",
+      "en": "pending_or_missing",
+      "it": "pending_or_missing"
+    },
+    "runtime_usable": false,
+    "pe_evidence_dependencies": []
+  },
+  {
+    "evidence_id": "PE-TB-09",
+    "classification": "reported_full_passage",
+    "product_specificity": "General vaccine-category information",
+    "passage_form": "ellipsis_excerpt",
+    "existing_evidence_ids": [
+      "TB-05"
+    ],
+    "direct_page_candidate_ids": [],
+    "quote_candidate_ids": [],
+    "inherited_candidate_ids": [],
+    "js_citation_ids_from_existing_crosswalk": [
+      "mo_immuno",
+      "tbe_cov"
+    ],
+    "unresolved_existing_ids": [],
+    "discrepancies": [],
+    "education_content_review": "pending",
+    "activation_status": "disabled",
+    "source_id": "X01",
+    "original_locator": "p.10 \u00a710.1, \u00a710.2; p.9 \u00a76.9",
+    "source_text_status": "all_fragments_normalised_match",
+    "physical_page_matches": [
+      10
+    ],
+    "patient_reuse_clearance": "not_recorded_item_specific",
+    "language_review": {
+      "de": "pending_or_missing",
+      "fr": "pending_or_missing",
+      "en": "pending_or_missing",
+      "it": "pending_or_missing"
+    },
+    "runtime_usable": false,
+    "pe_evidence_dependencies": []
+  },
+  {
+    "evidence_id": "PE-TB-10",
+    "classification": "reported_full_passage",
+    "product_specificity": "Product-specific information",
+    "passage_form": "quotation_or_reference",
+    "existing_evidence_ids": [
+      "TB-03",
+      "TB-04"
+    ],
+    "direct_page_candidate_ids": [],
+    "quote_candidate_ids": [],
+    "inherited_candidate_ids": [
+      "CAND-tbe-D01-p22-0-a35a29d5ea82",
+      "CAND-tbe-D01-p22-5340-0379fce7e02c",
+      "CAND-tbe-D01-p22-7365-d32f2248477d"
+    ],
+    "js_citation_ids_from_existing_crosswalk": [
+      "tbe_intervals",
+      "tbe_schedule"
+    ],
+    "unresolved_existing_ids": [],
+    "discrepancies": [],
+    "education_content_review": "pending",
+    "activation_status": "disabled",
+    "source_id": "X01",
+    "original_locator": "p.7 \u00a76.1, p.8 \u00a76.5 and Table 1",
+    "source_text_status": "all_fragments_normalised_match",
+    "physical_page_matches": [
+      8
+    ],
+    "patient_reuse_clearance": "not_recorded_item_specific",
+    "language_review": {
+      "de": "pending_or_missing",
+      "fr": "pending_or_missing",
+      "en": "pending_or_missing",
+      "it": "pending_or_missing"
+    },
+    "runtime_usable": false,
+    "pe_evidence_dependencies": []
+  },
+  {
+    "evidence_id": "PE-TB-11",
+    "classification": "reported_full_passage",
+    "product_specificity": "General vaccine-category information",
+    "passage_form": "quotation_or_reference",
+    "existing_evidence_ids": [
+      "TB-06"
+    ],
+    "direct_page_candidate_ids": [],
+    "quote_candidate_ids": [],
+    "inherited_candidate_ids": [],
+    "js_citation_ids_from_existing_crosswalk": [
+      "tbe_intervals"
+    ],
+    "unresolved_existing_ids": [],
+    "discrepancies": [],
+    "education_content_review": "pending",
+    "activation_status": "disabled",
+    "source_id": "X01",
+    "original_locator": "p.8 \u00a76.4",
+    "source_text_status": "all_fragments_normalised_match",
+    "physical_page_matches": [
+      8
+    ],
+    "patient_reuse_clearance": "not_recorded_item_specific",
+    "language_review": {
+      "de": "pending_or_missing",
+      "fr": "pending_or_missing",
+      "en": "pending_or_missing",
+      "it": "pending_or_missing"
+    },
+    "runtime_usable": false,
+    "pe_evidence_dependencies": []
+  },
+  {
+    "evidence_id": "PE-TB-12",
+    "classification": "reported_full_passage",
+    "product_specificity": "General vaccination safety (all vaccines)",
+    "passage_form": "quotation_or_reference",
+    "existing_evidence_ids": [
+      "XX-06"
+    ],
+    "direct_page_candidate_ids": [
+      "CAND-herpes_zoster-D01-p43-3629-9420d1bf8bbd",
+      "CAND-rsv-D01-p43-534-268bbc68cb17"
+    ],
+    "quote_candidate_ids": [],
+    "inherited_candidate_ids": [
+      "CAND-herpes_zoster-D01-p43-3629-9420d1bf8bbd",
+      "CAND-rsv-D01-p43-534-268bbc68cb17"
+    ],
+    "js_citation_ids_from_existing_crosswalk": [],
+    "unresolved_existing_ids": [],
+    "discrepancies": [],
+    "education_content_review": "pending",
+    "activation_status": "disabled",
+    "source_id": "D01",
+    "original_locator": "p.43 \u00a75.d; p.44 \u00a75.e",
+    "source_text_status": "all_fragments_normalised_match",
+    "physical_page_matches": [
+      43
+    ],
+    "patient_reuse_clearance": "not_recorded_item_specific",
+    "language_review": {
+      "de": "pending_or_missing",
+      "fr": "pending_or_missing",
+      "en": "pending_or_missing",
+      "it": "pending_or_missing"
+    },
+    "runtime_usable": false,
+    "pe_evidence_dependencies": []
+  },
+  {
+    "evidence_id": "PE-TB-13",
+    "classification": "reported_full_passage",
+    "product_specificity": "General vaccine-category information",
+    "passage_form": "ellipsis_excerpt",
+    "existing_evidence_ids": [
+      "TB-05",
+      "XX-01",
+      "XX-03"
+    ],
+    "direct_page_candidate_ids": [],
+    "quote_candidate_ids": [],
+    "inherited_candidate_ids": [],
+    "js_citation_ids_from_existing_crosswalk": [
+      "franchise",
+      "mo_immuno",
+      "no_travel_job",
+      "reform_date",
+      "reform_min_age",
+      "reform_pharmacy",
+      "tbe_cov"
+    ],
+    "unresolved_existing_ids": [],
+    "discrepancies": [
+      "HISTORICAL_INSURANCE_TEXT_NOT_APPLICABLE_2027"
+    ],
+    "education_content_review": "pending",
+    "activation_status": "disabled",
+    "source_id": "X01",
+    "original_locator": "p.10 \u00a711",
+    "source_text_status": "all_fragments_normalised_match",
+    "physical_page_matches": [
+      10
+    ],
+    "patient_reuse_clearance": "not_recorded_item_specific",
+    "language_review": {
+      "de": "pending_or_missing",
+      "fr": "pending_or_missing",
+      "en": "pending_or_missing",
+      "it": "pending_or_missing"
+    },
+    "runtime_usable": false,
+    "pe_evidence_dependencies": []
+  },
+  {
+    "evidence_id": "PE-TB-14",
+    "classification": "existing_evidence_cross_reference",
+    "product_specificity": "General vaccine-category information",
+    "passage_form": "quotation_or_reference",
+    "existing_evidence_ids": [
+      "TB-01",
+      "TB-05",
+      "TB-07",
+      "XX-01",
+      "XX-03"
+    ],
+    "direct_page_candidate_ids": [],
+    "quote_candidate_ids": [],
+    "inherited_candidate_ids": [
+      "CAND-tbe-D01-p22-0-a35a29d5ea82",
+      "CAND-tbe-D01-p22-5340-0379fce7e02c",
+      "CAND-tbe-D01-p22-7365-d32f2248477d"
+    ],
+    "js_citation_ids_from_existing_crosswalk": [
+      "T01:AG|TBE (FSME)",
+      "T01:AI|TBE (FSME)",
+      "T01:AR|TBE (FSME)",
+      "T01:BE|TBE (FSME)",
+      "T01:BL|TBE (FSME)",
+      "T01:BS|TBE (FSME)",
+      "T01:FR|TBE (FSME)",
+      "T01:GE|TBE (FSME)",
+      "T01:GL|TBE (FSME)",
+      "T01:GR|TBE (FSME)",
+      "T01:JU|TBE (FSME)",
+      "T01:LU|TBE (FSME)",
+      "T01:NE|TBE (FSME)",
+      "T01:NW|TBE (FSME)",
+      "T01:OW|TBE (FSME)",
+      "T01:SG|TBE (FSME)",
+      "T01:SH|TBE (FSME)",
+      "T01:SO|TBE (FSME)",
+      "T01:SZ|TBE (FSME)",
+      "T01:TG|TBE (FSME)",
+      "T01:TI|TBE (FSME)",
+      "T01:UR|TBE (FSME)",
+      "T01:VD|TBE (FSME)",
+      "T01:VS|TBE (FSME)",
+      "T01:ZG|TBE (FSME)",
+      "T01:ZH|TBE (FSME)",
+      "franchise",
+      "mo_immuno",
+      "no_travel_job",
+      "reform_date",
+      "reform_min_age",
+      "reform_pharmacy",
+      "tbe_area",
+      "tbe_cov"
+    ],
+    "unresolved_existing_ids": [],
+    "discrepancies": [
+      "CROSS_REFERENCE_BUNDLE_MIXES_CLINICAL_CANTONAL_AND_INSURANCE_DIMENSIONS_SPLIT_REQUIRED"
+    ],
+    "education_content_review": "pending",
+    "activation_status": "disabled",
+    "source_id": "D02/D03",
+    "original_locator": "TB-01: D02 p.14 \u00a74.11; TB-05: D02 p.14; TB-07: T01 Overview/Rules; XX-01: D03 p.3 \u00a72.1; XX-03: D02 p.2 \u00a72",
+    "source_text_status": "source_unavailable_or_cross_reference",
+    "physical_page_matches": [],
+    "patient_reuse_clearance": "not_recorded_item_specific",
+    "language_review": {
+      "de": "pending_or_missing",
+      "fr": "pending_or_missing",
+      "en": "pending_or_missing",
+      "it": "pending_or_missing"
+    },
+    "runtime_usable": false,
+    "pe_evidence_dependencies": []
+  },
+  {
+    "evidence_id": "PE-HZ-01",
+    "classification": "reported_full_passage",
+    "product_specificity": "General vaccine-category information",
+    "passage_form": "quotation_or_reference",
+    "existing_evidence_ids": [],
+    "direct_page_candidate_ids": [],
+    "quote_candidate_ids": [],
+    "inherited_candidate_ids": [],
+    "js_citation_ids_from_existing_crosswalk": [],
+    "unresolved_existing_ids": [],
+    "discrepancies": [
+      "ROW_FULL_SOURCE_REGISTER_SNIPPET"
+    ],
+    "education_content_review": "pending",
+    "activation_status": "disabled",
+    "source_id": "X08",
+    "original_locator": "p. (web page)",
+    "source_text_status": "all_fragments_normalised_match",
+    "physical_page_matches": [
+      1
+    ],
+    "patient_reuse_clearance": "not_recorded_item_specific",
+    "language_review": {
+      "de": "pending_or_missing",
+      "fr": "pending_or_missing",
+      "en": "pending_or_missing",
+      "it": "pending_or_missing"
+    },
+    "runtime_usable": false,
+    "pe_evidence_dependencies": []
+  },
+  {
+    "evidence_id": "PE-HZ-02",
+    "classification": "reported_full_passage",
+    "product_specificity": "General vaccine-category information",
+    "passage_form": "ellipsis_excerpt",
+    "existing_evidence_ids": [
+      "HZ-01"
+    ],
+    "direct_page_candidate_ids": [
+      "CAND-influenza-D01-p15-1188-797f82223887",
+      "CAND-herpes_zoster-D01-p15-0-65351777b756",
+      "CAND-herpes_zoster-D01-p15-3029-7ae614bffeaa",
+      "CAND-herpes_zoster-D01-p15-5418-b9eb21a8f076",
+      "CAND-herpes_zoster-D01-p15-6290-8ce14fcfde30",
+      "CAND-dtp_polio_booster-D01-p15-1318-83b99576eced",
+      "CAND-pneumococcal-D01-p15-2661-7c35a125f023",
+      "CAND-pneumococcal-D01-p15-4385-7f239d8ea133"
+    ],
+    "quote_candidate_ids": [],
+    "inherited_candidate_ids": [
+      "CAND-herpes_zoster-D01-p15-0-65351777b756",
+      "CAND-herpes_zoster-D01-p15-3029-7ae614bffeaa",
+      "CAND-herpes_zoster-D01-p15-5418-b9eb21a8f076",
+      "CAND-herpes_zoster-D01-p15-6290-8ce14fcfde30",
+      "CAND-herpes_zoster-D01-p6-4647-5713023ee515"
+    ],
+    "js_citation_ids_from_existing_crosswalk": [
+      "zoster_cov_65",
+      "zoster_rec"
+    ],
+    "unresolved_existing_ids": [],
+    "discrepancies": [],
+    "education_content_review": "pending",
+    "activation_status": "disabled",
+    "source_id": "D01",
+    "original_locator": "p.15 \u00a71.5.b",
+    "source_text_status": "all_fragments_normalised_match",
+    "physical_page_matches": [
+      15
+    ],
+    "patient_reuse_clearance": "not_recorded_item_specific",
+    "language_review": {
+      "de": "pending_or_missing",
+      "fr": "pending_or_missing",
+      "en": "pending_or_missing",
+      "it": "pending_or_missing"
+    },
+    "runtime_usable": false,
+    "pe_evidence_dependencies": []
+  },
+  {
+    "evidence_id": "PE-HZ-03",
+    "classification": "reported_full_passage",
+    "product_specificity": "Product-specific information",
+    "passage_form": "ellipsis_excerpt",
+    "existing_evidence_ids": [
+      "HZ-05"
+    ],
+    "direct_page_candidate_ids": [
+      "CAND-influenza-D01-p15-1188-797f82223887",
+      "CAND-herpes_zoster-D01-p15-0-65351777b756",
+      "CAND-herpes_zoster-D01-p15-3029-7ae614bffeaa",
+      "CAND-herpes_zoster-D01-p15-5418-b9eb21a8f076",
+      "CAND-herpes_zoster-D01-p15-6290-8ce14fcfde30",
+      "CAND-dtp_polio_booster-D01-p15-1318-83b99576eced",
+      "CAND-pneumococcal-D01-p15-2661-7c35a125f023",
+      "CAND-pneumococcal-D01-p15-4385-7f239d8ea133"
+    ],
+    "quote_candidate_ids": [],
+    "inherited_candidate_ids": [
+      "CAND-herpes_zoster-D01-p15-0-65351777b756",
+      "CAND-herpes_zoster-D01-p15-3029-7ae614bffeaa",
+      "CAND-herpes_zoster-D01-p15-5418-b9eb21a8f076",
+      "CAND-herpes_zoster-D01-p15-6290-8ce14fcfde30",
+      "CAND-herpes_zoster-D01-p24-0-32ea18413522",
+      "CAND-herpes_zoster-D01-p24-1911-4a0555046bbb",
+      "CAND-herpes_zoster-D01-p24-6165-f9f20b43e589"
+    ],
+    "js_citation_ids_from_existing_crosswalk": [
+      "zoster_cov_product",
+      "zoster_interval"
+    ],
+    "unresolved_existing_ids": [],
+    "discrepancies": [
+      "HZ05_CROSS_REFERENCE_IS_INSURANCE_PRECAUTION_NOT_SAME_BENEFIT_CLAIM"
+    ],
+    "education_content_review": "pending",
+    "activation_status": "disabled",
+    "source_id": "D01",
+    "original_locator": "p.15 \u00a71.5.b",
+    "source_text_status": "all_fragments_normalised_match",
+    "physical_page_matches": [
+      15
+    ],
+    "patient_reuse_clearance": "not_recorded_item_specific",
+    "language_review": {
+      "de": "pending_or_missing",
+      "fr": "pending_or_missing",
+      "en": "pending_or_missing",
+      "it": "pending_or_missing"
+    },
+    "runtime_usable": false,
+    "pe_evidence_dependencies": []
+  },
+  {
+    "evidence_id": "PE-HZ-04",
+    "classification": "incomplete_snippet",
+    "product_specificity": "Product-specific information",
+    "passage_form": "ellipsis_excerpt",
+    "existing_evidence_ids": [],
+    "direct_page_candidate_ids": [],
+    "quote_candidate_ids": [],
+    "inherited_candidate_ids": [],
+    "js_citation_ids_from_existing_crosswalk": [],
+    "unresolved_existing_ids": [],
+    "discrepancies": [],
+    "education_content_review": "pending",
+    "activation_status": "disabled",
+    "source_id": "X11",
+    "original_locator": "section 'Wirksamkeit' / 'Anwendung'",
+    "source_text_status": "source_unavailable_or_cross_reference",
+    "physical_page_matches": [],
+    "patient_reuse_clearance": "not_recorded_item_specific",
+    "language_review": {
+      "de": "pending_or_missing",
+      "fr": "pending_or_missing",
+      "en": "pending_or_missing",
+      "it": "pending_or_missing"
+    },
+    "runtime_usable": false,
+    "pe_evidence_dependencies": []
+  },
+  {
+    "evidence_id": "PE-HZ-05",
+    "classification": "incomplete_snippet",
+    "product_specificity": "Product-specific information",
+    "passage_form": "quotation_or_reference",
+    "existing_evidence_ids": [],
+    "direct_page_candidate_ids": [],
+    "quote_candidate_ids": [],
+    "inherited_candidate_ids": [],
+    "js_citation_ids_from_existing_crosswalk": [],
+    "unresolved_existing_ids": [],
+    "discrepancies": [],
+    "education_content_review": "pending",
+    "activation_status": "disabled",
+    "source_id": "X11",
+    "original_locator": "section 'Nebenwirkungen'",
+    "source_text_status": "source_unavailable_or_cross_reference",
+    "physical_page_matches": [],
+    "patient_reuse_clearance": "not_recorded_item_specific",
+    "language_review": {
+      "de": "pending_or_missing",
+      "fr": "pending_or_missing",
+      "en": "pending_or_missing",
+      "it": "pending_or_missing"
+    },
+    "runtime_usable": false,
+    "pe_evidence_dependencies": []
+  },
+  {
+    "evidence_id": "PE-HZ-06",
+    "classification": "existing_evidence_cross_reference",
+    "product_specificity": "General vaccine-category information",
+    "passage_form": "quotation_or_reference",
+    "existing_evidence_ids": [
+      "HZ-05"
+    ],
+    "direct_page_candidate_ids": [],
+    "quote_candidate_ids": [],
+    "inherited_candidate_ids": [
+      "CAND-herpes_zoster-D01-p15-0-65351777b756",
+      "CAND-herpes_zoster-D01-p15-3029-7ae614bffeaa",
+      "CAND-herpes_zoster-D01-p15-5418-b9eb21a8f076",
+      "CAND-herpes_zoster-D01-p15-6290-8ce14fcfde30",
+      "CAND-herpes_zoster-D01-p24-0-32ea18413522",
+      "CAND-herpes_zoster-D01-p24-1911-4a0555046bbb",
+      "CAND-herpes_zoster-D01-p24-6165-f9f20b43e589"
+    ],
+    "js_citation_ids_from_existing_crosswalk": [
+      "zoster_cov_product",
+      "zoster_interval"
+    ],
+    "unresolved_existing_ids": [],
+    "discrepancies": [
+      "SOURCE_ID_D01_BUT_LOCATOR_D02"
+    ],
+    "education_content_review": "pending",
+    "activation_status": "disabled",
+    "source_id": "D01",
+    "original_locator": "HZ-05: D02 p.19",
+    "source_text_status": "not_matched",
+    "physical_page_matches": [],
+    "patient_reuse_clearance": "not_recorded_item_specific",
+    "language_review": {
+      "de": "pending_or_missing",
+      "fr": "pending_or_missing",
+      "en": "pending_or_missing",
+      "it": "pending_or_missing"
+    },
+    "runtime_usable": false,
+    "pe_evidence_dependencies": []
+  },
+  {
+    "evidence_id": "PE-HZ-07",
+    "classification": "existing_evidence_cross_reference",
+    "product_specificity": "General vaccine-category information",
+    "passage_form": "quotation_or_reference",
+    "existing_evidence_ids": [
+      "HZ-01",
+      "HZ-02",
+      "HZ-05",
+      "HZ-06",
+      "HZ-07",
+      "XX-03"
+    ],
+    "direct_page_candidate_ids": [],
+    "quote_candidate_ids": [],
+    "inherited_candidate_ids": [
+      "CAND-herpes_zoster-D01-p15-0-65351777b756",
+      "CAND-herpes_zoster-D01-p15-3029-7ae614bffeaa",
+      "CAND-herpes_zoster-D01-p15-5418-b9eb21a8f076",
+      "CAND-herpes_zoster-D01-p15-6290-8ce14fcfde30",
+      "CAND-herpes_zoster-D01-p24-0-32ea18413522",
+      "CAND-herpes_zoster-D01-p24-1911-4a0555046bbb",
+      "CAND-herpes_zoster-D01-p24-6165-f9f20b43e589",
+      "CAND-herpes_zoster-D01-p6-4647-5713023ee515"
+    ],
+    "js_citation_ids_from_existing_crosswalk": [
+      "franchise",
+      "mo_immuno",
+      "no_travel_job",
+      "zoster_cov_65",
+      "zoster_cov_product",
+      "zoster_cov_risk",
+      "zoster_interval",
+      "zoster_rec"
+    ],
+    "unresolved_existing_ids": [],
+    "discrepancies": [],
+    "education_content_review": "pending",
+    "activation_status": "disabled",
+    "source_id": "D02/D03",
+    "original_locator": "HZ-01: D01 p.15 \u00a71.5.b; HZ-02: D02 p.19; HZ-05: D02 p.19; HZ-06: D02 p.19; HZ-07: D01 p.6 Table 1; D02 p.19; XX-03: D02 p.2 \u00a72",
+    "source_text_status": "source_unavailable_or_cross_reference",
+    "physical_page_matches": [],
+    "patient_reuse_clearance": "not_recorded_item_specific",
+    "language_review": {
+      "de": "pending_or_missing",
+      "fr": "pending_or_missing",
+      "en": "pending_or_missing",
+      "it": "pending_or_missing"
+    },
+    "runtime_usable": false,
+    "pe_evidence_dependencies": []
+  },
+  {
+    "evidence_id": "PE-DT-01",
+    "classification": "missing",
+    "product_specificity": "General vaccine-category information",
+    "passage_form": "quotation_or_reference",
+    "existing_evidence_ids": [],
+    "direct_page_candidate_ids": [],
+    "quote_candidate_ids": [],
+    "inherited_candidate_ids": [],
+    "js_citation_ids_from_existing_crosswalk": [],
+    "unresolved_existing_ids": [],
+    "discrepancies": [],
+    "education_content_review": "pending",
+    "activation_status": "disabled",
+    "source_id": "-",
+    "original_locator": "-",
+    "source_text_status": "source_unavailable_or_cross_reference",
+    "physical_page_matches": [],
+    "patient_reuse_clearance": "not_recorded_item_specific",
+    "language_review": {
+      "de": "pending_or_missing",
+      "fr": "pending_or_missing",
+      "en": "pending_or_missing",
+      "it": "pending_or_missing"
+    },
+    "runtime_usable": false,
+    "pe_evidence_dependencies": []
+  },
+  {
+    "evidence_id": "PE-DT-02",
+    "classification": "reported_full_passage",
+    "product_specificity": "General vaccine-category information",
+    "passage_form": "ellipsis_excerpt",
+    "existing_evidence_ids": [
+      "DT-05"
+    ],
+    "direct_page_candidate_ids": [
+      "CAND-dtp_polio_booster-D01-p26-797-ac4c253ef5da",
+      "CAND-dtp_polio_booster-D01-p26-2091-e23e2ff28bbc",
+      "CAND-pneumococcal-D01-p26-6061-37c05470b9ed",
+      "CAND-pneumococcal-D01-p26-8545-8fc5c2b134cc",
+      "CAND-meningococcal-D01-p26-0-0302f2e0bed7",
+      "CAND-meningococcal-D01-p26-4785-7a1180686c80"
+    ],
+    "quote_candidate_ids": [],
+    "inherited_candidate_ids": [
+      "CAND-dtp_polio_booster-D01-p26-2091-e23e2ff28bbc",
+      "CAND-dtp_polio_booster-D01-p26-797-ac4c253ef5da"
+    ],
+    "js_citation_ids_from_existing_crosswalk": [
+      "mo_pregnancy",
+      "pert_cov"
+    ],
+    "unresolved_existing_ids": [],
+    "discrepancies": [],
+    "education_content_review": "pending",
+    "activation_status": "disabled",
+    "source_id": "D01",
+    "original_locator": "p.26 \u00a73.1.g",
+    "source_text_status": "all_fragments_normalised_match",
+    "physical_page_matches": [
+      26
+    ],
+    "patient_reuse_clearance": "not_recorded_item_specific",
+    "language_review": {
+      "de": "pending_or_missing",
+      "fr": "pending_or_missing",
+      "en": "pending_or_missing",
+      "it": "pending_or_missing"
+    },
+    "runtime_usable": false,
+    "pe_evidence_dependencies": []
+  },
+  {
+    "evidence_id": "PE-DT-03",
+    "classification": "reported_full_passage",
+    "product_specificity": "General vaccination safety (all vaccines)",
+    "passage_form": "quotation_or_reference",
+    "existing_evidence_ids": [],
+    "direct_page_candidate_ids": [
+      "CAND-herpes_zoster-D01-p43-3629-9420d1bf8bbd",
+      "CAND-rsv-D01-p43-534-268bbc68cb17"
+    ],
+    "quote_candidate_ids": [],
+    "inherited_candidate_ids": [],
+    "js_citation_ids_from_existing_crosswalk": [],
+    "unresolved_existing_ids": [],
+    "discrepancies": [],
+    "education_content_review": "pending",
+    "activation_status": "disabled",
+    "source_id": "D01",
+    "original_locator": "p.43 \u00a75.b",
+    "source_text_status": "all_fragments_normalised_match",
+    "physical_page_matches": [
+      43
+    ],
+    "patient_reuse_clearance": "not_recorded_item_specific",
+    "language_review": {
+      "de": "pending_or_missing",
+      "fr": "pending_or_missing",
+      "en": "pending_or_missing",
+      "it": "pending_or_missing"
+    },
+    "runtime_usable": false,
+    "pe_evidence_dependencies": []
+  },
+  {
+    "evidence_id": "PE-DT-04",
+    "classification": "missing",
+    "product_specificity": "General vaccine-category information",
+    "passage_form": "quotation_or_reference",
+    "existing_evidence_ids": [],
+    "direct_page_candidate_ids": [],
+    "quote_candidate_ids": [],
+    "inherited_candidate_ids": [],
+    "js_citation_ids_from_existing_crosswalk": [],
+    "unresolved_existing_ids": [],
+    "discrepancies": [],
+    "education_content_review": "pending",
+    "activation_status": "disabled",
+    "source_id": "-",
+    "original_locator": "-",
+    "source_text_status": "source_unavailable_or_cross_reference",
+    "physical_page_matches": [],
+    "patient_reuse_clearance": "not_recorded_item_specific",
+    "language_review": {
+      "de": "pending_or_missing",
+      "fr": "pending_or_missing",
+      "en": "pending_or_missing",
+      "it": "pending_or_missing"
+    },
+    "runtime_usable": false,
+    "pe_evidence_dependencies": []
+  },
+  {
+    "evidence_id": "PE-DT-05",
+    "classification": "existing_evidence_cross_reference",
+    "product_specificity": "General vaccine-category information",
+    "passage_form": "quotation_or_reference",
+    "existing_evidence_ids": [
+      "DT-03",
+      "DT-05",
+      "DT-06",
+      "DT-07",
+      "DT-09",
+      "XX-03"
+    ],
+    "direct_page_candidate_ids": [],
+    "quote_candidate_ids": [],
+    "inherited_candidate_ids": [
+      "CAND-dtp_polio_booster-D01-p26-2091-e23e2ff28bbc",
+      "CAND-dtp_polio_booster-D01-p26-797-ac4c253ef5da",
+      "CAND-dtp_polio_booster-D01-p42-0-a47bfa4465e5",
+      "CAND-dtp_polio_booster-D01-p42-11439-89fe6152e027",
+      "CAND-dtp_polio_booster-D01-p42-2173-0e138097b777",
+      "CAND-dtp_polio_booster-D01-p42-3979-e1214956b417",
+      "CAND-dtp_polio_booster-D01-p42-4445-a2e9e4655280",
+      "CAND-dtp_polio_booster-D01-p42-6480-6680c9780ebe",
+      "CAND-dtp_polio_booster-D01-p42-7753-64d152600243",
+      "CAND-dtp_polio_booster-D01-p7-413-84d7bc77e9f9"
+    ],
+    "js_citation_ids_from_existing_crosswalk": [
+      "dt_cov_16_24",
+      "dt_cov_25_64",
+      "dt_cov_65",
+      "dt_cov_immuno",
+      "franchise",
+      "mo_catchup_dtp",
+      "mo_postexp",
+      "mo_postexp_tetanus",
+      "mo_pregnancy",
+      "mo_unknown",
+      "no_travel_job",
+      "pert_cov",
+      "pert_infant_contact",
+      "pert_no_indirect"
+    ],
+    "unresolved_existing_ids": [],
+    "discrepancies": [],
+    "education_content_review": "pending",
+    "activation_status": "disabled",
+    "source_id": "D02/D03",
+    "original_locator": "DT-03: D02 p.4 \u00a74.1; DT-05: D02 p.5 \u00a74.2; DT-06: D02 p.5 \u00a74.2; DT-07: D03 p.4 \u00a72.1; DT-09: D01 p.42 \u00a73.3.c, Table 10; XX-03: D02 p.2 \u00a72",
+    "source_text_status": "source_unavailable_or_cross_reference",
+    "physical_page_matches": [],
+    "patient_reuse_clearance": "not_recorded_item_specific",
+    "language_review": {
+      "de": "pending_or_missing",
+      "fr": "pending_or_missing",
+      "en": "pending_or_missing",
+      "it": "pending_or_missing"
+    },
+    "runtime_usable": false,
+    "pe_evidence_dependencies": []
+  },
+  {
+    "evidence_id": "PE-PC-01",
+    "classification": "reported_full_passage",
+    "product_specificity": "General vaccine-category information",
+    "passage_form": "quotation_or_reference",
+    "existing_evidence_ids": [
+      "PC-01"
+    ],
+    "direct_page_candidate_ids": [
+      "CAND-influenza-D01-p15-1188-797f82223887",
+      "CAND-herpes_zoster-D01-p15-0-65351777b756",
+      "CAND-herpes_zoster-D01-p15-3029-7ae614bffeaa",
+      "CAND-herpes_zoster-D01-p15-5418-b9eb21a8f076",
+      "CAND-herpes_zoster-D01-p15-6290-8ce14fcfde30",
+      "CAND-dtp_polio_booster-D01-p15-1318-83b99576eced",
+      "CAND-pneumococcal-D01-p15-2661-7c35a125f023",
+      "CAND-pneumococcal-D01-p15-4385-7f239d8ea133"
+    ],
+    "quote_candidate_ids": [],
+    "inherited_candidate_ids": [
+      "CAND-pneumococcal-D01-p15-2661-7c35a125f023",
+      "CAND-pneumococcal-D01-p15-4385-7f239d8ea133",
+      "CAND-pneumococcal-D01-p16-0-9861e2b4197f",
+      "CAND-pneumococcal-D01-p16-2110-7942867695e0",
+      "CAND-pneumococcal-D01-p16-9192-728a3bcdfef5",
+      "CAND-pneumococcal-D01-p7-7779-6bcf14aa0589"
+    ],
+    "js_citation_ids_from_existing_crosswalk": [
+      "pneumo_cov_65",
+      "pneumo_rec_65"
+    ],
+    "unresolved_existing_ids": [],
+    "discrepancies": [],
+    "education_content_review": "pending",
+    "activation_status": "disabled",
+    "source_id": "D01",
+    "original_locator": "p.15 \u00a71.5.d",
+    "source_text_status": "all_fragments_normalised_match",
+    "physical_page_matches": [
+      15
+    ],
+    "patient_reuse_clearance": "not_recorded_item_specific",
+    "language_review": {
+      "de": "pending_or_missing",
+      "fr": "pending_or_missing",
+      "en": "pending_or_missing",
+      "it": "pending_or_missing"
+    },
+    "runtime_usable": false,
+    "pe_evidence_dependencies": []
+  },
+  {
+    "evidence_id": "PE-PC-02",
+    "classification": "reported_full_passage",
+    "product_specificity": "General vaccine-category information",
+    "passage_form": "ellipsis_excerpt",
+    "existing_evidence_ids": [
+      "PC-01"
+    ],
+    "direct_page_candidate_ids": [
+      "CAND-influenza-D01-p15-1188-797f82223887",
+      "CAND-herpes_zoster-D01-p15-0-65351777b756",
+      "CAND-herpes_zoster-D01-p15-3029-7ae614bffeaa",
+      "CAND-herpes_zoster-D01-p15-5418-b9eb21a8f076",
+      "CAND-herpes_zoster-D01-p15-6290-8ce14fcfde30",
+      "CAND-dtp_polio_booster-D01-p15-1318-83b99576eced",
+      "CAND-pneumococcal-D01-p15-2661-7c35a125f023",
+      "CAND-pneumococcal-D01-p15-4385-7f239d8ea133"
+    ],
+    "quote_candidate_ids": [
+      "CAND-herpes_zoster-D01-p15-5418-b9eb21a8f076",
+      "CAND-pneumococcal-D01-p15-4385-7f239d8ea133"
+    ],
+    "inherited_candidate_ids": [
+      "CAND-pneumococcal-D01-p15-2661-7c35a125f023",
+      "CAND-pneumococcal-D01-p15-4385-7f239d8ea133",
+      "CAND-pneumococcal-D01-p16-0-9861e2b4197f",
+      "CAND-pneumococcal-D01-p16-2110-7942867695e0",
+      "CAND-pneumococcal-D01-p16-9192-728a3bcdfef5",
+      "CAND-pneumococcal-D01-p7-7779-6bcf14aa0589"
+    ],
+    "js_citation_ids_from_existing_crosswalk": [
+      "pneumo_cov_65",
+      "pneumo_rec_65"
+    ],
+    "unresolved_existing_ids": [],
+    "discrepancies": [],
+    "education_content_review": "pending",
+    "activation_status": "disabled",
+    "source_id": "D01",
+    "original_locator": "p.15 \u00a71.5.d",
+    "source_text_status": "all_fragments_normalised_match",
+    "physical_page_matches": [
+      15
+    ],
+    "patient_reuse_clearance": "not_recorded_item_specific",
+    "language_review": {
+      "de": "pending_or_missing",
+      "fr": "pending_or_missing",
+      "en": "pending_or_missing",
+      "it": "pending_or_missing"
+    },
+    "runtime_usable": false,
+    "pe_evidence_dependencies": []
+  },
+  {
+    "evidence_id": "PE-PC-03",
+    "classification": "reported_full_passage",
+    "product_specificity": "General vaccine-category information",
+    "passage_form": "ellipsis_excerpt",
+    "existing_evidence_ids": [
+      "PC-03"
+    ],
+    "direct_page_candidate_ids": [
+      "CAND-dtp_polio_booster-D01-p26-797-ac4c253ef5da",
+      "CAND-dtp_polio_booster-D01-p26-2091-e23e2ff28bbc",
+      "CAND-pneumococcal-D01-p26-6061-37c05470b9ed",
+      "CAND-pneumococcal-D01-p26-8545-8fc5c2b134cc",
+      "CAND-meningococcal-D01-p26-0-0302f2e0bed7",
+      "CAND-meningococcal-D01-p26-4785-7a1180686c80"
+    ],
+    "quote_candidate_ids": [],
+    "inherited_candidate_ids": [
+      "CAND-pneumococcal-D01-p26-6061-37c05470b9ed",
+      "CAND-pneumococcal-D01-p26-8545-8fc5c2b134cc",
+      "CAND-pneumococcal-D01-p27-0-87f1613e765f"
+    ],
+    "js_citation_ids_from_existing_crosswalk": [
+      "pneumo_cov_risk"
+    ],
+    "unresolved_existing_ids": [],
+    "discrepancies": [],
+    "education_content_review": "pending",
+    "activation_status": "disabled",
+    "source_id": "D01",
+    "original_locator": "p.26 \u00a73.1.h",
+    "source_text_status": "all_fragments_normalised_match",
+    "physical_page_matches": [
+      26
+    ],
+    "patient_reuse_clearance": "not_recorded_item_specific",
+    "language_review": {
+      "de": "pending_or_missing",
+      "fr": "pending_or_missing",
+      "en": "pending_or_missing",
+      "it": "pending_or_missing"
+    },
+    "runtime_usable": false,
+    "pe_evidence_dependencies": []
+  },
+  {
+    "evidence_id": "PE-PC-04",
+    "classification": "missing",
+    "product_specificity": "General vaccine-category information",
+    "passage_form": "quotation_or_reference",
+    "existing_evidence_ids": [],
+    "direct_page_candidate_ids": [],
+    "quote_candidate_ids": [],
+    "inherited_candidate_ids": [],
+    "js_citation_ids_from_existing_crosswalk": [],
+    "unresolved_existing_ids": [],
+    "discrepancies": [],
+    "education_content_review": "pending",
+    "activation_status": "disabled",
+    "source_id": "-",
+    "original_locator": "-",
+    "source_text_status": "source_unavailable_or_cross_reference",
+    "physical_page_matches": [],
+    "patient_reuse_clearance": "not_recorded_item_specific",
+    "language_review": {
+      "de": "pending_or_missing",
+      "fr": "pending_or_missing",
+      "en": "pending_or_missing",
+      "it": "pending_or_missing"
+    },
+    "runtime_usable": false,
+    "pe_evidence_dependencies": []
+  },
+  {
+    "evidence_id": "PE-PC-05",
+    "classification": "existing_evidence_cross_reference",
+    "product_specificity": "General vaccine-category information",
+    "passage_form": "quotation_or_reference",
+    "existing_evidence_ids": [
+      "PC-01",
+      "PC-04",
+      "PC-06",
+      "PC-07",
+      "XX-03"
+    ],
+    "direct_page_candidate_ids": [],
+    "quote_candidate_ids": [],
+    "inherited_candidate_ids": [
+      "CAND-pneumococcal-D01-p15-2661-7c35a125f023",
+      "CAND-pneumococcal-D01-p15-4385-7f239d8ea133",
+      "CAND-pneumococcal-D01-p16-0-9861e2b4197f",
+      "CAND-pneumococcal-D01-p16-2110-7942867695e0",
+      "CAND-pneumococcal-D01-p16-9192-728a3bcdfef5",
+      "CAND-pneumococcal-D01-p2-4660-873800579f30",
+      "CAND-pneumococcal-D01-p2-958-25ec044073ca",
+      "CAND-pneumococcal-D01-p27-0-87f1613e765f",
+      "CAND-pneumococcal-D01-p7-7779-6bcf14aa0589"
+    ],
+    "js_citation_ids_from_existing_crosswalk": [
+      "franchise",
+      "mo_immuno",
+      "no_travel_job",
+      "pneumo_cov_65",
+      "pneumo_cov_pcv_only",
+      "pneumo_cov_risk",
+      "pneumo_rec_65"
+    ],
+    "unresolved_existing_ids": [],
+    "discrepancies": [],
+    "education_content_review": "pending",
+    "activation_status": "disabled",
+    "source_id": "D02/D03",
+    "original_locator": "PC-01: D02 p.10 \u00a74.8; PC-04: D03 p.5 \u00a72.4; PC-06: D02 p.10; PC-07: D01 p.27; XX-03: D02 p.2 \u00a72",
+    "source_text_status": "source_unavailable_or_cross_reference",
+    "physical_page_matches": [],
+    "patient_reuse_clearance": "not_recorded_item_specific",
+    "language_review": {
+      "de": "pending_or_missing",
+      "fr": "pending_or_missing",
+      "en": "pending_or_missing",
+      "it": "pending_or_missing"
+    },
+    "runtime_usable": false,
+    "pe_evidence_dependencies": []
+  },
+  {
+    "evidence_id": "PE-MN-01",
+    "classification": "reported_full_passage",
+    "product_specificity": "General vaccine-category information",
+    "passage_form": "quotation_or_reference",
+    "existing_evidence_ids": [
+      "MN-01"
+    ],
+    "direct_page_candidate_ids": [
+      "CAND-dtp_polio_booster-D01-p14-693-73cea4b2c0ab",
+      "CAND-dtp_polio_booster-D01-p14-3590-fa6177fac321",
+      "CAND-dtp_polio_booster-D01-p14-4624-e6976779d515",
+      "CAND-meningococcal-D01-p14-4624-0518c633cf08"
+    ],
+    "quote_candidate_ids": [],
+    "inherited_candidate_ids": [
+      "CAND-meningococcal-D01-p14-4624-0518c633cf08",
+      "CAND-meningococcal-D01-p6-12079-307c327187df",
+      "CAND-meningococcal-D01-p6-7396-01ee88a757bb"
+    ],
+    "js_citation_ids_from_existing_crosswalk": [
+      "menacwy_cov_teen",
+      "menb_cov_teen"
+    ],
+    "unresolved_existing_ids": [],
+    "discrepancies": [],
+    "education_content_review": "pending",
+    "activation_status": "disabled",
+    "source_id": "D01",
+    "original_locator": "p.14 \u00a71.4.d",
+    "source_text_status": "all_fragments_normalised_match",
+    "physical_page_matches": [
+      14
+    ],
+    "patient_reuse_clearance": "not_recorded_item_specific",
+    "language_review": {
+      "de": "pending_or_missing",
+      "fr": "pending_or_missing",
+      "en": "pending_or_missing",
+      "it": "pending_or_missing"
+    },
+    "runtime_usable": false,
+    "pe_evidence_dependencies": []
+  },
+  {
+    "evidence_id": "PE-MN-02",
+    "classification": "reported_full_passage",
+    "product_specificity": "General vaccine-category information",
+    "passage_form": "ellipsis_excerpt",
+    "existing_evidence_ids": [
+      "MN-02",
+      "MN-05"
+    ],
+    "direct_page_candidate_ids": [
+      "CAND-influenza-D01-p25-6341-7790dd9c6f37",
+      "CAND-meningococcal-D01-p25-0-b032b18fc0f3",
+      "CAND-meningococcal-D01-p25-1212-fc71ac98c7e1",
+      "CAND-meningococcal-D01-p25-2522-2132fd3c7f25",
+      "CAND-meningococcal-D01-p25-4769-ef5c6ed42e83",
+      "CAND-meningococcal-D01-p25-5520-8e78f3f9f562",
+      "CAND-meningococcal-D01-p25-6341-17d5d74775ba"
+    ],
+    "quote_candidate_ids": [],
+    "inherited_candidate_ids": [
+      "CAND-meningococcal-D01-p25-0-b032b18fc0f3",
+      "CAND-meningococcal-D01-p25-1212-fc71ac98c7e1",
+      "CAND-meningococcal-D01-p25-2522-2132fd3c7f25",
+      "CAND-meningococcal-D01-p25-4769-ef5c6ed42e83",
+      "CAND-meningococcal-D01-p25-5520-8e78f3f9f562",
+      "CAND-meningococcal-D01-p25-6341-17d5d74775ba",
+      "CAND-meningococcal-D01-p26-0-0302f2e0bed7",
+      "CAND-meningococcal-D01-p26-4785-7a1180686c80"
+    ],
+    "js_citation_ids_from_existing_crosswalk": [
+      "meningo_cov_risk"
+    ],
+    "unresolved_existing_ids": [],
+    "discrepancies": [],
+    "education_content_review": "pending",
+    "activation_status": "disabled",
+    "source_id": "D01",
+    "original_locator": "p.25 \u00a73.1.f",
+    "source_text_status": "all_fragments_normalised_match",
+    "physical_page_matches": [
+      25
+    ],
+    "patient_reuse_clearance": "not_recorded_item_specific",
+    "language_review": {
+      "de": "pending_or_missing",
+      "fr": "pending_or_missing",
+      "en": "pending_or_missing",
+      "it": "pending_or_missing"
+    },
+    "runtime_usable": false,
+    "pe_evidence_dependencies": []
+  },
+  {
+    "evidence_id": "PE-MN-03",
+    "classification": "missing",
+    "product_specificity": "General vaccine-category information",
+    "passage_form": "quotation_or_reference",
+    "existing_evidence_ids": [],
+    "direct_page_candidate_ids": [],
+    "quote_candidate_ids": [],
+    "inherited_candidate_ids": [],
+    "js_citation_ids_from_existing_crosswalk": [],
+    "unresolved_existing_ids": [],
+    "discrepancies": [],
+    "education_content_review": "pending",
+    "activation_status": "disabled",
+    "source_id": "-",
+    "original_locator": "-",
+    "source_text_status": "source_unavailable_or_cross_reference",
+    "physical_page_matches": [],
+    "patient_reuse_clearance": "not_recorded_item_specific",
+    "language_review": {
+      "de": "pending_or_missing",
+      "fr": "pending_or_missing",
+      "en": "pending_or_missing",
+      "it": "pending_or_missing"
+    },
+    "runtime_usable": false,
+    "pe_evidence_dependencies": []
+  },
+  {
+    "evidence_id": "PE-MN-04",
+    "classification": "existing_evidence_cross_reference",
+    "product_specificity": "General vaccine-category information",
+    "passage_form": "quotation_or_reference",
+    "existing_evidence_ids": [
+      "MN-01",
+      "MN-02",
+      "MN-06",
+      "XX-03"
+    ],
+    "direct_page_candidate_ids": [],
+    "quote_candidate_ids": [],
+    "inherited_candidate_ids": [
+      "CAND-meningococcal-D01-p14-4624-0518c633cf08",
+      "CAND-meningococcal-D01-p25-0-b032b18fc0f3",
+      "CAND-meningococcal-D01-p25-1212-fc71ac98c7e1",
+      "CAND-meningococcal-D01-p25-2522-2132fd3c7f25",
+      "CAND-meningococcal-D01-p25-4769-ef5c6ed42e83",
+      "CAND-meningococcal-D01-p25-5520-8e78f3f9f562",
+      "CAND-meningococcal-D01-p25-6341-17d5d74775ba",
+      "CAND-meningococcal-D01-p26-0-0302f2e0bed7",
+      "CAND-meningococcal-D01-p26-4785-7a1180686c80",
+      "CAND-meningococcal-D01-p6-12079-307c327187df",
+      "CAND-meningococcal-D01-p6-7396-01ee88a757bb"
+    ],
+    "js_citation_ids_from_existing_crosswalk": [
+      "franchise",
+      "menacwy_cov_teen",
+      "menb_cov_teen",
+      "meningo_cov_risk",
+      "meningo_no_travel",
+      "mo_postexp",
+      "no_travel_job"
+    ],
+    "unresolved_existing_ids": [],
+    "discrepancies": [],
+    "education_content_review": "pending",
+    "activation_status": "disabled",
+    "source_id": "D02/D03",
+    "original_locator": "MN-01: D01 p.14 \u00a71.4.d; MN-02: D02 p.12-13; MN-06: D02 p.12; XX-03: D02 p.2 \u00a72",
+    "source_text_status": "source_unavailable_or_cross_reference",
+    "physical_page_matches": [],
+    "patient_reuse_clearance": "not_recorded_item_specific",
+    "language_review": {
+      "de": "pending_or_missing",
+      "fr": "pending_or_missing",
+      "en": "pending_or_missing",
+      "it": "pending_or_missing"
+    },
+    "runtime_usable": false,
+    "pe_evidence_dependencies": []
+  },
+  {
+    "evidence_id": "PE-RS-01",
+    "classification": "reported_full_passage",
+    "product_specificity": "General vaccine-category information",
+    "passage_form": "quotation_or_reference",
+    "existing_evidence_ids": [],
+    "direct_page_candidate_ids": [
+      "CAND-rsv-D05-p1-0-7cbbfce919fb",
+      "CAND-rsv-D05-p1-294-43346e05c7ad",
+      "CAND-rsv-D05-p1-1158-53b10b27c4ef",
+      "CAND-rsv-D05-p1-2000-aa2ac177e7a9",
+      "CAND-rsv-D05-p1-2534-580d7b182ffd"
+    ],
+    "quote_candidate_ids": [
+      "CAND-rsv-D05-p1-294-43346e05c7ad"
+    ],
+    "inherited_candidate_ids": [],
+    "js_citation_ids_from_existing_crosswalk": [],
+    "unresolved_existing_ids": [],
+    "discrepancies": [],
+    "education_content_review": "pending",
+    "activation_status": "disabled",
+    "source_id": "D05",
+    "original_locator": "p.1",
+    "source_text_status": "all_fragments_normalised_match",
+    "physical_page_matches": [
+      1
+    ],
+    "patient_reuse_clearance": "not_recorded_item_specific",
+    "language_review": {
+      "de": "pending_or_missing",
+      "fr": "pending_or_missing",
+      "en": "pending_or_missing",
+      "it": "pending_or_missing"
+    },
+    "runtime_usable": false,
+    "pe_evidence_dependencies": []
+  },
+  {
+    "evidence_id": "PE-RS-02",
+    "classification": "reported_full_passage",
+    "product_specificity": "General vaccine-category information",
+    "passage_form": "ellipsis_excerpt",
+    "existing_evidence_ids": [
+      "RS-01"
+    ],
+    "direct_page_candidate_ids": [
+      "CAND-rsv-D05-p1-0-7cbbfce919fb",
+      "CAND-rsv-D05-p1-294-43346e05c7ad",
+      "CAND-rsv-D05-p1-1158-53b10b27c4ef",
+      "CAND-rsv-D05-p1-2000-aa2ac177e7a9",
+      "CAND-rsv-D05-p1-2534-580d7b182ffd"
+    ],
+    "quote_candidate_ids": [
+      "CAND-rsv-D05-p1-1158-53b10b27c4ef"
+    ],
+    "inherited_candidate_ids": [
+      "CAND-rsv-D01-p10-0-e761e5e81054",
+      "CAND-rsv-D01-p10-3203-d9ae5b9a281b",
+      "CAND-rsv-D01-p10-6999-9b291e0c1d97",
+      "CAND-rsv-D01-p29-0-2a28a5f059b2",
+      "CAND-rsv-D01-p9-1212-1fafa63ea9a9",
+      "CAND-rsv-D01-p9-4522-7d6c97e87265",
+      "CAND-rsv-D01-p9-6466-6e6287b15bd3",
+      "CAND-rsv-D01-p9-7157-36da7c856ad9",
+      "CAND-rsv-D05-p4-0-cec52a974641",
+      "CAND-rsv-D05-p4-1289-e9fbe5092868",
+      "CAND-rsv-D05-p4-1998-f160205e4dfe"
+    ],
+    "js_citation_ids_from_existing_crosswalk": [
+      "rsv_cov_preg"
+    ],
+    "unresolved_existing_ids": [],
+    "discrepancies": [],
+    "education_content_review": "pending",
+    "activation_status": "disabled",
+    "source_id": "D05",
+    "original_locator": "p.1",
+    "source_text_status": "all_fragments_normalised_match",
+    "physical_page_matches": [
+      1
+    ],
+    "patient_reuse_clearance": "not_recorded_item_specific",
+    "language_review": {
+      "de": "pending_or_missing",
+      "fr": "pending_or_missing",
+      "en": "pending_or_missing",
+      "it": "pending_or_missing"
+    },
+    "runtime_usable": false,
+    "pe_evidence_dependencies": []
+  },
+  {
+    "evidence_id": "PE-RS-03",
+    "classification": "reported_full_passage",
+    "product_specificity": "General vaccine-category information",
+    "passage_form": "ellipsis_excerpt",
+    "existing_evidence_ids": [],
+    "direct_page_candidate_ids": [
+      "CAND-rsv-D05-p2-0-948ff9e783df",
+      "CAND-rsv-D05-p2-237-1f2ce1782b62",
+      "CAND-rsv-D05-p2-1048-08cbf4d0cddb",
+      "CAND-rsv-D05-p2-2457-2b98a5c07d8d"
+    ],
+    "quote_candidate_ids": [
+      "CAND-rsv-D05-p2-237-1f2ce1782b62"
+    ],
+    "inherited_candidate_ids": [],
+    "js_citation_ids_from_existing_crosswalk": [],
+    "unresolved_existing_ids": [],
+    "discrepancies": [
+      "POPULATION_OR_TOPIC_APPLICABILITY_REQUIRES_CORRECTION"
+    ],
+    "education_content_review": "pending",
+    "activation_status": "disabled",
+    "source_id": "D05",
+    "original_locator": "p.2",
+    "source_text_status": "all_fragments_normalised_match",
+    "physical_page_matches": [
+      2
+    ],
+    "patient_reuse_clearance": "not_recorded_item_specific",
+    "language_review": {
+      "de": "pending_or_missing",
+      "fr": "pending_or_missing",
+      "en": "pending_or_missing",
+      "it": "pending_or_missing"
+    },
+    "runtime_usable": false,
+    "pe_evidence_dependencies": []
+  },
+  {
+    "evidence_id": "PE-RS-04",
+    "classification": "reported_full_passage",
+    "product_specificity": "Product-specific information",
+    "passage_form": "ellipsis_excerpt",
+    "existing_evidence_ids": [
+      "RS-01"
+    ],
+    "direct_page_candidate_ids": [
+      "CAND-rsv-D05-p6-0-e00351ae707b",
+      "CAND-rsv-D05-p6-1677-7c804168339b",
+      "CAND-rsv-D05-p6-2811-4b5f6679350e"
+    ],
+    "quote_candidate_ids": [
+      "CAND-rsv-D05-p6-0-e00351ae707b"
+    ],
+    "inherited_candidate_ids": [
+      "CAND-rsv-D01-p10-0-e761e5e81054",
+      "CAND-rsv-D01-p10-3203-d9ae5b9a281b",
+      "CAND-rsv-D01-p10-6999-9b291e0c1d97",
+      "CAND-rsv-D01-p29-0-2a28a5f059b2",
+      "CAND-rsv-D01-p9-1212-1fafa63ea9a9",
+      "CAND-rsv-D01-p9-4522-7d6c97e87265",
+      "CAND-rsv-D01-p9-6466-6e6287b15bd3",
+      "CAND-rsv-D01-p9-7157-36da7c856ad9",
+      "CAND-rsv-D05-p4-0-cec52a974641",
+      "CAND-rsv-D05-p4-1289-e9fbe5092868",
+      "CAND-rsv-D05-p4-1998-f160205e4dfe"
+    ],
+    "js_citation_ids_from_existing_crosswalk": [
+      "rsv_cov_preg"
+    ],
+    "unresolved_existing_ids": [],
+    "discrepancies": [],
+    "education_content_review": "pending",
+    "activation_status": "disabled",
+    "source_id": "D05",
+    "original_locator": "p.6",
+    "source_text_status": "all_fragments_normalised_match",
+    "physical_page_matches": [
+      6
+    ],
+    "patient_reuse_clearance": "not_recorded_item_specific",
+    "language_review": {
+      "de": "pending_or_missing",
+      "fr": "pending_or_missing",
+      "en": "pending_or_missing",
+      "it": "pending_or_missing"
+    },
+    "runtime_usable": false,
+    "pe_evidence_dependencies": []
+  },
+  {
+    "evidence_id": "PE-RS-05",
+    "classification": "incomplete_snippet",
+    "product_specificity": "Product-specific information",
+    "passage_form": "quotation_or_reference",
+    "existing_evidence_ids": [],
+    "direct_page_candidate_ids": [],
+    "quote_candidate_ids": [],
+    "inherited_candidate_ids": [],
+    "js_citation_ids_from_existing_crosswalk": [],
+    "unresolved_existing_ids": [],
+    "discrepancies": [],
+    "education_content_review": "pending",
+    "activation_status": "disabled",
+    "source_id": "X09",
+    "original_locator": "Kurzbericht 04.02.2025, section 'Wirksamkeit'",
+    "source_text_status": "source_unavailable_or_cross_reference",
+    "physical_page_matches": [],
+    "patient_reuse_clearance": "not_recorded_item_specific",
+    "language_review": {
+      "de": "pending_or_missing",
+      "fr": "pending_or_missing",
+      "en": "pending_or_missing",
+      "it": "pending_or_missing"
+    },
+    "runtime_usable": false,
+    "pe_evidence_dependencies": []
+  },
+  {
+    "evidence_id": "PE-RS-06",
+    "classification": "incomplete_snippet",
+    "product_specificity": "Product-specific information",
+    "passage_form": "quotation_or_reference",
+    "existing_evidence_ids": [
+      "RS-09"
+    ],
+    "direct_page_candidate_ids": [],
+    "quote_candidate_ids": [],
+    "inherited_candidate_ids": [
+      "CAND-rsv-D05-p7-0-680f1ac52696",
+      "CAND-rsv-D05-p7-1108-b184555f8caf",
+      "CAND-rsv-D05-p7-911-6fba0e604f97"
+    ],
+    "js_citation_ids_from_existing_crosswalk": [
+      "coadmin_rsv"
+    ],
+    "unresolved_existing_ids": [],
+    "discrepancies": [
+      "POPULATION_OR_TOPIC_APPLICABILITY_REQUIRES_CORRECTION"
+    ],
+    "education_content_review": "pending",
+    "activation_status": "disabled",
+    "source_id": "X10",
+    "original_locator": "Public Summary 24.09.2024",
+    "source_text_status": "source_unavailable_or_cross_reference",
+    "physical_page_matches": [],
+    "patient_reuse_clearance": "not_recorded_item_specific",
+    "language_review": {
+      "de": "pending_or_missing",
+      "fr": "pending_or_missing",
+      "en": "pending_or_missing",
+      "it": "pending_or_missing"
+    },
+    "runtime_usable": false,
+    "pe_evidence_dependencies": []
+  },
+  {
+    "evidence_id": "PE-RS-07",
+    "classification": "incomplete_snippet",
+    "product_specificity": "Product-specific information",
+    "passage_form": "quotation_or_reference",
+    "existing_evidence_ids": [
+      "RS-02",
+      "RS-06",
+      "RS-08"
+    ],
+    "direct_page_candidate_ids": [],
+    "quote_candidate_ids": [],
+    "inherited_candidate_ids": [
+      "CAND-rsv-D01-p2-0-fff3dafb6468",
+      "CAND-rsv-D01-p2-7017-c46d16e7a00c",
+      "CAND-rsv-D05-p1-0-7cbbfce919fb",
+      "CAND-rsv-D05-p1-1158-53b10b27c4ef",
+      "CAND-rsv-D05-p1-2000-aa2ac177e7a9",
+      "CAND-rsv-D05-p1-2534-580d7b182ffd",
+      "CAND-rsv-D05-p1-294-43346e05c7ad",
+      "CAND-rsv-D05-p11-0-ced3b7be0685",
+      "CAND-rsv-D05-p11-1059-87cb736524d7",
+      "CAND-rsv-D05-p11-1601-9e08a3220ff9",
+      "CAND-rsv-D05-p6-0-e00351ae707b",
+      "CAND-rsv-D05-p6-1677-7c804168339b",
+      "CAND-rsv-D05-p6-2811-4b5f6679350e",
+      "CAND-rsv-D05-p7-0-680f1ac52696",
+      "CAND-rsv-D05-p7-1108-b184555f8caf",
+      "CAND-rsv-D05-p7-911-6fba0e604f97",
+      "CAND-rsv-D05-p8-0-4d1719099603"
+    ],
+    "js_citation_ids_from_existing_crosswalk": [
+      "rsv_no_cov",
+      "rsv_rec",
+      "rsv_rec_18",
+      "rsv_rec_65"
+    ],
+    "unresolved_existing_ids": [],
+    "discrepancies": [],
+    "education_content_review": "pending",
+    "activation_status": "disabled",
+    "source_id": "X09",
+    "original_locator": "Kurzbericht (indication extension)",
+    "source_text_status": "source_unavailable_or_cross_reference",
+    "physical_page_matches": [],
+    "patient_reuse_clearance": "not_recorded_item_specific",
+    "language_review": {
+      "de": "pending_or_missing",
+      "fr": "pending_or_missing",
+      "en": "pending_or_missing",
+      "it": "pending_or_missing"
+    },
+    "runtime_usable": false,
+    "pe_evidence_dependencies": []
+  },
+  {
+    "evidence_id": "PE-RS-08",
+    "classification": "existing_evidence_cross_reference",
+    "product_specificity": "General vaccine-category information",
+    "passage_form": "ellipsis_excerpt",
+    "existing_evidence_ids": [
+      "RS-01",
+      "RS-06",
+      "RS-07",
+      "RS-08",
+      "XX-03"
+    ],
+    "direct_page_candidate_ids": [],
+    "quote_candidate_ids": [],
+    "inherited_candidate_ids": [
+      "CAND-rsv-D01-p10-0-e761e5e81054",
+      "CAND-rsv-D01-p10-3203-d9ae5b9a281b",
+      "CAND-rsv-D01-p10-6999-9b291e0c1d97",
+      "CAND-rsv-D01-p2-0-fff3dafb6468",
+      "CAND-rsv-D01-p2-7017-c46d16e7a00c",
+      "CAND-rsv-D01-p29-0-2a28a5f059b2",
+      "CAND-rsv-D01-p9-1212-1fafa63ea9a9",
+      "CAND-rsv-D01-p9-4522-7d6c97e87265",
+      "CAND-rsv-D01-p9-6466-6e6287b15bd3",
+      "CAND-rsv-D01-p9-7157-36da7c856ad9",
+      "CAND-rsv-D05-p1-0-7cbbfce919fb",
+      "CAND-rsv-D05-p1-1158-53b10b27c4ef",
+      "CAND-rsv-D05-p1-2000-aa2ac177e7a9",
+      "CAND-rsv-D05-p1-2534-580d7b182ffd",
+      "CAND-rsv-D05-p1-294-43346e05c7ad",
+      "CAND-rsv-D05-p11-0-ced3b7be0685",
+      "CAND-rsv-D05-p11-1059-87cb736524d7",
+      "CAND-rsv-D05-p11-1601-9e08a3220ff9",
+      "CAND-rsv-D05-p4-0-cec52a974641",
+      "CAND-rsv-D05-p4-1289-e9fbe5092868",
+      "CAND-rsv-D05-p4-1998-f160205e4dfe",
+      "CAND-rsv-D05-p6-0-e00351ae707b",
+      "CAND-rsv-D05-p6-1677-7c804168339b",
+      "CAND-rsv-D05-p6-2811-4b5f6679350e"
+    ],
+    "js_citation_ids_from_existing_crosswalk": [
+      "franchise",
+      "mo_pregnancy",
+      "no_travel_job",
+      "rsv_cov_preg",
+      "rsv_no_cov",
+      "rsv_rec",
+      "rsv_rec_18",
+      "rsv_rec_65"
+    ],
+    "unresolved_existing_ids": [],
+    "discrepancies": [],
+    "education_content_review": "pending",
+    "activation_status": "disabled",
+    "source_id": "D02/D03/D05",
+    "original_locator": "RS-01: D02 p.21 \u00a74.20; RS-06: D02 p.21; RS-07: D03 p.4; RS-08: D01 p.2 (Neuerungen); XX-03: D02 p.2 \u00a72",
+    "source_text_status": "source_unavailable_or_cross_reference",
+    "physical_page_matches": [],
+    "patient_reuse_clearance": "not_recorded_item_specific",
+    "language_review": {
+      "de": "pending_or_missing",
+      "fr": "pending_or_missing",
+      "en": "pending_or_missing",
+      "it": "pending_or_missing"
+    },
+    "runtime_usable": false,
+    "pe_evidence_dependencies": []
+  },
+  {
+    "evidence_id": "PE-XX-01",
+    "classification": "reported_full_passage",
+    "product_specificity": "General vaccination safety (all vaccines)",
+    "passage_form": "quotation_or_reference",
+    "existing_evidence_ids": [],
+    "direct_page_candidate_ids": [
+      "CAND-herpes_zoster-D01-p43-3629-9420d1bf8bbd",
+      "CAND-rsv-D01-p43-534-268bbc68cb17"
+    ],
+    "quote_candidate_ids": [],
+    "inherited_candidate_ids": [],
+    "js_citation_ids_from_existing_crosswalk": [],
+    "unresolved_existing_ids": [],
+    "discrepancies": [],
+    "education_content_review": "pending",
+    "activation_status": "disabled",
+    "source_id": "D01",
+    "original_locator": "p.43 \u00a75.d",
+    "source_text_status": "all_fragments_normalised_match",
+    "physical_page_matches": [
+      43
+    ],
+    "patient_reuse_clearance": "not_recorded_item_specific",
+    "language_review": {
+      "de": "pending_or_missing",
+      "fr": "pending_or_missing",
+      "en": "pending_or_missing",
+      "it": "pending_or_missing"
+    },
+    "runtime_usable": false,
+    "pe_evidence_dependencies": []
+  },
+  {
+    "evidence_id": "PE-XX-02",
+    "classification": "reported_full_passage",
+    "product_specificity": "General vaccination safety (all vaccines)",
+    "passage_form": "quotation_or_reference",
+    "existing_evidence_ids": [
+      "XX-06"
+    ],
+    "direct_page_candidate_ids": [
+      "CAND-herpes_zoster-D01-p43-3629-9420d1bf8bbd",
+      "CAND-rsv-D01-p43-534-268bbc68cb17"
+    ],
+    "quote_candidate_ids": [],
+    "inherited_candidate_ids": [
+      "CAND-herpes_zoster-D01-p43-3629-9420d1bf8bbd",
+      "CAND-rsv-D01-p43-534-268bbc68cb17"
+    ],
+    "js_citation_ids_from_existing_crosswalk": [],
+    "unresolved_existing_ids": [],
+    "discrepancies": [],
+    "education_content_review": "pending",
+    "activation_status": "disabled",
+    "source_id": "D01",
+    "original_locator": "p.43 \u00a75.c",
+    "source_text_status": "all_fragments_normalised_match",
+    "physical_page_matches": [
+      43
+    ],
+    "patient_reuse_clearance": "not_recorded_item_specific",
+    "language_review": {
+      "de": "pending_or_missing",
+      "fr": "pending_or_missing",
+      "en": "pending_or_missing",
+      "it": "pending_or_missing"
+    },
+    "runtime_usable": false,
+    "pe_evidence_dependencies": []
+  },
+  {
+    "evidence_id": "PE-XX-03",
+    "classification": "reported_full_passage",
+    "product_specificity": "General vaccination safety (all vaccines)",
+    "passage_form": "quotation_or_reference",
+    "existing_evidence_ids": [],
+    "direct_page_candidate_ids": [],
+    "quote_candidate_ids": [],
+    "inherited_candidate_ids": [],
+    "js_citation_ids_from_existing_crosswalk": [],
+    "unresolved_existing_ids": [],
+    "discrepancies": [],
+    "education_content_review": "pending",
+    "activation_status": "disabled",
+    "source_id": "D01",
+    "original_locator": "p.44 \u00a75.e",
+    "source_text_status": "all_fragments_normalised_match",
+    "physical_page_matches": [
+      44
+    ],
+    "patient_reuse_clearance": "not_recorded_item_specific",
+    "language_review": {
+      "de": "pending_or_missing",
+      "fr": "pending_or_missing",
+      "en": "pending_or_missing",
+      "it": "pending_or_missing"
+    },
+    "runtime_usable": false,
+    "pe_evidence_dependencies": []
+  },
+  {
+    "evidence_id": "PE-XX-04",
+    "classification": "reported_full_passage",
+    "product_specificity": "General vaccination safety (all vaccines)",
+    "passage_form": "ellipsis_excerpt",
+    "existing_evidence_ids": [],
+    "direct_page_candidate_ids": [
+      "CAND-herpes_zoster-D01-p43-3629-9420d1bf8bbd",
+      "CAND-rsv-D01-p43-534-268bbc68cb17"
+    ],
+    "quote_candidate_ids": [],
+    "inherited_candidate_ids": [],
+    "js_citation_ids_from_existing_crosswalk": [],
+    "unresolved_existing_ids": [],
+    "discrepancies": [],
+    "education_content_review": "pending",
+    "activation_status": "disabled",
+    "source_id": "D01",
+    "original_locator": "p.43 (end of \u00a75.b)",
+    "source_text_status": "all_fragments_normalised_match",
+    "physical_page_matches": [
+      43
+    ],
+    "patient_reuse_clearance": "not_recorded_item_specific",
+    "language_review": {
+      "de": "pending_or_missing",
+      "fr": "pending_or_missing",
+      "en": "pending_or_missing",
+      "it": "pending_or_missing"
+    },
+    "runtime_usable": false,
+    "pe_evidence_dependencies": []
+  },
+  {
+    "evidence_id": "PE-XX-05",
+    "classification": "reported_full_passage",
+    "product_specificity": "General vaccination safety (all vaccines)",
+    "passage_form": "quotation_or_reference",
+    "existing_evidence_ids": [],
+    "direct_page_candidate_ids": [],
+    "quote_candidate_ids": [],
+    "inherited_candidate_ids": [],
+    "js_citation_ids_from_existing_crosswalk": [],
+    "unresolved_existing_ids": [],
+    "discrepancies": [
+      "VACCINATION_INJURY_COMPENSATION_NOT_ROUTINE_VACCINATION_COVERAGE"
+    ],
+    "education_content_review": "pending",
+    "activation_status": "disabled",
+    "source_id": "D01",
+    "original_locator": "p.44 \u00a75.f",
+    "source_text_status": "all_fragments_normalised_match",
+    "physical_page_matches": [
+      44
+    ],
+    "patient_reuse_clearance": "not_recorded_item_specific",
+    "language_review": {
+      "de": "pending_or_missing",
+      "fr": "pending_or_missing",
+      "en": "pending_or_missing",
+      "it": "pending_or_missing"
+    },
+    "runtime_usable": false,
+    "pe_evidence_dependencies": []
+  },
+  {
+    "evidence_id": "PE-PL-01",
+    "classification": "unapproved_patient_draft",
+    "product_specificity": "General vaccine-category information",
+    "passage_form": "quotation_or_reference",
+    "existing_evidence_ids": [],
+    "direct_page_candidate_ids": [],
+    "quote_candidate_ids": [],
+    "inherited_candidate_ids": [],
+    "js_citation_ids_from_existing_crosswalk": [],
+    "unresolved_existing_ids": [],
+    "discrepancies": [],
+    "education_content_review": "pending",
+    "activation_status": "disabled",
+    "source_id": "-",
+    "original_locator": "-",
+    "source_text_status": "source_unavailable_or_cross_reference",
+    "physical_page_matches": [],
+    "patient_reuse_clearance": "not_recorded_item_specific",
+    "language_review": {
+      "de": "pending_or_missing",
+      "fr": "pending_or_missing",
+      "en": "pending_or_missing",
+      "it": "pending_or_missing"
+    },
+    "runtime_usable": false,
+    "pe_evidence_dependencies": [
+      "PE-FL-01",
+      "PE-FL-02",
+      "PE-FL-03",
+      "PE-FL-04",
+      "PE-FL-05",
+      "PE-FL-06",
+      "PE-FL-07",
+      "PE-FL-09"
+    ]
+  },
+  {
+    "evidence_id": "PE-PL-02",
+    "classification": "unapproved_patient_draft",
+    "product_specificity": "General vaccine-category information",
+    "passage_form": "quotation_or_reference",
+    "existing_evidence_ids": [],
+    "direct_page_candidate_ids": [],
+    "quote_candidate_ids": [],
+    "inherited_candidate_ids": [],
+    "js_citation_ids_from_existing_crosswalk": [],
+    "unresolved_existing_ids": [],
+    "discrepancies": [],
+    "education_content_review": "pending",
+    "activation_status": "disabled",
+    "source_id": "-",
+    "original_locator": "-",
+    "source_text_status": "source_unavailable_or_cross_reference",
+    "physical_page_matches": [],
+    "patient_reuse_clearance": "not_recorded_item_specific",
+    "language_review": {
+      "de": "pending_or_missing",
+      "fr": "pending_or_missing",
+      "en": "pending_or_missing",
+      "it": "pending_or_missing"
+    },
+    "runtime_usable": false,
+    "pe_evidence_dependencies": [
+      "PE-TB-01",
+      "PE-TB-02",
+      "PE-TB-03",
+      "PE-TB-04",
+      "PE-TB-05",
+      "PE-TB-06",
+      "PE-TB-07",
+      "PE-TB-08",
+      "PE-TB-09",
+      "PE-TB-10",
+      "PE-TB-11"
+    ]
+  },
+  {
+    "evidence_id": "PE-PL-03",
+    "classification": "unapproved_patient_draft",
+    "product_specificity": "General vaccine-category information",
+    "passage_form": "quotation_or_reference",
+    "existing_evidence_ids": [],
+    "direct_page_candidate_ids": [],
+    "quote_candidate_ids": [],
+    "inherited_candidate_ids": [],
+    "js_citation_ids_from_existing_crosswalk": [],
+    "unresolved_existing_ids": [],
+    "discrepancies": [],
+    "education_content_review": "pending",
+    "activation_status": "disabled",
+    "source_id": "-",
+    "original_locator": "-",
+    "source_text_status": "source_unavailable_or_cross_reference",
+    "physical_page_matches": [],
+    "patient_reuse_clearance": "not_recorded_item_specific",
+    "language_review": {
+      "de": "pending_or_missing",
+      "fr": "pending_or_missing",
+      "en": "pending_or_missing",
+      "it": "pending_or_missing"
+    },
+    "runtime_usable": false,
+    "pe_evidence_dependencies": [
+      "PE-CV-01",
+      "PE-CV-02",
+      "PE-CV-03",
+      "PE-CV-04",
+      "PE-CV-05"
+    ]
+  }
+]
