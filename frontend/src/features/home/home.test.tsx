@@ -7,12 +7,17 @@ describe('welcome screen and navigation', () => {
   it('opens on the welcome screen, labelled as a demonstration (no sign-in), in four languages', () => {
     render(<App />);
     const home = screen.getByTestId('home');
-    expect(within(home).getByRole('heading', { level: 1 })).toHaveTextContent('Connecting history.Building trust.');
+    expect(within(home).getByRole('heading', { level: 1 })).toHaveTextContent('Geschichte verbinden.Vertrauen schaffen.');
     expect(home).toHaveTextContent('keine Anmeldung, kein Zugriffsschutz');
     expect(screen.queryByRole('textbox', { name: /Passwort|password/i })).toBeNull();
     fireEvent.click(within(home).getByRole('button', { name: /^Sprache:/ }));
     fireEvent.click(screen.getByRole('menuitemradio', { name: /Français|FR/ }));
     expect(screen.getAllByRole('button', { name: /Démarrer la consultation/ }).length).toBeGreaterThan(0);
+    // Headings follow the language too, not only the body text.
+    expect(within(home).getByRole('heading', { level: 1 })).toHaveTextContent('Relier l’historique.Bâtir la confiance.');
+    expect(within(home).getAllByRole('heading', { level: 2 }).map(h => h.textContent))
+      .toEqual(['Scan du carnet de vaccination', 'Assistant du pharmacien', 'Explications pour le patient']);
+    expect(home).not.toHaveTextContent(/Missing Chapter/);
   });
 
   it('"Start consultation" opens the counter; the logo leads back home; resume keeps the consultation', () => {
@@ -31,12 +36,12 @@ describe('welcome screen and navigation', () => {
     expect(screen.getByRole('button', { name: 'Grippe (Influenza)' })).toHaveAttribute('aria-pressed', 'false');
   });
 
-  it('The Missing Chapter opens the booklet scanner; the explainer shows general information before any assessment', () => {
+  it('The booklet scan opens the booklet scanner; the explainer shows general information before any assessment', () => {
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: /The Missing Chapter/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Impfausweis-Scan/ }));
     expect(screen.getByRole('tab', { name: 'Impfausweis' })).toHaveAttribute('aria-selected', 'true');
     fireEvent.click(screen.getByRole('button', { name: 'Startseite' }));
-    fireEvent.click(screen.getByRole('button', { name: /Patient Explainer/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Patienten-Erklärung/ }));
     const general = screen.getByTestId('general-info');
     expect(general).toHaveTextContent('Allgemeine Informationen zu den Impfungen');
     fireEvent.click(within(general).getByRole('tab', { name: /Herpes Zoster/ }));
@@ -46,7 +51,7 @@ describe('welcome screen and navigation', () => {
 
   it('opens the separate Future Vision from the welcome screen', async () => {
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: /Future Vision/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Zukunftsvision/ }));
     expect(await screen.findByRole('dialog', { name: /Future vision/ })).toBeInTheDocument();
   });
 });

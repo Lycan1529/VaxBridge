@@ -16,17 +16,21 @@ const TABS: { id: Tab; label: string }[] = [
 export default function Vision({ onClose }: { onClose: () => void }) {
   const [tab, setTab] = useState<Tab>('overview');
   const box = useRef<HTMLDivElement>(null);
+  // The parent re-renders every second (its clock) and passes a new onClose each time. Keep it in a ref so this
+  // effect runs once: re-running it moved focus to the dialog every second, which closed the iPad keyboard.
+  const close = useRef(onClose);
+  close.current = onClose;
   useEffect(() => {
     box.current?.focus();
-    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') close.current(); };
     document.addEventListener('keydown', esc);
     return () => document.removeEventListener('keydown', esc);
-  }, [onClose]);
+  }, []);
   useEffect(() => { box.current?.querySelector('.vz-body')?.scrollTo?.({ top: 0 }); }, [tab]);
   return <div className="vz" role="dialog" aria-modal="true" aria-label="Future vision (concept)" ref={box} tabIndex={-1} data-testid="vision">
     <div className="vz-ribbon">CONCEPT · FICTIONAL DATA · not part of the GSK prototype · nothing is stored or sent</div>
     <header className="vz-head">
-      <div className="vz-brand"><span className="vz-logo" aria-hidden="true">IK</span><div><strong>Impf-Kompass · Beyond the case</strong><small>What if vaccination data could be stored safely?</small></div></div>
+      <div className="vz-brand"><span className="vz-logo" aria-hidden="true">VB</span><div><strong>VaxBridge · Beyond the case</strong><small>What if vaccination data could be stored safely?</small></div></div>
       <button type="button" className="vz-close" onClick={onClose}>Back to the prototype</button>
     </header>
     <nav className="vz-tabs" role="tablist" aria-label="Vision sections">

@@ -12,6 +12,15 @@ describe('Future vision (concept)', () => {
     expect(close).toHaveBeenCalledTimes(2);
   });
 
+  it('keeps the typing focus when the parent re-renders (the iPad keyboard stays open)', () => {
+    const { rerender } = render(<Vision onClose={() => {}} />);
+    fireEvent.click(screen.getByRole('tab', { name: 'Live simulation' }));
+    const input = screen.getByLabelText('One-time code');
+    input.focus();
+    rerender(<Vision onClose={() => {}} />); // a new onClose each second, as the app clock does
+    expect(document.activeElement).toBe(input);
+  });
+
   it('opens the record only with the current one-time code, once, and documents a signed dose', () => {
     render(<Vision onClose={() => {}} />);
     fireEvent.click(screen.getByRole('tab', { name: 'Live simulation' }));

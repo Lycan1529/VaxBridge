@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { CANTONS } from './integration/engine';
 import type { Lang } from './integration/types';
 import { UI_TEXT } from './i18n/ui';
@@ -33,6 +33,7 @@ export function App({ initialView = 'home' }: { initialView?: 'home' | 'workspac
   useEffect(() => { document.documentElement.lang = lang; }, [lang]);
   const [theme, setTheme] = useState<Theme>(deviceTheme);
   const [vision, setVision] = useState(false);
+  const closeVision = useCallback(() => setVision(false), []);
   useEffect(() => { document.documentElement.dataset.theme = theme; }, [theme]);
   useEffect(() => { const id = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(id); }, []);
 
@@ -74,7 +75,7 @@ export function App({ initialView = 'home' }: { initialView?: 'home' | 'workspac
   // which clears the previous person's answers, photos, results and conversation (newPatient)
   const inProgress = touched || booklet.entries.length > 0 || booklet.photos.length > 0;
   const enter = (t: Tab, fresh: boolean) => { if (fresh) newPatient(); setTab(t); setView('workspace'); };
-  const visionLayer = vision && <Suspense fallback={null}><Vision onClose={() => setVision(false)} /></Suspense>;
+  const visionLayer = vision && <Suspense fallback={null}><Vision onClose={closeVision} /></Suspense>;
   if (view === 'home') return <>
     <Home lang={lang} setLang={setLang} theme={theme} setTheme={setTheme} inProgress={inProgress}
       onStart={() => enter('counter', true)} onResume={() => setView('workspace')} onChapter={() => enter('booklet', true)}

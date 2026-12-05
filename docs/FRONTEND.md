@@ -214,12 +214,13 @@ Infovac texts appear only where `scripts/fetch_patient_info.py` was run (not com
 ## Welcome screen and consultation navigation (05.12.2026)
 The app opens on a welcome screen (`frontend/src/features/home/`, an isolated component: navigation only, no patient data, no
 clinical logic). Dark navy / medical teal bento layout with glass surfaces, an animated network (booklet, clinical evidence,
-professional verification, patient understanding), and three modules: The Missing Chapter (booklet scanner), Pharmacist Copilot
-(counter) and Patient Explainer. Tiles: 30 s scan-to-timeline target (60 s maximum), 8 vaccine categories, 4 languages, Future Vision.
+professional verification, patient understanding), and three modules: Vaccination booklet scan, Pharmacist Copilot
+(counter) and Patient Explainer, each with its own heading per language (the hero line too). Tiles: 30 s scan-to-timeline target (60 s maximum), 8 vaccine categories, 4 languages, Future Vision.
 It is labelled "Demonstration with fictional data · no sign-in, no access control": there is no authentication, and navigation is
-not access control. "Start consultation" and "The Missing Chapter" begin a NEW consultation (previous answers, photos, results and
+not access control. "Start consultation" and "Vaccination booklet scan" begin a NEW consultation (previous answers, photos, results and
 conversation are cleared); the logo in the rail returns home, and "Back to the current consultation" resumes without clearing.
-The app is named VaxBridge.
+The app is named VaxBridge. Future Vision keeps the typing focus while the app clock ticks (it used to move focus to the
+dialog every second, which closed the iPad keyboard in the live simulation).
 
 Also in this change: a patient question still waiting when the consultation changes is cancelled and its late answer dropped;
 the booklet cross-check is abandoned after 60 s (the device reading stands) and each page shows its reading time against the
