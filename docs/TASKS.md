@@ -35,3 +35,6 @@ Fenrir RT01–RT13 mapped under docs/qa/RUNTIME_AUDIT_RECONCILIATION.md; origina
 
 ## Task05 Codex handoff
 Codex-owned demo-v0 adapter, local evidence bundle builder and verification runners ready for coordinated Claude integration. Frontend owner hold respected. Pending: Claude adapter/citation lookup switch, independent service-date UI/confirmation facts, exact integrated revision and Fenrir browser verification. No production approval. See integration/README-demo.md.
+
+## Task07 preparation
+Read-only Explainer audit and educational evidence-gap register complete; proposed response types in integration/conversation-v0.d.mts. No conversational runtime/frontend implementation. Pending Claude contract agreement, reviewed education/translation rights and existing integrated acceptance. Personalised NO-GO unchanged. See CONVERSATIONAL_EXTENSION.md.

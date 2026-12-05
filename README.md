@@ -62,3 +62,5 @@ Task 04: see [independent runtime safety ledger](docs/TASK04_RUNTIME_SAFETY.md) 
 Independent acceptance and demo verification use the [Fenrir QA framework](docs/qa/README.md), including coverage gaps, severity register and exact-build execution instructions. Passing engineering CI is separate from source verification and qualified clinical approval.
 
 Task05 fictional demo integration: see [adapter handoff and local execution](integration/README-demo.md). Restricted bundles remain local; Claude frontend integration and independent browser acceptance remain pending.
+
+Task07 assessment: [minimal conversational extension and evidence gaps](docs/CONVERSATIONAL_EXTENSION.md). Proposal only; no chat service or personalised-output release.
