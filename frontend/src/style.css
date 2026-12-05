@@ -63,10 +63,10 @@ legend { padding: 0; margin-bottom: 12px; font-size: 19px; font-weight: 650; let
   padding: 14px 0 12px; background: var(--bg); box-shadow: 0 10px 12px -12px rgba(38, 32, 29, .25); }
 .brand { display: grid; grid-template-columns: auto auto; align-items: center; justify-content: start; gap: 0 10px; }
 .title { margin: 0; font-size: 26px; font-weight: 750; letter-spacing: -.02em; }
-.badge { align-self: center; font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--orange-ink); background: var(--peach); padding: 3px 10px; border-radius: 999px; }
+.badge { align-self: center; font-size: 13px; font-weight: 650; color: var(--orange-ink); background: var(--peach); padding: 2px 10px; border-radius: 8px; }
 .subtitle { grid-column: 1 / -1; color: var(--muted); font-size: 13px; }
 .controls { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
-.ctl { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 700; color: var(--muted); letter-spacing: .02em; }
+.ctl { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: var(--muted); }
 .ctl select, .ctl input { color: var(--ink); font-weight: 550; font-size: 16px; }
 .top .ctl select { max-width: 170px; }
 .top .ctl input[type=date] { width: 160px; }
@@ -116,6 +116,7 @@ legend { padding: 0; margin-bottom: 12px; font-size: 19px; font-weight: 650; let
 .tri.is-done .tri-label::before { background: var(--ink); border-color: var(--ink); }
 .tri-opt { min-height: 50px; padding: 6px 4px; font-size: 15px; overflow-wrap: anywhere; line-height: 1.1; }
 .tri-opt[aria-checked="true"].tri-true { background: var(--red); border-color: var(--red); color: #fff; }
+#f-booklet .tri-opt[aria-checked="true"].tri-true { background: var(--ink); border-color: var(--ink); }
 .tri-opt[aria-checked="true"].tri-false { background: var(--ink); border-color: var(--ink); color: #fff; }
 .tri-opt[aria-checked="true"].tri-undefined { background: var(--grey-bg); border-color: var(--line-2); color: var(--grey); }
 
@@ -206,7 +207,7 @@ legend { padding: 0; margin-bottom: 12px; font-size: 19px; font-weight: 650; let
 .input-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; }
 .scan { margin: 0 0 18px; }
 .scan-btn { display: flex; align-items: center; gap: 18px; width: 100%; max-width: 640px; min-height: 92px; padding: 18px 26px; border-radius: 22px;
-  background: var(--orange); color: #fff; cursor: pointer; box-shadow: 0 8px 22px rgba(243, 102, 51, .28); position: relative; }
+  background: var(--orange); color: #fff; cursor: pointer; position: relative; }
 .scan-btn:hover { background: var(--orange-deep); }
 .scan-btn:focus-within { outline: 3px solid var(--ink); outline-offset: 3px; }
 .scan-btn.busy { cursor: progress; } /* still tappable: the next page can be photographed while one is read */
@@ -226,7 +227,7 @@ legend { padding: 0; margin-bottom: 12px; font-size: 19px; font-weight: 650; let
 .table-wrap { overflow-x: auto; background: var(--surface); border-radius: var(--r); box-shadow: var(--shadow); }
 .entries { width: 100%; border-collapse: collapse; font-size: 15px; }
 .entries th, .entries td { text-align: left; padding: 12px; border-top: 1px solid var(--line); vertical-align: top; }
-.entries thead th { border-top: 0; font-size: 12px; font-weight: 750; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.entries thead th { border-top: 0; font-size: 13px; font-weight: 600; color: var(--muted); }
 .entries tr.needs-review { background: var(--peach-2); }
 .entries tr.unreadable { color: var(--muted); }
 .entries td.raw { color: var(--muted); font-size: 13px; }
@@ -234,13 +235,15 @@ legend { padding: 0; margin-bottom: 12px; font-size: 19px; font-weight: 650; let
 .entries input, .entries select { min-height: 44px; width: 100%; min-width: 120px; }
 .actions { display: flex; flex-wrap: wrap; gap: 6px; min-width: 210px; }
 .actions button { min-height: 44px; padding: 4px 14px; font-size: 14px; }
+.actions .act-main { background: var(--orange); border-color: var(--orange); color: #fff; font-weight: 650; }
+.actions .act-main:hover { background: var(--orange-deep); border-color: var(--orange-deep); }
+.actions .act-quiet { border-color: transparent; background: transparent; color: var(--muted); padding: 4px 8px; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line-2); }
+.actions .act-quiet:hover { color: var(--ink); text-decoration-color: currentColor; }
 .flags { display: flex; flex-wrap: wrap; gap: 4px; }
-.flag { font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: var(--grey-bg); color: var(--grey); white-space: nowrap; }
-.flag-confirmed { background: var(--green-bg); color: var(--green); }
-.flag-uncertain, .flag-unrecognised, .flag-noDate { background: var(--peach); color: var(--orange-ink); }
-.flag-unreadable, .flag-duplicate, .flag-rejected { background: var(--red-bg); color: var(--red); }
-.flag-unverified, .flag-yearOnly, .flag-travel, .flag-corrected { background: var(--pay-bg); color: var(--pay); }
-.flag-pharmacist, .flag-photo { background: var(--blue-bg); color: var(--blue); }
+.flag { font-size: 13px; font-weight: 550; padding: 1px 8px; border-radius: 6px; border: 1px solid var(--line-2); color: var(--muted); white-space: nowrap; }
+.flag-confirmed { border-color: transparent; background: var(--green-bg); color: var(--green); }
+.flag-uncertain, .flag-unrecognised, .flag-noDate, .flag-unverified, .flag-yearOnly { border-color: rgba(166, 61, 18, .35); color: var(--orange-ink); }
+.flag-unreadable, .flag-duplicate, .flag-rejected { border-color: rgba(185, 28, 28, .35); color: var(--red); }
 .add-entry { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; border: 2px dashed var(--line-2); border-radius: var(--r); padding: 16px 18px; }
 .add-entry label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 700; color: var(--muted); }
 .add-entry strong { width: 100%; font-family: var(--display); font-size: 18px; }
@@ -307,3 +310,6 @@ legend { padding: 0; margin-bottom: 12px; font-size: 19px; font-weight: 650; let
 /* why the booklet holds the answers back, and the way to fix it */
 .booklet-check ul { margin: .4rem 0 .8rem; padding-left: 1.2rem; }
 .booklet-check li { margin: .2rem 0; }
+
+/* empty counter: one quiet figure (hairline, MIT) instead of an icon; static under reduced motion */
+.empty-figure { width: min(240px, 70%); margin: 0 auto 6px; --hairline-plate: var(--surface); --hairline-hi: var(--orange); --hairline-edge: var(--ink); --hairline-mid: var(--muted); --hairline-lo: var(--line-2); }

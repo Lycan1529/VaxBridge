@@ -93,7 +93,7 @@ export function App() {
           onCanton={c => setSettings(s => ({ ...s, canton: c }))} onReviewer={r => setSettings(s => ({ ...s, reviewer: r }))} onUseInCounter={useInCounter} />}
         {tab === 'explainer' && <Explainer key={lang} uiLang={lang} results={results} settings={settings} />}
       </div></main>
-      <footer className="foot no-print">{u.prototypeNote} · {u.footer}</footer>
+      <footer className="foot no-print">{u.prototypeNote} {u.footer}</footer>
     </div>
   </div>;
 }

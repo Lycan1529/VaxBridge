@@ -150,6 +150,16 @@ Follows Codex's independent review (PR #4) and the team lead's P0 instruction. O
 | Privacy | Memory only; "New patient" wipes; no storage, network, analytics, CDN; OCR data not cached | Privacy source scan; e2e: 0 requests, empty storage and IndexedDB |
 | Live jury test: change one fact / switch language | Changed cards and rows are highlighted; language switch marks nothing | App test "highlights exactly what changed" |
 
+## UI polish (05.12.2026)
+Checked against two public design checklists: unslop by Damir Sokolovsky (CC BY 4.0, https://github.com/heydamir/unslop) and Hallmark (MIT, https://github.com/nutlope/hallmark). Only small, targeted fixes:
+- Sentence case instead of tracked capitals: the table heads, field labels and the "Prototype" badge.
+- Booklet rows: "Confirm" is the one primary action and "Correct" the secondary. "Does not count", "Can't read" and "Delete" are quiet text actions.
+- Status tags are quiet outlines. Colour is kept only for those that need attention.
+- No coloured glow under the scan button. "Booklet available: yes" is no longer red, which is kept for pregnancy and immunodeficiency.
+- Template middle dots removed from copy. The footer no longer says "nothing leaves the device", which stopped being true once photos go to Claude.
+- The empty counter shows one quiet figure, `Query` from hairline (MIT, https://github.com/lucasmarkes/hairline, pinned at 0.5.1, no dependencies), instead of an icon.
+- Astryx (Meta's design system) was reviewed but not adopted: replacing the components the day before the demo is too large a change.
+
 ## Booklet → counter check (B1, Meier Laura, born 14.03.1992, ZH, age 34)
 Expected counter answers when every row is confirmed with a stamp:
 - Pages 3–4 only (MMR 1993/1997, FSME-Immun 03.04.2015, 08.05.2015, 19.01.2016):

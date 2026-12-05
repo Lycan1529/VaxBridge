@@ -247,11 +247,11 @@ function EntryRow({ e, all, lang, reviewer, onNeedReviewer, onConfirm, onReject,
         <button type="button" disabled={!validEdit} onClick={signed(() => { onCorrect({ date, product: product.trim(), verified: verified || undefined }); setEditing(false); })}>{u.save}</button>
         <button type="button" onClick={() => { setDate(e.date); setProduct(e.product); setVerified(e.verified ?? ''); setEditing(false); }}>{u.cancel}</button>
       </> : <>
-        {pending && e.legible !== false && <button type="button" onClick={signed(onConfirm)}>{u.confirm}</button>}
+        {pending && e.legible !== false && <button type="button" className="act-main" onClick={signed(onConfirm)}>{u.confirm}</button>}
         <button type="button" onClick={signed(() => setEditing(true))}>{u.correct}</button>
-        {e.review !== 'rejected' && <button type="button" onClick={signed(() => onReject())}>{u.doesNotCount}</button>}
-        {e.review !== 'rejected' && e.legible !== false && <button type="button" onClick={signed(() => onReject(false))}>{u.cantRead}</button>}
-        {e.origin !== 'reader' && <button type="button" onClick={onRemove}>{u.delete}</button>}
+        {e.review !== 'rejected' && <button type="button" className="act-quiet" onClick={signed(() => onReject())}>{u.doesNotCount}</button>}
+        {e.review !== 'rejected' && e.legible !== false && <button type="button" className="act-quiet" onClick={signed(() => onReject(false))}>{u.cantRead}</button>}
+        {e.origin !== 'reader' && <button type="button" className="act-quiet" onClick={onRemove}>{u.delete}</button>}
       </>}
     </td>
   </tr>;

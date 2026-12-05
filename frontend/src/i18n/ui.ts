@@ -5,7 +5,7 @@
 import type { Lang, Verdict } from '../integration/types';
 
 const de = {
-  moreNotes: 'Hinweise ({n})', approvedBy: 'Für Prototyp-Tests freigegeben von {org} · {date}', ruleSet: 'Regelwerk',
+  moreNotes: 'Hinweise ({n})', approvedBy: 'Für Prototyp-Tests freigegeben von {org} am {date}', ruleSet: 'Regelwerk',
   needAge: 'Alter eingeben (oder vollständiges Geburtsdatum im Impfausweis), dann erscheint die Auskunft.',
   ageConflictShort: 'Alter und Geburtsdatum widersprechen sich – bitte links klären.',
   prototypeBadge: 'Prototyp', prototypeNote: 'Regeln für Prototyp-Tests freigegeben von GSK (05.12.2026). Nicht für die Patientenversorgung.',
@@ -29,7 +29,7 @@ const de = {
   originalQuote: 'Originalzitat (Quelldokument)',
   // booklet
   bookletStart: 'Impfausweis', demoBooklet: 'Beispiel-Impfausweis (fiktiv)', emptyBooklet: 'Leer – manuell erfassen',
-  secondAgree: 'Abgleich gleich', secondDiffers: 'Abgleich liest', secondMissing: 'Im Abgleich nicht gefunden', secondExtraTitle: 'Nur im Abgleich gelesen ({n})', secondExtraHint: 'Nicht übernommen. Steht die Zeile im Ausweis, unten von Hand erfassen.', scanBooklet: 'Impfausweis fotografieren', scanAnother: 'Nächste Seite fotografieren', scanHint: 'Kamera öffnet sich · wird sofort auf dem Gerät gelesen', birthDate: 'Geburtsdatum', photo: 'Foto des Impfausweises', photoHintAi: 'Das Foto wird auf diesem Gerät gelesen und zum Abgleich an einen KI-Dienst (Anthropic) übermittelt – für diesen Prototyp von GSK erlaubt. Die App speichert es nicht. Jede erkannte Zeile gilt als unsicher, bis sie bestätigt oder korrigiert ist.', photoHint: 'Das Foto wird nur auf diesem Gerät gelesen und nicht gespeichert. Jede erkannte Zeile gilt als unsicher und ohne Stempel, bis sie bestätigt oder korrigiert ist.',
+  secondAgree: 'Abgleich gleich', secondDiffers: 'Abgleich liest', secondMissing: 'Im Abgleich nicht gefunden', secondExtraTitle: 'Nur im Abgleich gelesen ({n})', secondExtraHint: 'Nicht übernommen. Steht die Zeile im Ausweis, unten von Hand erfassen.', scanBooklet: 'Impfausweis fotografieren', scanAnother: 'Nächste Seite fotografieren', scanHint: 'Die Kamera öffnet sich, jede Seite wird sofort gelesen', birthDate: 'Geburtsdatum', photo: 'Foto des Impfausweises', photoHintAi: 'Das Foto wird auf diesem Gerät gelesen und zum Abgleich an einen KI-Dienst (Anthropic) übermittelt – für diesen Prototyp von GSK erlaubt. Die App speichert es nicht. Jede erkannte Zeile gilt als unsicher, bis sie bestätigt oder korrigiert ist.', photoHint: 'Das Foto wird nur auf diesem Gerät gelesen und nicht gespeichert. Jede erkannte Zeile gilt als unsicher und ohne Stempel, bis sie bestätigt oder korrigiert ist.',
   readPhoto: 'Foto lesen (auf dem Gerät)', readingPhoto: 'Foto wird gelesen …', photoRead: '{n} Zeile(n) erkannt – bitte jede prüfen.', crossCheckFailed: 'Abgleich hat diesmal nicht geantwortet ({code}): nur die Lesung auf dem Gerät ist da – Zeilen genau prüfen oder Seite nochmals fotografieren.', photoFailed: 'Texterkennung hier nicht verfügbar (z. B. Datei direkt geöffnet). App über «npm run preview» starten oder Einträge von Hand erfassen.', flagPhoto: 'Aus Foto gelesen', flagNoDate: 'Kein Datum',
   photoRemove: 'Foto entfernen', entries: 'Erkannte Einträge', entryDate: 'Datum', entryProduct: 'Impfstoff (wie im Ausweis)', entryRaw: 'Originaltext', entryPage: 'Seite im Ausweis', entryVerified: 'Bestätigung', entryState: 'Status', entryActions: 'Prüfung',
   confirm: 'Bestätigen', correct: 'Korrigieren', cantRead: 'Nicht lesbar', save: 'Übernehmen', cancel: 'Abbrechen', delete: 'Löschen',
@@ -82,13 +82,13 @@ const de = {
   v1Status: { unknown: 'Unbekannt', contradictory: 'Widersprüchlich' },
   explainerNoDecision: 'Noch keine Impfentscheidung: Dieses Blatt enthält nur Informationen zu den Krankheiten, keine Empfehlung.',
   explainerTopics: 'Informationen zu',
-  footer: 'Prototyp · fiktive Daten · nichts wird gespeichert, nichts verlässt das Gerät · Entscheid liegt bei der Apothekerin / dem Apotheker',
+  footer: 'Prototyp mit fiktiven Daten. Nichts wird gespeichert. Den Entscheid trifft die Apothekerin oder der Apotheker.',
 };
 
 type UI = typeof de;
 
 const fr: UI = {
-  moreNotes: 'Remarques ({n})', approvedBy: 'Validé pour les tests du prototype par {org} · {date}', ruleSet: 'Règles',
+  moreNotes: 'Remarques ({n})', approvedBy: 'Validé pour les tests du prototype par {org} le {date}', ruleSet: 'Règles',
   needAge: 'Saisir l’âge (ou la date de naissance complète du carnet) pour obtenir la réponse.',
   ageConflictShort: 'L’âge et la date de naissance se contredisent – à clarifier à gauche.',
   prototypeBadge: 'Prototype', prototypeNote: 'Règles validées par GSK pour les tests du prototype (05.12.2026). Pas pour les soins aux patients.',
@@ -111,7 +111,7 @@ const fr: UI = {
   engineError: 'Aucune réponse sûre possible. Vérifier les données ou consulter un·e spécialiste.',
   originalQuote: 'Citation originale (document source)',
   bookletStart: 'Carnet de vaccination', demoBooklet: 'Carnet d’exemple (fictif)', emptyBooklet: 'Vide – saisie manuelle',
-  secondAgree: 'Comparaison identique', secondDiffers: 'La comparaison lit', secondMissing: 'Absente de la comparaison', secondExtraTitle: 'Lues seulement par la comparaison ({n})', secondExtraHint: 'Non reprises. Si la ligne figure dans le carnet, la saisir ci-dessous à la main.', scanBooklet: 'Photographier le carnet', scanAnother: 'Photographier la page suivante', scanHint: 'L’appareil photo s’ouvre · lecture immédiate sur l’appareil', birthDate: 'Date de naissance', photo: 'Photo du carnet', photoHintAi: 'La photo est lue sur cet appareil et transmise pour comparaison à un service d’IA (Anthropic) – autorisé par GSK pour ce prototype. L’app ne l’enregistre pas. Chaque ligne reconnue reste incertaine jusqu’à confirmation ou correction.', photoHint: 'La photo est lue uniquement sur cet appareil et n’est pas enregistrée. Chaque ligne reconnue est considérée comme incertaine et sans timbre jusqu’à confirmation ou correction.',
+  secondAgree: 'Comparaison identique', secondDiffers: 'La comparaison lit', secondMissing: 'Absente de la comparaison', secondExtraTitle: 'Lues seulement par la comparaison ({n})', secondExtraHint: 'Non reprises. Si la ligne figure dans le carnet, la saisir ci-dessous à la main.', scanBooklet: 'Photographier le carnet', scanAnother: 'Photographier la page suivante', scanHint: 'L’appareil photo s’ouvre, chaque page est lue tout de suite', birthDate: 'Date de naissance', photo: 'Photo du carnet', photoHintAi: 'La photo est lue sur cet appareil et transmise pour comparaison à un service d’IA (Anthropic) – autorisé par GSK pour ce prototype. L’app ne l’enregistre pas. Chaque ligne reconnue reste incertaine jusqu’à confirmation ou correction.', photoHint: 'La photo est lue uniquement sur cet appareil et n’est pas enregistrée. Chaque ligne reconnue est considérée comme incertaine et sans timbre jusqu’à confirmation ou correction.',
   readPhoto: 'Lire la photo (sur l’appareil)', readingPhoto: 'Lecture de la photo …', photoRead: '{n} ligne(s) reconnue(s) – vérifier chacune.', crossCheckFailed: 'Le contrôle croisé n’a pas répondu cette fois ({code}) : seule la lecture sur l’appareil est là – vérifier les lignes ou reprendre la page.', photoFailed: 'Reconnaissance de texte indisponible ici (p. ex. fichier ouvert directement). Lancer l’app avec « npm run preview » ou saisir les entrées à la main.', flagPhoto: 'Lu sur la photo', flagNoDate: 'Pas de date',
   photoRemove: 'Retirer la photo', entries: 'Entrées reconnues', entryDate: 'Date', entryProduct: 'Vaccin (comme dans le carnet)', entryRaw: 'Texte original', entryPage: 'Page du carnet', entryVerified: 'Confirmation', entryState: 'Statut', entryActions: 'Vérification',
   confirm: 'Confirmer', correct: 'Corriger', cantRead: 'Illisible', save: 'Appliquer', cancel: 'Annuler', delete: 'Supprimer',
@@ -163,11 +163,11 @@ const fr: UI = {
   v1Status: { unknown: 'Inconnu', contradictory: 'Contradictoire' },
   explainerNoDecision: 'Pas encore de décision vaccinale : cette fiche contient seulement des informations sur les maladies, aucune recommandation.',
   explainerTopics: 'Informations sur',
-  footer: 'Prototype · données fictives · rien n’est enregistré, rien ne quitte l’appareil · la décision revient au/à la pharmacien·ne',
+  footer: 'Prototype avec des données fictives. Rien n’est enregistré. La décision revient au pharmacien ou à la pharmacienne.',
 };
 
 const en: UI = {
-  moreNotes: 'Notes ({n})', approvedBy: 'Approved for prototype testing by {org} · {date}', ruleSet: 'Rule set',
+  moreNotes: 'Notes ({n})', approvedBy: 'Approved for prototype testing by {org} on {date}', ruleSet: 'Rule set',
   needAge: 'Enter the age (or a full birth date from the booklet) to see the answer.',
   ageConflictShort: 'Age and birth date contradict each other – please resolve on the left.',
   prototypeBadge: 'Prototype', prototypeNote: 'Rules approved by GSK for prototype testing (05.12.2026). Not for patient care.',
@@ -190,7 +190,7 @@ const en: UI = {
   engineError: 'No safe answer possible. Check the inputs or ask a specialist.',
   originalQuote: 'Original quote (source document)',
   bookletStart: 'Vaccination booklet', demoBooklet: 'Demo booklet (fictional)', emptyBooklet: 'Empty – enter manually',
-  secondAgree: 'Cross-check: same', secondDiffers: 'Cross-check reads', secondMissing: 'Not found in cross-check', secondExtraTitle: 'Read only by the cross-check ({n})', secondExtraHint: 'Not added. If the line is in the booklet, enter it by hand below.', scanBooklet: 'Photograph the booklet', scanAnother: 'Photograph the next page', scanHint: 'Opens the camera · read on this device straight away', birthDate: 'Date of birth', photo: 'Booklet photo', photoHintAi: 'The photo is read on this device and sent to an AI service (Anthropic) for a cross-check – allowed by GSK for this prototype. The app does not store it. Every recognised line counts as uncertain until it is confirmed or corrected.', photoHint: 'The photo is read only on this device and is not stored. Every recognised line counts as uncertain and unstamped until it is confirmed or corrected.',
+  secondAgree: 'Cross-check: same', secondDiffers: 'Cross-check reads', secondMissing: 'Not found in cross-check', secondExtraTitle: 'Read only by the cross-check ({n})', secondExtraHint: 'Not added. If the line is in the booklet, enter it by hand below.', scanBooklet: 'Photograph the booklet', scanAnother: 'Photograph the next page', scanHint: 'Opens the camera; each page is read straight away', birthDate: 'Date of birth', photo: 'Booklet photo', photoHintAi: 'The photo is read on this device and sent to an AI service (Anthropic) for a cross-check – allowed by GSK for this prototype. The app does not store it. Every recognised line counts as uncertain until it is confirmed or corrected.', photoHint: 'The photo is read only on this device and is not stored. Every recognised line counts as uncertain and unstamped until it is confirmed or corrected.',
   readPhoto: 'Read photo (on device)', readingPhoto: 'Reading photo …', photoRead: '{n} line(s) recognised – check each one.', crossCheckFailed: 'The cross-check did not answer this time ({code}): only the on-device reading is shown – check the rows closely or photograph the page again.', photoFailed: 'Text recognition not available here (e.g. file opened directly). Start the app with “npm run preview” or enter the entries by hand.', flagPhoto: 'Read from photo', flagNoDate: 'No date',
   photoRemove: 'Remove photo', entries: 'Entries recognised', entryDate: 'Date', entryProduct: 'Vaccine (as written)', entryRaw: 'Original text', entryPage: 'Booklet page', entryVerified: 'Confirmation', entryState: 'Status', entryActions: 'Review',
   confirm: 'Confirm', correct: 'Correct', cantRead: 'Can’t read', save: 'Apply', cancel: 'Cancel', delete: 'Delete',
@@ -242,11 +242,11 @@ const en: UI = {
   v1Status: { unknown: 'Unknown', contradictory: 'Contradictory' },
   explainerNoDecision: 'No vaccination decision yet: this sheet only contains information about the diseases, no recommendation.',
   explainerTopics: 'Information on',
-  footer: 'Prototype · fictional data · nothing is stored, nothing leaves the device · the pharmacist decides',
+  footer: 'Prototype with fictional data. Nothing is stored. The pharmacist decides.',
 };
 
 const it: UI = {
-  moreNotes: 'Note ({n})', approvedBy: 'Approvato per i test del prototipo da {org} · {date}', ruleSet: 'Regole',
+  moreNotes: 'Note ({n})', approvedBy: 'Approvato per i test del prototipo da {org} il {date}', ruleSet: 'Regole',
   needAge: 'Inserire l’età (o la data di nascita completa dal libretto) per vedere la risposta.',
   ageConflictShort: 'Età e data di nascita si contraddicono – chiarire a sinistra.',
   prototypeBadge: 'Prototipo', prototypeNote: 'Regole approvate da GSK per i test del prototipo (05.12.2026). Non per la cura dei pazienti.',
@@ -269,7 +269,7 @@ const it: UI = {
   engineError: 'Nessuna risposta sicura possibile. Verificare i dati o consultare uno specialista.',
   originalQuote: 'Citazione originale (documento fonte)',
   bookletStart: 'Libretto delle vaccinazioni', demoBooklet: 'Libretto di esempio (fittizio)', emptyBooklet: 'Vuoto – inserimento manuale',
-  secondAgree: 'Confronto: uguale', secondDiffers: 'Il confronto legge', secondMissing: 'Non trovata nel confronto', secondExtraTitle: 'Lette solo dal confronto ({n})', secondExtraHint: 'Non riprese. Se la riga è nel libretto, inserirla a mano qui sotto.', scanBooklet: 'Fotografare il libretto', scanAnother: 'Fotografare la pagina successiva', scanHint: 'Si apre la fotocamera · lettura immediata sul dispositivo', birthDate: 'Data di nascita', photo: 'Foto del libretto', photoHintAi: 'La foto viene letta su questo dispositivo e inviata per un confronto a un servizio di IA (Anthropic) – autorizzato da GSK per questo prototipo. L’app non la salva. Ogni riga riconosciuta resta incerta finché non è confermata o corretta.', photoHint: 'La foto viene letta solo su questo dispositivo e non viene salvata. Ogni riga riconosciuta è considerata incerta e senza timbro finché non è confermata o corretta.',
+  secondAgree: 'Confronto: uguale', secondDiffers: 'Il confronto legge', secondMissing: 'Non trovata nel confronto', secondExtraTitle: 'Lette solo dal confronto ({n})', secondExtraHint: 'Non riprese. Se la riga è nel libretto, inserirla a mano qui sotto.', scanBooklet: 'Fotografare il libretto', scanAnother: 'Fotografare la pagina successiva', scanHint: 'Si apre la fotocamera, ogni pagina viene letta subito', birthDate: 'Data di nascita', photo: 'Foto del libretto', photoHintAi: 'La foto viene letta su questo dispositivo e inviata per un confronto a un servizio di IA (Anthropic) – autorizzato da GSK per questo prototipo. L’app non la salva. Ogni riga riconosciuta resta incerta finché non è confermata o corretta.', photoHint: 'La foto viene letta solo su questo dispositivo e non viene salvata. Ogni riga riconosciuta è considerata incerta e senza timbro finché non è confermata o corretta.',
   readPhoto: 'Leggi la foto (sul dispositivo)', readingPhoto: 'Lettura della foto …', photoRead: '{n} riga/righe riconosciute – verificare ciascuna.', crossCheckFailed: 'Il controllo incrociato non ha risposto questa volta ({code}): c’è solo la lettura sul dispositivo – verificare le righe o fotografare di nuovo la pagina.', photoFailed: 'Riconoscimento del testo non disponibile qui (p. es. file aperto direttamente). Avviare l’app con «npm run preview» o inserire le voci a mano.', flagPhoto: 'Letto dalla foto', flagNoDate: 'Nessuna data',
   photoRemove: 'Rimuovi la foto', entries: 'Voci riconosciute', entryDate: 'Data', entryProduct: 'Vaccino (come nel libretto)', entryRaw: 'Testo originale', entryPage: 'Pagina del libretto', entryVerified: 'Conferma', entryState: 'Stato', entryActions: 'Verifica',
   confirm: 'Conferma', correct: 'Correggi', cantRead: 'Illeggibile', save: 'Applica', cancel: 'Annulla', delete: 'Elimina',
@@ -321,7 +321,7 @@ const it: UI = {
   v1Status: { unknown: 'Sconosciuto', contradictory: 'Contraddittorio' },
   explainerNoDecision: 'Ancora nessuna decisione vaccinale: questo foglio contiene solo informazioni sulle malattie, nessuna raccomandazione.',
   explainerTopics: 'Informazioni su',
-  footer: 'Prototipo · dati fittizi · nulla viene salvato, nulla lascia il dispositivo · decide la farmacista / il farmacista',
+  footer: 'Prototipo con dati fittizi. Nulla viene salvato. Decide la farmacista o il farmacista.',
 };
 
 export const UI_TEXT: Record<Lang, UI> = { de, fr, en, it };

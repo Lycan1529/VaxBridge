@@ -35,7 +35,7 @@ describe('counter assistant (prototype: rules approved for prototype testing by 
     recordAll();
     expect(verdicts()).toEqual(['GIVE_SELFPAY', 'NOT_RECOMMENDED']);
     expect(layersOf('influenza')).toEqual(['recommended=optional', 'covered=no', 'canton=allowed', 'doctor=no']);
-    expect(within(card('influenza')).getByText(/Für Prototyp-Tests freigegeben von GSK · 05\.12\.2026/)).toBeInTheDocument();
+    expect(within(card('influenza')).getByText(/Für Prototyp-Tests freigegeben von GSK am 05\.12\.2026/)).toBeInTheDocument();
     expect(within(card('influenza')).getAllByRole('group').length + card('influenza').querySelectorAll('.cite').length).toBeGreaterThan(0);
     expect(screen.getByText('6/6')).toBeInTheDocument();
   });
