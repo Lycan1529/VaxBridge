@@ -63,7 +63,7 @@ export function App() {
         {tabs.map(x => <button key={x.id} type="button" role="tab" aria-selected={tab === x.id} id={`tab-${x.id}`}
           aria-controls={`panel-${x.id}`} onClick={() => setTab(x.id)}>{x.label}</button>)}
       </div>
-      <span className="timer" title={u.timer}>⏱ {Math.max(0, Math.floor((now - patient.started) / 1000))} s</span>
+      <Timer seconds={Math.max(0, Math.floor((now - patient.started) / 1000))} label={u.timer} target={u.timerTarget} />
     </nav>
     <main><div id={`panel-${tab}`} role="tabpanel" aria-labelledby={`tab-${tab}`}>
       {tab === 'counter' && <Counter lang={lang} patient={patient} settings={settings} results={results} onChange={setPatient} onSettings={setSettings} />}
@@ -73,4 +73,13 @@ export function App() {
     </div></main>
     <footer className="foot no-print">{u.footer}</footer>
   </div>;
+}
+
+/** Time since "New person" against the 30-second goal: green within, amber after. */
+function Timer({ seconds, label, target }: { seconds: number; label: string; target: string }) {
+  const over = seconds > 30;
+  return <span className={`timer ${over ? 'over' : ''}`} title={label} aria-label={`${label}: ${seconds} s (${target})`}>
+    <span className="timer-ring" aria-hidden="true" style={{ ['--p' as string]: `${Math.min(seconds, 30) / 30 * 360}deg` }} />
+    <span className="timer-num">{seconds} s</span><span className="timer-target">{target}</span>
+  </span>;
 }

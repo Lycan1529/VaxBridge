@@ -5,6 +5,9 @@
 import type { Lang, Verdict } from '../integration/types';
 
 const de = {
+  bookletShort: 'Impfausweis', riskShort: 'Risikofaktoren', recorded: 'Erfasst', stepDone: 'erfasst', stepOpen: 'offen', resultsTitle: 'Ergebnis',
+  ageFromBirth: 'aus Geburtsdatum {date}', ageConflict: 'Das getippte Alter ({typed}) passt nicht zum Geburtsdatum (Alter {age}). Das Alter bleibt unbekannt, bis es geklärt ist.', ageUseBirth: 'Geburtsdatum verwenden',
+  timerTarget: 'Ziel 30 s', checksSummary: '{n} Prüfungen · {unknown} × Unbekannt – Details',
   quickLabel: 'Schnelleingabe', quickPlaceholder: 'z. B. 55, Grippe + Zoster, NE', quickApply: 'Übernehmen', quickRecognised: 'Erkannt', quickUnknown: 'nicht erkannt: {words}', changed: 'Geändert',
   appName: 'Impf-Kompass', tagline: 'Gesicherte Impfauskunft für die Apotheke',
   canton: 'Kanton', date: 'Datum', language: 'Sprache', newPatient: 'Neue Person',
@@ -78,6 +81,9 @@ const de = {
 type UI = typeof de;
 
 const fr: UI = {
+  bookletShort: 'Carnet', riskShort: 'Facteurs de risque', recorded: 'Saisi', stepDone: 'saisi', stepOpen: 'ouvert', resultsTitle: 'Résultat',
+  ageFromBirth: 'selon la date de naissance {date}', ageConflict: 'L’âge saisi ({typed}) ne correspond pas à la date de naissance (âge {age}). L’âge reste inconnu jusqu’à clarification.', ageUseBirth: 'Utiliser la date de naissance',
+  timerTarget: 'Objectif 30 s', checksSummary: '{n} contrôles · {unknown} × inconnu – détails',
   quickLabel: 'Saisie rapide', quickPlaceholder: 'p. ex. 55 ans, grippe et zona, VD', quickApply: 'Appliquer', quickRecognised: 'Reconnu', quickUnknown: 'non reconnu : {words}', changed: 'Modifié',
   appName: 'Impf-Kompass', tagline: 'Information vaccinale fiable pour la pharmacie',
   canton: 'Canton', date: 'Date', language: 'Langue', newPatient: 'Nouvelle personne',
@@ -147,6 +153,9 @@ const fr: UI = {
 };
 
 const en: UI = {
+  bookletShort: 'Booklet', riskShort: 'Risk factors', recorded: 'Recorded', stepDone: 'recorded', stepOpen: 'open', resultsTitle: 'Result',
+  ageFromBirth: 'from birth date {date}', ageConflict: 'The typed age ({typed}) does not match the birth date (age {age}). Age stays unknown until this is resolved.', ageUseBirth: 'Use birth date',
+  timerTarget: 'Target 30 s', checksSummary: '{n} checks · {unknown} × unknown – details',
   quickLabel: 'Quick entry', quickPlaceholder: 'e.g. 70, flu + shingles, ZH', quickApply: 'Apply', quickRecognised: 'Recognised', quickUnknown: 'not recognised: {words}', changed: 'Changed',
   appName: 'Impf-Kompass', tagline: 'Trusted vaccine answers for the pharmacy counter',
   canton: 'Canton', date: 'Date', language: 'Language', newPatient: 'New patient',
@@ -216,6 +225,9 @@ const en: UI = {
 };
 
 const it: UI = {
+  bookletShort: 'Libretto', riskShort: 'Fattori di rischio', recorded: 'Registrato', stepDone: 'registrato', stepOpen: 'aperto', resultsTitle: 'Risultato',
+  ageFromBirth: 'dalla data di nascita {date}', ageConflict: 'L’età digitata ({typed}) non corrisponde alla data di nascita (età {age}). L’età resta sconosciuta finché non è chiarita.', ageUseBirth: 'Usa la data di nascita',
+  timerTarget: 'Obiettivo 30 s', checksSummary: '{n} controlli · {unknown} × sconosciuto – dettagli',
   quickLabel: 'Inserimento rapido', quickPlaceholder: 'p. es. 70 anni, influenza e zoster, TI', quickApply: 'Applica', quickRecognised: 'Riconosciuto', quickUnknown: 'non riconosciuto: {words}', changed: 'Modificato',
   appName: 'Impf-Kompass', tagline: 'Informazioni vaccinali affidabili per la farmacia',
   canton: 'Cantone', date: 'Data', language: 'Lingua', newPatient: 'Nuova persona',

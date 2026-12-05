@@ -155,6 +155,26 @@ describe('handed-over history stays in step with the booklet (RT11)', () => {
   });
 });
 
+describe('age and birth date', () => {
+  it('a typed age that disagrees with the booklet birth date is flagged and age stays open until resolved (RT04)', () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('tab', { name: 'Impfausweis' }));
+    fireEvent.change(screen.getByRole('combobox', { name: 'Impfausweis' }), { target: { value: 'B1' } });
+    fireEvent.change(screen.getByLabelText('Prüfende Person (Kürzel)'), { target: { value: 'AB' } });
+    for (const row of Array.from(document.querySelectorAll<HTMLElement>('table.entries tbody tr'))) fireEvent.click(within(row).getByRole('button', { name: 'Zählt nicht' }));
+    fireEvent.click(screen.getByRole('button', { name: /Schalter-Assistenten verwenden/ }));
+    expect(screen.queryByRole('alert')).toBeNull();
+    fireEvent.change(screen.getByLabelText('Schnelleingabe'), { target: { value: '119' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Übernehmen' }));
+    expect(screen.getByRole('alert')).toHaveTextContent(/passt nicht zum Geburtsdatum/);
+    fireEvent.click(screen.getByRole('button', { name: 'Grippe (Influenza)' }));
+    expect(missingOf('influenza')).toContain('Alter (oder vollständiges Geburtsdatum)');
+    fireEvent.click(screen.getByRole('button', { name: 'Geburtsdatum verwenden' }));
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(missingOf('influenza')).not.toContain('Alter (oder vollständiges Geburtsdatum)');
+  });
+});
+
 describe('booklet photo reading', () => {
   it('discards a reading that finishes after "New person"', async () => {
     let finish!: (lines: { text: string; page: number; y: number }[]) => void;

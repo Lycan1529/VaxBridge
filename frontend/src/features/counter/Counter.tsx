@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
-import { CASE_VACCINES, t } from '../../integration/engine';
+import { CASE_VACCINES, swissDate, t } from '../../integration/engine';
 import type { Lang, Tri, VaccineId } from '../../integration/types';
-import { assess, type V1Result } from '../../integration/v1';
+import { ageFromBirthDate, ageInput, assess, type V1Result } from '../../integration/v1';
 import { fill, RISK_FACTORS, UI_TEXT } from '../../i18n/ui';
 import { parseQuick } from './quickInput';
 import { contextInput, type Patient, type Settings } from '../../state';
@@ -39,66 +39,114 @@ export function Counter({ lang, patient, settings, results, onChange, onSettings
     onChange({ ...patient, riskFactors: cur.includes(k) ? cur.filter(x => x !== k) : [...cur, k] });
   };
 
-  return <section aria-labelledby="counter-title" className="pane">
+  const ctx = contextInput(patient, settings);
+  const ageState = ageInput(ctx);
+  const birthAge = ageFromBirthDate(patient.birthDate, settings.date);
+  const ageConflict = ageState.state === 'unknown' && ageState.reason === 'AGE_CONFLICTS_WITH_BIRTH_DATE';
+  // what the pharmacist still has to record; each item jumps to its control
+  const steps: { id: string; label: string; done: boolean }[] = [
+    { id: 'f-age', label: u.age, done: ageState.state === 'known' },
+    { id: 'f-vaccines', label: u.vaccines, done: patient.vaccines.length > 0 },
+    { id: 'f-pregnant', label: u.pregnant, done: patient.pregnant !== undefined },
+    { id: 'f-immuno', label: u.immuno, done: patient.immunodeficient !== undefined },
+    { id: 'f-booklet', label: u.bookletShort, done: patient.hasBooklet !== undefined },
+    { id: 'f-risk', label: u.riskShort, done: patient.riskFactors !== null },
+  ];
+  const doneCount = steps.filter(x => x.done).length;
+  const jump = (id: string) => { const el = document.getElementById(id); el?.scrollIntoView({ block: 'center', behavior: 'smooth' }); el?.querySelector<HTMLElement>('input, button')?.focus({ preventScroll: true }); };
+
+  return <section aria-labelledby="counter-title" className="pane counter">
     <h2 id="counter-title" className="sr-only">{u.tabCounter}</h2>
-    <form className="quick" onSubmit={e => { e.preventDefault(); applyQuick(); }}>
-      <label><span>{u.quickLabel}</span>
-        <input value={quick} onChange={e => setQuick(e.target.value)} placeholder={u.quickPlaceholder} autoComplete="off" />
-      </label>
-      <button type="submit" className="primary" disabled={!parsed || (!parsed.age && !parsed.canton && !parsed.vaccines.length)}>{u.quickApply}</button>
-      {parsed && <p className="quick-preview" aria-live="polite">
-        {u.quickRecognised}: {[parsed.age !== null ? `${u.age} ${parsed.age}` : null, parsed.canton,
-          ...parsed.vaccines.map(v => t(lang, 'vaccine', v)), parsed.pregnant ? u.pregnant : null].filter(Boolean).join(' · ') || '—'}
-        {parsed.unknownWords.length > 0 && <strong className="quick-unknown"> · {fill(u.quickUnknown, { words: parsed.unknownWords.join(', ') })}</strong>}
-      </p>}
-    </form>
-    <div className="input-row">
-      <label className="age">
-        <span>{u.age}</span>
-        <input type="number" inputMode="numeric" min={0} max={120} placeholder="55" autoComplete="off"
-          value={patient.birthDate ? '' : patient.age ?? ''} disabled={!!patient.birthDate}
-          onChange={e => { const v = parseInt(e.target.value, 10); onChange({ ...patient, age: Number.isNaN(v) ? null : v }); }} />
-      </label>
-      <fieldset className="chips">
-        <legend>{u.vaccines}</legend>
-        {CASE_VACCINES.map(v => <button key={v} type="button" className="chip" aria-pressed={patient.vaccines.includes(v)}
-          onClick={() => toggleVaccine(v)}>{t(lang, 'vaccine', v)}</button>)}
-      </fieldset>
-    </div>
+    <div className="workspace">
+      <div className="intake">
+        <div className="row-1">
+          <div className="panel age-panel">
+            <div id="f-age" className={`age-box ${steps[0].done ? 'is-done' : ''}`}>
+              <label className="age">
+                <span>{u.age}</span>
+                <input type="number" inputMode="numeric" min={0} max={120} placeholder="–" autoComplete="off"
+                  value={patient.birthDate ? (birthAge ?? '') : patient.age ?? ''} disabled={!!patient.birthDate}
+                  onChange={e => { const v = parseInt(e.target.value, 10); onChange({ ...patient, age: Number.isNaN(v) ? null : v }); }} />
+              </label>
+              {patient.birthDate && <span className="age-src">{fill(u.ageFromBirth, { date: swissDate(patient.birthDate) })}</span>}
+            </div>
+          </div>
+          <form className="quick panel" onSubmit={e => { e.preventDefault(); applyQuick(); }}>
+            <label><span>{u.quickLabel}</span>
+              <input value={quick} onChange={e => setQuick(e.target.value)} placeholder={u.quickPlaceholder} autoComplete="off" enterKeyHint="done" />
+            </label>
+            <button type="submit" className="primary" disabled={!parsed || (!parsed.age && !parsed.canton && !parsed.vaccines.length)}>{u.quickApply}</button>
+            {parsed && <p className="quick-preview" aria-live="polite">
+              {u.quickRecognised}: {[parsed.age !== null ? `${u.age} ${parsed.age}` : null, parsed.canton,
+                ...parsed.vaccines.map(v => t(lang, 'vaccine', v)), parsed.pregnant ? u.pregnant : null].filter(Boolean).join(' · ') || '—'}
+              {parsed.unknownWords.length > 0 && <strong className="quick-unknown"> · {fill(u.quickUnknown, { words: parsed.unknownWords.join(', ') })}</strong>}
+            </p>}
+          </form>
+        </div>
+        <fieldset id="f-vaccines" className="panel tiles">
+          <legend>{u.vaccines}</legend>
+          {CASE_VACCINES.map(v => <button key={v} type="button" className="tile" aria-pressed={patient.vaccines.includes(v)}
+            onClick={() => toggleVaccine(v)}>{t(lang, 'vaccine', v)}</button>)}
+        </fieldset>
+        {ageConflict && <div className="alert" role="alert">
+          {fill(u.ageConflict, { typed: String(patient.age), age: String(birthAge) })}{' '}
+          <button type="button" className="primary small" onClick={() => onChange({ ...patient, age: null })}>{u.ageUseBirth}</button>
+        </div>}
 
-    <fieldset className="safety">
-      <legend>{u.safety}</legend>
-      <TriToggle label={u.pregnant} value={patient.pregnant} lang={lang} onChange={v => onChange({ ...patient, pregnant: v })} />
-      <TriToggle label={u.immuno} value={patient.immunodeficient} lang={lang} onChange={v => onChange({ ...patient, immunodeficient: v })} />
-      <TriToggle label={u.booklet} value={patient.hasBooklet} lang={lang} onChange={v => onChange({ ...patient, hasBooklet: v })} />
-    </fieldset>
-    <fieldset className="chips risks">
-      <legend>{u.riskFactors}</legend>
-      {RISK_FACTORS.map(k => <button key={k} type="button" className="chip" aria-pressed={!!patient.riskFactors?.includes(k)} onClick={() => toggleRisk(k)}>{u.risk[k]}</button>)}
-      <button type="button" className="chip" aria-pressed={patient.riskFactors !== null && patient.riskFactors.length === 0}
-        onClick={() => onChange({ ...patient, riskFactors: [] })}>{u.riskNone}</button>
-      <button type="button" className="link" onClick={() => onChange({ ...patient, riskFactors: null })}>{u.unknown}</button>
-    </fieldset>
-
-    {patient.history && <div className="banner" role="status">
-      {u.historyLoaded}: <strong>{patient.historyName}</strong>{' '}
-      <button type="button" className="link" onClick={() => onChange({ ...patient, history: null, historyName: null, historyLink: null, birthDate: null })}>{u.remove}</button>
-    </div>}
-
-    {!results && <p className="empty">{u.emptyHint}</p>}
-    {results && <>
-      <p className="gate" role="status">{u.noDecisionYet}</p>
-      <div className="results">
-        {results.map(r => <ResultCard key={r.vaccine} r={r} lang={lang} />)}
+        <fieldset className="panel safety">
+          <legend>{u.safety}</legend>
+          <TriToggle id="f-pregnant" label={u.pregnant} value={patient.pregnant} lang={lang} onChange={v => onChange({ ...patient, pregnant: v })} />
+          <TriToggle id="f-immuno" label={u.immuno} value={patient.immunodeficient} lang={lang} onChange={v => onChange({ ...patient, immunodeficient: v })} />
+          <TriToggle id="f-booklet" label={u.booklet} value={patient.hasBooklet} lang={lang} onChange={v => onChange({ ...patient, hasBooklet: v })} />
+        </fieldset>
+        <fieldset id="f-risk" className="panel chips risks">
+          <legend>{u.riskFactors}</legend>
+          <button type="button" className="chip chip-none" aria-pressed={patient.riskFactors !== null && patient.riskFactors.length === 0}
+            onClick={() => onChange({ ...patient, riskFactors: [] })}>{u.riskNone}</button>
+          {RISK_FACTORS.map(k => <button key={k} type="button" className="chip" aria-pressed={!!patient.riskFactors?.includes(k)} onClick={() => toggleRisk(k)}>{u.risk[k]}</button>)}
+          <button type="button" className="link" onClick={() => onChange({ ...patient, riskFactors: null })}>{u.unknown}</button>
+        </fieldset>
       </div>
-    </>}
+
+      <button type="button" className="to-results primary" aria-hidden="true" tabIndex={-1}
+        onClick={() => document.getElementById('results-anchor')?.scrollIntoView({ behavior: 'smooth' })}>
+        {u.resultsTitle} · {doneCount}/{steps.length} ↓
+      </button>
+      <aside className="summary" id="results-anchor" aria-label={u.resultsTitle}>
+        <div className="progress panel">
+          <div className="progress-head">
+            <strong>{u.recorded}</strong>
+            <span className="progress-count">{doneCount}/{steps.length}</span>
+          </div>
+          <div className="bar" aria-hidden="true"><span style={{ width: `${(doneCount / steps.length) * 100}%` }} /></div>
+          <ul className="steps">
+            {steps.map(x => <li key={x.id}><button type="button" className={`step ${x.done ? 'done' : ''}`} onClick={() => jump(x.id)}>
+              <span className="tick" aria-hidden="true">{x.done ? '✓' : ''}</span>{x.label}<span className="sr-only">{x.done ? ` – ${u.stepDone}` : ` – ${u.stepOpen}`}</span>
+            </button></li>)}
+          </ul>
+        </div>
+
+        {patient.history && <div className="banner" role="status">
+          {u.historyLoaded}: <strong>{patient.historyName}</strong>{' '}
+          <button type="button" className="link" onClick={() => onChange({ ...patient, history: null, historyName: null, historyLink: null, birthDate: null })}>{u.remove}</button>
+        </div>}
+
+        {!results && <div className="empty panel"><span className="empty-ico" aria-hidden="true">💉</span><p>{u.emptyHint}</p></div>}
+        {results && <>
+          <p className="gate" role="status">{u.noDecisionYet}</p>
+          <div className="results">
+            {results.map(r => <ResultCard key={r.vaccine} r={r} lang={lang} />)}
+          </div>
+        </>}
+      </aside>
+    </div>
   </section>;
 }
 
-function TriToggle({ label, value, onChange, lang }: { label: string; value: Tri; onChange: (v: Tri) => void; lang: Lang }) {
+function TriToggle({ id, label, value, onChange, lang }: { id: string; label: string; value: Tri; onChange: (v: Tri) => void; lang: Lang }) {
   const u = UI_TEXT[lang];
   const opts: { v: Tri; text: string }[] = [{ v: true, text: u.yes }, { v: false, text: u.no }, { v: undefined, text: u.unknown }];
-  return <div className="tri" role="radiogroup" aria-label={label}>
+  return <div id={id} className={`tri ${value === undefined ? '' : 'is-done'}`} role="radiogroup" aria-label={label}>
     <span className="tri-label">{label}</span>
     {opts.map(o => <button key={String(o.v)} type="button" role="radio" aria-checked={value === o.v}
       className={`tri-opt tri-${String(o.v)}`} onClick={() => onChange(o.v)}>{o.text}</button>)}
