@@ -74,3 +74,6 @@ frontend/*.tsbuildinfo
 
 # Explicitly authorised public README banner only
 !/docs/assets/vaxbridge-hero-banner.png
+
+# Application screenshots for the GitHub showcase and presentation (team-lead task, 05.12.2026)
+!/docs/screenshots/*.png

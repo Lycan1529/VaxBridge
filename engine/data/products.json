@@ -1,0 +1,61 @@
+{
+  "meta": {
+    "note": "Booklet names -> what they protect against. Matching is case-insensitive on the normalised name (spaces, ®, punctuation removed). Brands are only used to READ booklets; answers always talk about diseases, never brands (neutrality rule). Product details: swissmedicinfo.ch (L02).",
+    "antigens": {
+      "D": "diphtheria (child strength)", "d": "diphtheria (adult strength)", "T": "tetanus",
+      "aP": "pertussis (child strength)", "ap": "pertussis (adult strength)", "IPV": "polio (inactivated)",
+      "Hib": "Haemophilus influenzae type b", "HBV": "hepatitis B", "HAV": "hepatitis A",
+      "TBE": "tick-borne encephalitis (FSME)", "FLU": "influenza", "FLU_HD": "influenza (high-dose)",
+      "COVID": "COVID-19", "HZ_SUB": "shingles (adjuvanted subunit, non-live)", "HZ_LIVE": "shingles (live)",
+      "PCV13": "pneumococcal conjugate 13", "PCV15": "pneumococcal conjugate 15", "PCV20": "pneumococcal conjugate 20", "PCV21": "pneumococcal conjugate 21",
+      "PPV23": "pneumococcal polysaccharide 23 (not a conjugate vaccine)",
+      "MenACWY": "meningococcal A, C, W, Y", "MenB": "meningococcal B",
+      "MMR": "measles, mumps, rubella (live)", "VZV": "varicella (live)", "HPV": "human papillomavirus",
+      "RSV": "respiratory syncytial virus", "CHOL": "cholera (oral, travel)"
+    }
+  },
+  "products": [
+    { "names": ["Boostrix"], "antigens": ["d", "T", "ap"] },
+    { "names": ["Boostrix Polio"], "antigens": ["d", "T", "ap", "IPV"] },
+    { "names": ["Revaxis"], "antigens": ["d", "T", "IPV"] },
+    { "names": ["Td-pur", "Td pur"], "antigens": ["T", "d"] },
+    { "names": ["dT", "Td"], "antigens": ["d", "T"] },
+    { "names": ["dTpa"], "antigens": ["d", "T", "ap"] },
+    { "names": ["dTpa-IPV", "dTpa IPV"], "antigens": ["d", "T", "ap", "IPV"] },
+    { "names": ["dT-IPV"], "antigens": ["d", "T", "IPV"] },
+    { "names": ["Tetanus", "rappel Tetanos", "rappel Tétanos", "Te"], "antigens": ["T"] },
+    { "names": ["DiTePer", "DTP", "DTPa", "DiTe Per"], "antigens": ["D", "T", "aP"] },
+    { "names": ["DiTePer + Polio", "DiTe Per Polio", "DTP-Polio", "DTPa-IPV", "Infanrix DTPa-IPV"], "antigens": ["D", "T", "aP", "IPV"] },
+    { "names": ["DiTe Polio", "DT-Polio"], "antigens": ["D", "T", "IPV"] },
+    { "names": ["Infanrix hexa"], "antigens": ["D", "T", "aP", "IPV", "Hib", "HBV"] },
+    { "names": ["FSME-Immun", "FSME Immun", "FSME-Immun 0,5 ml", "FSME-Immun Junior"], "antigens": ["TBE"], "family": "FSME-Immun" },
+    { "names": ["Encepur", "Encepur N", "Encepur Kinder"], "antigens": ["TBE"], "family": "Encepur" },
+    { "names": ["Vaxigrip", "Vaxigrip Tetra", "Fluarix", "Fluarix Tetra", "Influvac", "Influvac Tetra"], "antigens": ["FLU"] },
+    { "names": ["Efluelda"], "antigens": ["FLU_HD"] },
+    { "names": ["Comirnaty", "Spikevax", "Covid Comirnaty", "Nuvaxovid"], "antigens": ["COVID"] },
+    { "names": ["Shingrix"], "antigens": ["HZ_SUB"] },
+    { "names": ["Zostavax"], "antigens": ["HZ_LIVE"], "live": true },
+    { "names": ["Pneumovax 23", "Pneumovax"], "antigens": ["PPV23"] },
+    { "names": ["Prevenar 13"], "antigens": ["PCV13"] },
+    { "names": ["Vaxneuvance"], "antigens": ["PCV15"] },
+    { "names": ["Prevenar 20", "Apexxnar"], "antigens": ["PCV20"] },
+    { "names": ["Capvaxive"], "antigens": ["PCV21"] },
+    { "names": ["Menveo", "Mencevax ACWY", "Mencevax", "Nimenrix", "MenQuadfi"], "antigens": ["MenACWY"] },
+    { "names": ["Bexsero", "Trumenba"], "antigens": ["MenB"] },
+    { "names": ["Engerix-B", "Engerix-B 20", "Engerix B"], "antigens": ["HBV"] },
+    { "names": ["Twinrix", "Twinrix 720/20"], "antigens": ["HAV", "HBV"] },
+    { "names": ["Havrix"], "antigens": ["HAV"] },
+    { "names": ["Priorix", "MMR", "M-M-RVaxPro", "ROR"], "antigens": ["MMR"], "live": true },
+    { "names": ["Priorix-Tetra", "MMRV"], "antigens": ["MMR", "VZV"], "live": true },
+    { "names": ["Gardasil 9", "Gardasil"], "antigens": ["HPV"] },
+    { "names": ["Arexvy", "Abrysvo", "mResvia"], "antigens": ["RSV"] },
+    { "names": ["Dukoral"], "antigens": ["CHOL"], "travel": true }
+  ],
+  "antigenToCaseVaccine": {
+    "T": "dtp", "d": "dtp", "D": "dtp", "aP": "dtp", "ap": "dtp", "IPV": "dtp",
+    "TBE": "tbe", "FLU": "influenza", "FLU_HD": "influenza", "COVID": "covid19",
+    "HZ_SUB": "zoster", "HZ_LIVE": "zoster",
+    "PCV13": "pneumo", "PCV15": "pneumo", "PCV20": "pneumo", "PCV21": "pneumo", "PPV23": "pneumo",
+    "MenACWY": "meningo", "MenB": "meningo", "RSV": "rsv"
+  }
+}
