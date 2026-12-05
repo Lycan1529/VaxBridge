@@ -30,6 +30,12 @@ describe('patient information mapping to v1 PatientContext', () => {
     expect(buildContext({ ...base, age: 55 }).age_years).toEqual({ state: 'known', value: 55 });
   });
 
+  it('a typed age that disagrees with the birth date makes the age unknown; neither value wins (RT04)', () => {
+    expect(buildContext({ ...base, age: 70, birthDate: '1990-01-01' }).age_years).toEqual({ state: 'unknown', reason: 'AGE_CONFLICTS_WITH_BIRTH_DATE' });
+    expect(buildContext({ ...base, age: 36, birthDate: '1990-01-01' }).age_years).toEqual({ state: 'known', value: 36 });
+    expect(buildContext({ ...base, age: 200 }).age_years).toEqual({ state: 'unknown', reason: 'AGE_INVALID' });
+  });
+
   it('records risk factors only when immunodeficiency is answered and the list was taken', () => {
     expect(buildContext({ ...base, riskFactors: [] }).risk_factors.state).toBe('unknown');
     expect(buildContext({ ...base, riskFactors: [], immunodeficient: false }).risk_factors).toEqual({ state: 'known', value: [] });

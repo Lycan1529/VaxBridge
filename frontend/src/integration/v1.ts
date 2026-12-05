@@ -75,11 +75,21 @@ export function toEvents(e: ReviewEntry): V1Event[] {
   return cats.map(c => ({ ...base, event_id: `entry-${e.id}-${c}`, vaccine_category: known(c), administered_on, product_name }));
 }
 
-export function buildContext(i: ContextInput): V1Context {
+/**
+ * Age as v1 sees it. A full birth date gives the age; a typed age is used only without a birth date.
+ * If both are given and disagree, the age is unknown: neither value silently wins (RT04).
+ */
+export function ageInput(i: Pick<ContextInput, 'age' | 'birthDate' | 'date'>): Uncertain<number> {
+  const typed = i.age === null ? null : Number.isInteger(i.age) && i.age >= 0 && i.age <= 130 ? i.age : NaN;
+  if (Number.isNaN(typed)) return unknown<number>('AGE_INVALID');
   const fromBirth = ageFromBirthDate(i.birthDate, i.date);
-  const age_years = fromBirth !== null ? known(fromBirth)
-    : i.birthDate ? unknown<number>('BIRTH_DATE_INCOMPLETE_OR_AFTER_ASSESSMENT')
-    : i.age !== null && Number.isInteger(i.age) && i.age >= 0 && i.age <= 130 ? known(i.age) : unknown<number>('NOT_ENTERED');
+  if (i.birthDate && fromBirth === null) return unknown<number>('BIRTH_DATE_INCOMPLETE_OR_AFTER_ASSESSMENT');
+  if (fromBirth !== null && typed !== null && typed !== fromBirth) return unknown<number>('AGE_CONFLICTS_WITH_BIRTH_DATE');
+  return fromBirth !== null ? known(fromBirth) : typed !== null ? known(typed) : unknown<number>('NOT_ENTERED');
+}
+
+export function buildContext(i: ContextInput): V1Context {
+  const age_years = ageInput(i);
   const risk_factors: Uncertain<string[]> = i.immunodeficient === undefined || i.riskFactors === null
     ? unknown('NOT_ASKED')
     : known([...new Set([...i.riskFactors, ...(i.immunodeficient ? ['immunodeficiency'] : [])])].sort());
