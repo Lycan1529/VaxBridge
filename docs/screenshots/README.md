@@ -16,7 +16,7 @@ Captured on 05.12.2026 from the running application (production build served by 
 | 08-ipad-workspace.png | Consultation in progress on iPad Pro 11, landscape | 1194×834 @2x |
 
 ## Data used
-- Booklet: `synthetic-booklet-page.jpg`, a page created independently for this showcase (fictional birth date 02.03.1958, generic vaccine names, labelled "SYNTHETIC EXAMPLE"). No GSK data pack images, documents, demo booklets or personal data.
+- Booklet: a page created independently for this showcase (fictional birth date 02.03.1958, generic vaccine names, labelled "SYNTHETIC EXAMPLE"), visible in 03 and 04. The page image itself is not committed. No GSK data pack images, documents, demo booklets or personal data.
 - Consultation: fictional answers typed in the app (age 68, canton ZH, no risk factors).
 - Read on the device only (Tesseract). The AI cross-check and patient questions were off; no API key was used.
 

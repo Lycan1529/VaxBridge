@@ -63,3 +63,6 @@ tmp/
 *.tiff
 *.heic
 frontend/*.tsbuildinfo
+
+# Application screenshots for the GitHub showcase and presentation (team-lead task, 05.12.2026)
+!/docs/screenshots/*.png
