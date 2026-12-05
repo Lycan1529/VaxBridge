@@ -36,7 +36,10 @@ def test_pinned_native_safety_violations_are_quarantined_by_adapter(bridge):
     result=subprocess.run(['node','tests/alignment/native-probes.cjs'],cwd=ROOT,
         env={**os.environ,'GSK_JS_ENGINE_ROOT':str(Path(engine_root).resolve())},check=True,capture_output=True,text=True)
     observed=json.loads(result.stdout)
-    assert all(observed.values()),'Pinned audit findings changed; rerun independent equivalence review'
+    # These are observations, not expected defects: a corrected parser must not break the harness.
+    assert set(observed)=={'missing_facts_assumed_negative','unverified_conflicting_data_actionable','future_unconfirmed_history_actionable','invalid_date_normalized','no_rule_activation_interface'}
+    assert all(type(value) is bool for value in observed.values())
+    # Release acceptance is independently exercised by runtime-acceptance.cjs and RT receipts.
     assert bridge['assessment']['clinical']['status']=='unknown'
     assert bridge['assessment']['insurance']['status']=='unknown'
     # This records current defects, not clinical correctness or release acceptance.

@@ -1,0 +1,123 @@
+{
+  "candidate": "a89e564fad7a5e3f88aca13e9ad8f5ffcb8964d2",
+  "identity": {
+    "revision": "a89e564fad7a5e3f88aca13e9ad8f5ffcb8964d2",
+    "clean_before_execution": true,
+    "sha256": {
+      "engine/src/engine.js": "61a53ee5a86bd0772d5cbf9cb1b4063d0c7975921fd92d69e24f0996c49a24d4",
+      "engine/src/i18n.js": "0fe08fd28ee73d3931f58e8760d4988f8b3d7ee4aa10831b36979d20b45f5151",
+      "engine/data/rules.json": "907bc4a54a7e47b95a15329b628e0f649abdcd91d43ae7ab9bfb84e96c258bbf",
+      "engine/data/products.json": "4c9870d4e4dd652c458a70aa0b522b79f9a86a13b038873ecc8c120fe500e07b",
+      "engine/data/cantons.json": "704bf948a10a8b17da0ab3b901a5de222f70687b32b8ee8dc36067077e14e7c9",
+      "integration/js-v1-adapter.mjs": "01f2cbd10d31a1b733aa95c461120fc44c99222ea3753b3c978edc14a9c90e01"
+    }
+  },
+  "scope": "Independent containment/validation verification only; no clinical approval",
+  "baseline_ledger_preserved": {
+    "PASS": 0,
+    "FAIL": 0,
+    "BLOCKED": 2,
+    "NOT RUN": 11
+  },
+  "candidate_ledger": {
+    "BLOCKED": 8,
+    "FAIL": 4,
+    "PASS": 1
+  },
+  "clinical_approved": 0,
+  "cases": [
+    {
+      "id": "RT01",
+      "status": "BLOCKED",
+      "evidence": "Ten pregnancy/risk API controls safely quarantined and explicit false not missing. Complete per-dimension/question assertions and paired DE/FR health-state UI controls still required."
+    },
+    {
+      "id": "RT02",
+      "status": "BLOCKED",
+      "evidence": "Native empty/confirmed/unconfirmed/uncertain/unreadable/duplicate controls pass; controlled OCR pending-to-explicit-confirm UI passes. Full paired API/UI counts/dates/status matrix remains incomplete."
+    },
+    {
+      "id": "RT03",
+      "status": "BLOCKED",
+      "evidence": "Native past/same/future dose counts and future UI event quarantine observed. Exact UI exclusion reason and downstream date/calculation assertions remain incomplete."
+    },
+    {
+      "id": "RT04",
+      "status": "FAIL",
+      "evidence": "Structured frontend buildContext with age70 and birth1990-01-01 at2026-12-05 returns known age36 without flagging conflicting inputs; silent precedence violates the audit conflict-validation control. Invalid/partial dose and leap validation controls pass."
+    },
+    {
+      "id": "RT05",
+      "status": "FAIL",
+      "evidence": "Empty source/citation registries plus forged future-dated per-citation approvals produce native GIVE_COVERED with blockedBy empty; adapter/v1 fields remain unknown."
+    },
+    {
+      "id": "RT06",
+      "status": "BLOCKED",
+      "evidence": "Current v1 cannot independently express insurance service date; native draft still uses assessment date. Versioned envelope proposal awaits team-lead decision."
+    },
+    {
+      "id": "RT07",
+      "status": "BLOCKED",
+      "evidence": "Existing conflict safeguards are partial; two opposing applicable records, reverse order and traceable adjudicated control not fully executable in the native contract."
+    },
+    {
+      "id": "RT08",
+      "status": "FAIL",
+      "evidence": "Missing qualified authority, branch binding, source identity and applicable approval date do not prevent native actionable verdict when approval metadata is forged. Adapter contains it."
+    },
+    {
+      "id": "RT09",
+      "status": "BLOCKED",
+      "evidence": "Qualified approvals and independent positive clinical/legal expectations absent."
+    },
+    {
+      "id": "RT10",
+      "status": "PASS",
+      "evidence": "Observed containment routes: Counter, Booklet, manual input, handoff, rejected-source handoff, Explainer, DE/FR switch and reset; no UI-native bypass or actionable display, actionable stub through validated API quarantined, explicit direct-call control detected. Not functionality, clinical correctness or reset privacy approval."
+    },
+    {
+      "id": "RT11",
+      "status": "FAIL",
+      "evidence": "Confirmed handoff snapshot survives later source rejection; late deferred synthetic OCR restores prior case photo after New patient. Both reproduced in actual browser; no real scans."
+    },
+    {
+      "id": "RT12",
+      "status": "BLOCKED",
+      "evidence": "Four unsupported metadata extraction controls remain unconfirmed with explicit extension warning. Full physical-page/entry/correction-chain and persistence variants require additional implementation/harness; no positive trace approval."
+    },
+    {
+      "id": "RT13",
+      "status": "BLOCKED",
+      "evidence": "Approved implemented sidecar and trace-through-handoff positive control absent."
+    }
+  ],
+  "environment": {
+    "node": "v24.22.3",
+    "browser": "156.0.8078.79",
+    "ocr": "controlled deferred synthetic OCR; real text parsing and UI, no OCR accuracy claim"
+  },
+  "browser_summary": {
+    "routes": 16,
+    "direct_product_calls": 0,
+    "instrumentation_positive_control": true,
+    "actionable_stub_observed": true,
+    "browser_errors": [],
+    "stale_handoff_variants": [
+      {
+        "stub": false,
+        "stale": true
+      },
+      {
+        "stub": true,
+        "stale": true
+      }
+    ]
+  },
+  "runtime_receipt_sha256": {
+    "identity.json": "fb483dfc8201bffae7bd92a59e888ee214f2b6841c871058f952d49422a39242",
+    "browser.json": "f0a29e41c24b9d866a7f41c39882fc1afa2a79489c471d86a40c1a44f499ec7f",
+    "native.json": "218caa9bc85a2da70d9a4efa229708e1968e98ea72ca40e846f2b36f98ea12f4",
+    "native-acceptance.json": "22d6b3729df45a4a05869a071ae2044c30f089b470daeb458e244c4b638963d2"
+  }
+}
