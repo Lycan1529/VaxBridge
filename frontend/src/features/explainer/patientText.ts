@@ -11,6 +11,7 @@ export interface PatientText {
   possibleTitle: string; noneTitle: string; otherTitle: string;
   costCovered: string; costSelf: string;
   benefitsTitle: string; downsidesTitle: string; benefitsFromInfovac: string; noInfoText: string;
+  generalTitle: string; generalIntro: string; generalCost: string; generalPick: string;
   timingTitle: string; fluTiming: string; covidTiming: string; seasonNow: string; seasonSoon: string; tbeTiming: string; dueFrom: string; overdueSince: string;
   togetherTitle: string; togetherYes: string; togetherOne: string;
   glossaryTitle: string; glossary: [string, string][];
@@ -27,7 +28,7 @@ export const PATIENT_TEXT: Record<Lang, PatientText> = {
     noAdvice: 'Dieses Blatt empfiehlt keine bestimmte Impfung. Sie entscheiden gemeinsam mit Ihrer Apothekerin, Ihrem Apotheker oder Ihrer Ärztin, Ihrem Arzt.',
     possibleTitle: 'Impfungen, die für Sie heute möglich sind', noneTitle: 'Heute ist keine der besprochenen Impfungen in der Apotheke möglich.', otherTitle: 'Weitere besprochene Impfungen',
     costCovered: 'Kosten: übernimmt die Grundversicherung (Krankenkasse).', costSelf: 'Kosten: bezahlen Sie selbst.',
-    benefitsTitle: 'Wovor die Impfung schützt (Nutzen)', downsidesTitle: 'Mögliche Nebenwirkungen (Nachteile)', benefitsFromInfovac: 'Text wörtlich von Infovac', noInfoText: 'Ausführliche Informationen zu Krankheit und Nebenwirkungen:',
+    generalTitle: 'Allgemeine Informationen zu den Impfungen', generalIntro: 'Allgemeine Informationen für das Gespräch, unabhängig von der persönlichen Beurteilung. Ob eine Impfung heute möglich ist und wer sie bezahlt, zeigt erst die vollständige Beurteilung.', generalCost: 'Die Kosten hängen von Alter, Risiko und Kanton ab und werden in der persönlichen Beurteilung gezeigt.', generalPick: 'Impfung wählen', benefitsTitle: 'Wovor die Impfung schützt (Nutzen)', downsidesTitle: 'Mögliche Nebenwirkungen (Nachteile)', benefitsFromInfovac: 'Text wörtlich von Infovac', noInfoText: 'Ausführliche Informationen zu Krankheit und Nebenwirkungen:',
     timingTitle: 'Wann', fluTiming: 'Die Grippeimpfung wird einmal pro Jahr für die Grippesaison gegeben.', covidTiming: 'Die Covid-19-Impfung wird einmal pro Jahr im Herbst oder Winter gegeben.',
     seasonNow: 'Die Saison (Herbst/Winter) ist jetzt.', seasonSoon: 'Die nächste Saison beginnt im Herbst (ab September).',
     tbeTiming: 'Für einen vollen Schutz braucht es 3 Dosen, danach alle 10 Jahre eine Auffrischung.', dueFrom: 'Fällig ab', overdueSince: 'Überfällig seit',
@@ -56,7 +57,7 @@ export const PATIENT_TEXT: Record<Lang, PatientText> = {
     noAdvice: 'Cette fiche ne recommande aucun vaccin en particulier. Vous décidez avec votre pharmacien·ne ou votre médecin.',
     possibleTitle: 'Vaccins possibles pour vous aujourd’hui', noneTitle: 'Aucun des vaccins discutés n’est possible en pharmacie aujourd’hui.', otherTitle: 'Autres vaccins discutés',
     costCovered: 'Coût : pris en charge par l’assurance de base (caisse maladie).', costSelf: 'Coût : à vos frais.',
-    benefitsTitle: 'Contre quoi le vaccin protège (bénéfice)', downsidesTitle: 'Effets secondaires possibles (inconvénients)', benefitsFromInfovac: 'Texte repris mot pour mot d’Infovac', noInfoText: 'Informations détaillées sur la maladie et les effets secondaires :',
+    generalTitle: 'Informations générales sur les vaccins', generalIntro: 'Informations générales pour l’entretien, indépendantes de l’évaluation personnelle. Seule l’évaluation complète indique si une vaccination est possible aujourd’hui et qui la paie.', generalCost: 'Les coûts dépendent de l’âge, du risque et du canton ; ils sont indiqués dans l’évaluation personnelle.', generalPick: 'Choisir un vaccin', benefitsTitle: 'Contre quoi le vaccin protège (bénéfice)', downsidesTitle: 'Effets secondaires possibles (inconvénients)', benefitsFromInfovac: 'Texte repris mot pour mot d’Infovac', noInfoText: 'Informations détaillées sur la maladie et les effets secondaires :',
     timingTitle: 'Quand', fluTiming: 'Le vaccin contre la grippe se fait une fois par an pour la saison de la grippe.', covidTiming: 'Le vaccin contre le Covid-19 se fait une fois par an, en automne ou en hiver.',
     seasonNow: 'La saison (automne/hiver) est maintenant.', seasonSoon: 'La prochaine saison commence en automne (dès septembre).',
     tbeTiming: 'Une protection complète demande 3 doses, puis un rappel tous les 10 ans.', dueFrom: 'À faire dès le', overdueSince: 'En retard depuis le',
@@ -85,7 +86,7 @@ export const PATIENT_TEXT: Record<Lang, PatientText> = {
     noAdvice: 'This sheet does not recommend any particular vaccine. You decide together with your pharmacist or doctor.',
     possibleTitle: 'Vaccinations possible for you today', noneTitle: 'None of the vaccinations discussed can be given at the pharmacy today.', otherTitle: 'Other vaccinations discussed',
     costCovered: 'Cost: paid by basic health insurance.', costSelf: 'Cost: you pay yourself.',
-    benefitsTitle: 'What the vaccine protects against (benefit)', downsidesTitle: 'Possible side effects (downsides)', benefitsFromInfovac: 'Text word for word from Infovac', noInfoText: 'Detailed information on the disease and side effects:',
+    generalTitle: 'General information on the vaccines', generalIntro: 'General information for the conversation, independent of the personal assessment. Only the complete assessment shows whether a vaccination is possible today and who pays for it.', generalCost: 'Costs depend on age, risk and canton and are shown in the personal assessment.', generalPick: 'Choose a vaccine', benefitsTitle: 'What the vaccine protects against (benefit)', downsidesTitle: 'Possible side effects (downsides)', benefitsFromInfovac: 'Text word for word from Infovac', noInfoText: 'Detailed information on the disease and side effects:',
     timingTitle: 'When', fluTiming: 'The flu vaccine is given once a year for the flu season.', covidTiming: 'The Covid-19 vaccine is given once a year in autumn or winter.',
     seasonNow: 'The season (autumn/winter) is now.', seasonSoon: 'The next season starts in autumn (from September).',
     tbeTiming: 'Full protection needs 3 doses, then a booster every 10 years.', dueFrom: 'Due from', overdueSince: 'Overdue since',
@@ -114,7 +115,7 @@ export const PATIENT_TEXT: Record<Lang, PatientText> = {
     noAdvice: 'Questo foglio non raccomanda nessun vaccino in particolare. Decide lei insieme alla sua farmacista, al suo farmacista o al suo medico.',
     possibleTitle: 'Vaccinazioni possibili per lei oggi', noneTitle: 'Oggi nessuna delle vaccinazioni discusse è possibile in farmacia.', otherTitle: 'Altre vaccinazioni discusse',
     costCovered: 'Costi: pagati dall’assicurazione di base (cassa malati).', costSelf: 'Costi: a suo carico.',
-    benefitsTitle: 'Da cosa protegge il vaccino (beneficio)', downsidesTitle: 'Possibili effetti collaterali (svantaggi)', benefitsFromInfovac: 'Testo ripreso parola per parola da Infovac', noInfoText: 'Informazioni dettagliate sulla malattia e sugli effetti collaterali:',
+    generalTitle: 'Informazioni generali sui vaccini', generalIntro: 'Informazioni generali per il colloquio, indipendenti dalla valutazione personale. Solo la valutazione completa mostra se una vaccinazione è possibile oggi e chi la paga.', generalCost: 'I costi dipendono da età, rischio e cantone e sono indicati nella valutazione personale.', generalPick: 'Scegliere un vaccino', benefitsTitle: 'Da cosa protegge il vaccino (beneficio)', downsidesTitle: 'Possibili effetti collaterali (svantaggi)', benefitsFromInfovac: 'Testo ripreso parola per parola da Infovac', noInfoText: 'Informazioni dettagliate sulla malattia e sugli effetti collaterali:',
     timingTitle: 'Quando', fluTiming: 'Il vaccino antinfluenzale si fa una volta all’anno per la stagione influenzale.', covidTiming: 'Il vaccino contro il Covid-19 si fa una volta all’anno in autunno o in inverno.',
     seasonNow: 'La stagione (autunno/inverno) è adesso.', seasonSoon: 'La prossima stagione inizia in autunno (da settembre).',
     tbeTiming: 'Per una protezione completa servono 3 dosi, poi un richiamo ogni 10 anni.', dueFrom: 'Da fare dal', overdueSince: 'In ritardo dal',

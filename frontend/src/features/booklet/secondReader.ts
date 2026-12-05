@@ -45,10 +45,18 @@ async function shrink(photo: Blob): Promise<{ data: string; mediaType: 'image/jp
 
 export class SecondReaderError extends Error {}
 
-export async function secondRead(photo: Blob): Promise<SecondReading> {
+/** Hard limit for one page: past it the cross-check is abandoned and the device reading stands (team-lead target: 30 s, maximum 60 s). */
+export const READ_DEADLINE_MS = 60_000;
+
+export async function secondRead(photo: Blob, deadlineMs = READ_DEADLINE_MS): Promise<SecondReading> {
   const { data, mediaType } = await shrink(photo);
   const body = JSON.stringify({ image: data, mediaType }); // the shape claude-verify.mjs reads
-  const r = await fetch(api('api/verify'), { method: 'POST', headers: { 'content-type': 'application/json' }, body });
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), deadlineMs);
+  let r: Response;
+  try { r = await fetch(api('api/verify'), { method: 'POST', headers: { 'content-type': 'application/json' }, body, signal: ctrl.signal }); }
+  catch (e) { throw ctrl.signal.aborted ? new SecondReaderError('timeout_60s') : e; }
+  finally { clearTimeout(timer); }
   const json = await r.json().catch(() => null);
   if (!r.ok || !json?.ok || !Array.isArray(json.entries)) throw new SecondReaderError(json?.error ?? `http_${r.status}`);
   return { model: String(json.model), birthDate: json.birthDate ?? null, entries: json.entries };

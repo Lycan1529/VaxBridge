@@ -10,13 +10,16 @@ import { Icon, type IconName } from './components/Icon';
 import { LangMenu } from './components/LangMenu';
 import { deviceTheme, ThemeToggle, type Theme } from './components/ThemeToggle';
 import { DateField } from './components/DateField';
+import { Home, Logo } from './features/home/Home';
+import { HOME_TEXT } from './features/home/homeText';
 // Separate concept simulation (fictional data, nothing stored); loaded only when opened, shares no state with the prototype.
 const Vision = lazy(() => import('./features/vision/Vision'));
 
 type Tab = 'counter' | 'booklet' | 'explainer';
 
-export function App() {
+export function App({ initialView = 'home' }: { initialView?: 'home' | 'workspace' } = {}) {
   const [lang, setLang] = useState<Lang>('de');
+  const [view, setView] = useState(initialView);
   const [tab, setTab] = useState<Tab>('counter');
   const [settings, setSettings] = useState<Settings>(defaultSettings);
   const [rawPatient, setPatient] = useState<Patient>(emptyPatient);
@@ -67,10 +70,21 @@ export function App() {
   const [shown, setShown] = useState<number | null>(null);
   const onAllDone = () => { if (shown !== patient.started) { setShown(patient.started); setTab('explainer'); } };
   const seconds = clock.from == null ? 0 : Math.max(0, Math.floor(((clock.to ?? now) - clock.from) / 1000));
+  // welcome screen: navigation only. Starting a consultation (or the booklet scanner) from it begins a NEW one,
+  // which clears the previous person's answers, photos, results and conversation (newPatient)
+  const inProgress = touched || booklet.entries.length > 0 || booklet.photos.length > 0;
+  const enter = (t: Tab, fresh: boolean) => { if (fresh) newPatient(); setTab(t); setView('workspace'); };
+  const visionLayer = vision && <Suspense fallback={null}><Vision onClose={() => setVision(false)} /></Suspense>;
+  if (view === 'home') return <>
+    <Home lang={lang} setLang={setLang} theme={theme} setTheme={setTheme} inProgress={inProgress}
+      onStart={() => enter('counter', true)} onResume={() => setView('workspace')} onChapter={() => enter('booklet', true)}
+      onExplainer={() => enter('explainer', false)} onVision={() => setVision(true)} />
+    {visionLayer}
+  </>;
 
   return <div className="app">
     <nav className="rail no-print" aria-label="Module">
-      <div className="mark" aria-hidden="true">IK</div>
+      <button type="button" className="mark-btn" onClick={() => setView('home')} aria-label={HOME_TEXT[lang].homeLabel} title={HOME_TEXT[lang].homeLabel}><Logo /></button>
       <div role="tablist" aria-orientation="vertical">
         {tabs.map(x => <button key={x.id} type="button" role="tab" aria-selected={tab === x.id} id={`tab-${x.id}`}
           aria-controls={`panel-${x.id}`} onClick={() => setTab(x.id)}><Icon name={x.icon} size={24} /><span>{x.label}</span></button>)}
@@ -108,7 +122,7 @@ export function App() {
       </div></main>
       <footer className="foot no-print">{u.prototypeNote} {u.footer}
         <button type="button" className="vision-btn" onClick={() => setVision(true)}>✦ Future vision · concept</button></footer>
-      {vision && <Suspense fallback={null}><Vision onClose={() => setVision(false)} /></Suspense>}
+      {visionLayer}
     </div>
   </div>;
 }

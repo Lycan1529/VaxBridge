@@ -16,7 +16,7 @@ const card = (vaccine: string) => document.querySelector<HTMLElement>(`[aria-lab
 const recordAll = () => { answer(/Schwanger/, 'Nein'); answer(/Immun/, 'Nein'); answer(/Impfausweis/, 'Nein'); fireEvent.click(screen.getByRole('button', { name: 'Keine bekannt' })); };
 
 function gskExample() {
-  render(<App />);
+  render(<App initialView="workspace" />);
   fireEvent.change(screen.getByLabelText('Datum'), { target: { value: '2027-01-15' } });
   fireEvent.change(screen.getByRole('spinbutton'), { target: { value: '55' } });
   fireEvent.click(screen.getByRole('button', { name: 'Grippe (Influenza)' }));
@@ -89,7 +89,7 @@ describe('counter assistant (prototype: rules approved for prototype testing by 
   });
 
   it('fills age, canton and vaccines from one typed line', () => {
-    render(<App />);
+    render(<App initialView="workspace" />);
     fireEvent.change(screen.getByLabelText('Schnelleingabe'), { target: { value: '66, Grippe + Zoster, NE' } });
     expect(screen.getByText(/Erkannt: Alter 66 · NE · Grippe/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Übernehmen' }));
@@ -108,7 +108,7 @@ describe('counter assistant (prototype: rules approved for prototype testing by 
 
 describe('booklet review', () => {
   function openBooklet(id: string) {
-    render(<App />);
+    render(<App initialView="workspace" />);
     fireEvent.click(screen.getByRole('tab', { name: 'Impfausweis' }));
     fireEvent.change(screen.getByRole('combobox', { name: 'Impfausweis' }), { target: { value: id } });
   }
@@ -202,7 +202,7 @@ describe('booklet review', () => {
 
 describe('handed-over history stays in step with the booklet (RT11)', () => {
   it('a row rejected after the hand-off no longer reaches the counter', () => {
-    render(<App />);
+    render(<App initialView="workspace" />);
     fireEvent.click(screen.getByRole('tab', { name: 'Impfausweis' }));
     fireEvent.change(screen.getByRole('combobox', { name: 'Impfausweis' }), { target: { value: 'B4' } });
     fireEvent.change(screen.getByLabelText('Prüfende Person (Kürzel)'), { target: { value: 'AB' } });
@@ -221,7 +221,7 @@ describe('handed-over history stays in step with the booklet (RT11)', () => {
   });
 
   it('when the booklet holds the answers back, the counter says why and leads back to the booklet', () => {
-    render(<App />);
+    render(<App initialView="workspace" />);
     fireEvent.click(screen.getByRole('tab', { name: 'Impfausweis' }));
     fireEvent.change(screen.getByRole('combobox', { name: 'Impfausweis' }), { target: { value: 'B1' } });
     fireEvent.change(screen.getByLabelText('Geburtsdatum'), { target: { value: '' } }); // as after a scan with no birth date read
@@ -244,7 +244,7 @@ describe('handed-over history stays in step with the booklet (RT11)', () => {
   });
 
   it('loading another booklet drops the handed-over history instead of keeping a stale copy', () => {
-    render(<App />);
+    render(<App initialView="workspace" />);
     fireEvent.click(screen.getByRole('tab', { name: 'Impfausweis' }));
     fireEvent.change(screen.getByRole('combobox', { name: 'Impfausweis' }), { target: { value: 'B1' } });
     fireEvent.change(screen.getByLabelText('Prüfende Person (Kürzel)'), { target: { value: 'AB' } });
@@ -261,7 +261,7 @@ describe('handed-over history stays in step with the booklet (RT11)', () => {
 
 describe('age and birth date', () => {
   it('a typed age that disagrees with the booklet birth date is flagged and age stays open until resolved (RT04)', () => {
-    render(<App />);
+    render(<App initialView="workspace" />);
     fireEvent.click(screen.getByRole('tab', { name: 'Impfausweis' }));
     fireEvent.change(screen.getByRole('combobox', { name: 'Impfausweis' }), { target: { value: 'B1' } });
     fireEvent.change(screen.getByLabelText('Prüfende Person (Kürzel)'), { target: { value: 'AB' } });
@@ -284,7 +284,7 @@ describe('booklet photo reading', () => {
   it('discards a reading that finishes after "New person"', async () => {
     let finish!: (lines: { text: string; page: number; y: number }[]) => void;
     vi.mocked(readBookletPhoto).mockImplementationOnce(() => new Promise(r => { finish = r; }));
-    render(<App />);
+    render(<App initialView="workspace" />);
     fireEvent.click(screen.getByRole('tab', { name: 'Impfausweis' }));
     globalThis.URL.createObjectURL = vi.fn(() => 'blob:photo');
     globalThis.URL.revokeObjectURL = vi.fn();
@@ -298,7 +298,7 @@ describe('booklet photo reading', () => {
   });
 
   it('turns photo text into pending rows with no invented stamp', async () => {
-    render(<App />);
+    render(<App initialView="workspace" />);
     fireEvent.click(screen.getByRole('tab', { name: 'Impfausweis' }));
     globalThis.URL.createObjectURL = vi.fn(() => 'blob:photo');
     globalThis.URL.revokeObjectURL = vi.fn();
@@ -315,7 +315,7 @@ describe('booklet photo reading', () => {
 
 describe('light and dark display', () => {
   it('switches the page between light and dark from the header (memory only)', () => {
-    render(<App />);
+    render(<App initialView="workspace" />);
     const group = screen.getByRole('radiogroup', { name: 'Darstellung' });
     fireEvent.click(within(group).getByRole('radio', { name: 'Dunkel' }));
     expect(document.documentElement.dataset.theme).toBe('dark');
@@ -327,7 +327,7 @@ describe('light and dark display', () => {
 
 describe('timeline review with photos', () => {
   it('a photo row needs its place in the booklet: marked on the page, then confirmed as corrected and handed over through the timeline contract', async () => {
-    render(<App />);
+    render(<App initialView="workspace" />);
     fireEvent.click(screen.getByRole('tab', { name: 'Impfausweis' }));
     globalThis.URL.createObjectURL = vi.fn(() => 'blob:photo');
     globalThis.URL.revokeObjectURL = vi.fn();
@@ -371,7 +371,7 @@ describe('timeline review with photos', () => {
 
 describe('booklet camera', () => {
   it('opens the rear camera and reads each page straight away; every row stays pending', async () => {
-    render(<App />);
+    render(<App initialView="workspace" />);
     fireEvent.click(screen.getByRole('tab', { name: 'Impfausweis' }));
     globalThis.URL.createObjectURL = vi.fn(() => 'blob:photo');
     globalThis.URL.revokeObjectURL = vi.fn();
@@ -397,7 +397,7 @@ describe('booklet pages read in parallel', () => {
     const waiting: ((l: { text: string; page: number; y: number }[]) => void)[] = [];
     vi.mocked(readBookletPhoto).mockImplementationOnce(() => new Promise(r => { waiting.push(r); }))
       .mockImplementationOnce(() => new Promise(r => { waiting.push(r); }));
-    render(<App />);
+    render(<App initialView="workspace" />);
     fireEvent.click(screen.getByRole('tab', { name: 'Impfausweis' }));
     globalThis.URL.createObjectURL = vi.fn(() => 'blob:photo');
     globalThis.URL.revokeObjectURL = vi.fn();
@@ -429,7 +429,7 @@ describe('booklet cross-check (Claude)', () => {
     const ctx = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({ drawImage() {} } as never);
     const jpg = vi.spyOn(HTMLCanvasElement.prototype, 'toDataURL').mockReturnValue('data:image/jpeg;base64,QUJD');
     try {
-      render(<App />);
+      render(<App initialView="workspace" />);
       fireEvent.click(screen.getByRole('tab', { name: 'Impfausweis' }));
       globalThis.URL.createObjectURL = vi.fn(() => 'blob:photo');
       globalThis.URL.revokeObjectURL = vi.fn();
@@ -467,7 +467,7 @@ describe('booklet cross-check (Claude)', () => {
     const ctx = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({ drawImage() {} } as never);
     const jpg = vi.spyOn(HTMLCanvasElement.prototype, 'toDataURL').mockReturnValue('data:image/jpeg;base64,QUJD');
     try {
-      render(<App />);
+      render(<App initialView="workspace" />);
       fireEvent.click(screen.getByRole('tab', { name: 'Impfausweis' }));
       globalThis.URL.createObjectURL = vi.fn(() => 'blob:photo');
       globalThis.URL.revokeObjectURL = vi.fn();
@@ -482,7 +482,7 @@ describe('booklet cross-check (Claude)', () => {
     const f = vi.fn(async (_url: string) => new Response(JSON.stringify({ enabled: false })));
     vi.stubGlobal('fetch', f);
     try {
-      render(<App />);
+      render(<App initialView="workspace" />);
       fireEvent.click(screen.getByRole('tab', { name: 'Impfausweis' }));
       await act(async () => {});
       expect(screen.getByText(/nur auf diesem Gerät gelesen/)).toBeInTheDocument();
@@ -493,7 +493,7 @@ describe('booklet cross-check (Claude)', () => {
 
 describe('30-second clock', () => {
   it('starts at the first input and stops when every vaccine has an answer', () => {
-    render(<App />);
+    render(<App initialView="workspace" />);
     const clock = () => document.querySelector<HTMLElement>('.timer')!;
     expect(clock().dataset.done).toBe('false');
     expect(clock()).toHaveTextContent('0 s');
@@ -626,7 +626,7 @@ describe('patient explainer', () => {
 
 describe('future vision entry', () => {
   it('opens the separate concept from the footer and returns to the unchanged prototype', async () => {
-    render(<App />);
+    render(<App initialView="workspace" />);
     fireEvent.click(screen.getByRole('button', { name: /Future vision/ }));
     expect(await screen.findByRole('dialog', { name: /Future vision/ })).toHaveTextContent('FICTIONAL DATA');
     fireEvent.click(screen.getByRole('button', { name: 'Back to the prototype' }));
@@ -637,7 +637,7 @@ describe('future vision entry', () => {
 
 describe('section feedback', () => {
   it('marks a finished counter section green and highlights the next open one', () => {
-    render(<App />);
+    render(<App initialView="workspace" />);
     const vaccines = document.getElementById('f-vaccines')!;
     expect(vaccines.className).toMatch(/sec-open/);
     fireEvent.click(screen.getByRole('button', { name: 'Grippe (Influenza)' }));
@@ -651,7 +651,7 @@ describe('patient conversation with a linked booklet', () => {
     const ua = vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X)');
     vi.stubGlobal('fetch', vi.fn(async (url: string) => new Response(JSON.stringify(url.endsWith('status') ? { enabled: true } : { ok: true, answerable: true, answer: 'Ein schmerzender Arm ist häufig.' }))));
     try {
-      render(<App />);
+      render(<App initialView="workspace" />);
       fireEvent.click(screen.getByRole('tab', { name: 'Impfausweis' }));
       fireEvent.change(screen.getByRole('combobox', { name: 'Impfausweis' }), { target: { value: 'B1' } });
       fireEvent.change(screen.getByLabelText('Prüfende Person (Kürzel)'), { target: { value: 'AB' } });

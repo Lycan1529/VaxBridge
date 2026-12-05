@@ -18,7 +18,7 @@ beforeEach(() => { open = vi.spyOn(window, 'open').mockImplementation(() => null
 afterEach(() => open.mockRestore());
 
 function openOptions() {
-  render(<App />);
+  render(<App initialView="workspace" />);
   fireEvent.change(screen.getByLabelText('Datum'), { target: { value: '2027-01-15' } });
   fireEvent.change(screen.getByRole('spinbutton'), { target: { value: '55' } });
   fireEvent.click(screen.getByRole('button', { name: 'Grippe (Influenza)' }));

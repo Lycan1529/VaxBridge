@@ -34,6 +34,7 @@ export function Booklet({ lang, booklet, settings, onChange, onUpdate, onCanton,
   onChange: (b: BookletState) => void; onUpdate: (f: (b: BookletState) => BookletState) => void; onCanton: (c: string) => void; onReviewer: (r: string) => void; onUseInCounter: (entries: ReviewEntry[]) => void;
 }) {
   const u = UI_TEXT[lang];
+  const [scanTime, setScanTime] = useState<number | null>(null);
   const [ocr, setOcr] = useState<{ state: 'idle' | 'reading' | 'done' | 'failed'; progress: number; found: number }>({ state: 'idle', progress: 0, found: 0 });
   const [aiAvailable, setAiAvailable] = useState(false);
   // why the cross-check of the last photo did not come through (shown so the rows are checked with that in mind)
@@ -98,6 +99,8 @@ export function Booklet({ lang, booklet, settings, onChange, onUpdate, onCanton,
   const readPhoto = async (photo: Blob | null = booklet.photo, id: number = booklet.id, shot: Photo | undefined = booklet.photos.at(-1)) => {
     if (!photo) return;
     const photoId = shot?.id ?? null, spread = shot?.spread ?? false;
+    const t0 = performance.now();
+    const timed = (n: number) => { if (same(current.current)) setScanTime(Math.round((performance.now() - t0) / 100) / 10); return n; };
     begin();
     setAiFailed(null);
     const mine = gen.current;
@@ -120,7 +123,7 @@ export function Booklet({ lang, booklet, settings, onChange, onUpdate, onCanton,
       if (ai && aiOnly.current === id) {
         const out = await ai;
         if (!same(current.current)) return end('cancelled');
-        if (!('e' in out)) return end(useAiReading(out.r, []));
+        if (!('e' in out)) return end(timed(useAiReading(out.r, [])));
         setAiFailed(out.e.message);
         // cross-check not reachable (offline, limit): read on the device as before
       }
@@ -129,7 +132,7 @@ export function Booklet({ lang, booklet, settings, onChange, onUpdate, onCanton,
       const reading = readBookletText(lines, +settings.date.slice(0, 4), current.current.birthDate || null);
       const found = fromPhoto(reading.entries, photoId, 'device');
       onUpdate(b => same(b) ? { ...b, handoff: null, birthDate: b.birthDate || reading.birthDate || '', entries: [...b.entries, ...found] } : b);
-      let n = found.length;
+      let n = timed(found.length);
       if (ai && aiOnly.current !== id) {
         const out = await ai;
         // a failed or late cross-check changes nothing: the device rows are there to check
@@ -216,6 +219,8 @@ export function Booklet({ lang, booklet, settings, onChange, onUpdate, onCanton,
       {ocr.state === 'reading' && <p role="status"><progress max={1} value={ocr.progress || undefined} aria-label={u.readingPhoto} /> {u.readingPhoto}{ocr.progress > 0 && ` ${Math.round(ocr.progress * 100)} %`}</p>}
       {ocr.state === 'done' && <p role="status" className="gate ok">{fill(u.photoRead, { n: ocr.found })}</p>}
       {ocr.state === 'failed' && <p role="alert" className="gate">{u.photoFailed}</p>}
+      {scanTime !== null && ocr.state !== 'reading' && <p className={`scan-time${scanTime > 30 ? ' slow' : ''}`} data-testid="scan-time" role="status">
+        {fill(u.scanTime, { s: scanTime.toLocaleString(lang === 'en' ? 'en' : 'de-CH') })}</p>}
       {aiFailed && ocr.state !== 'reading' && <p role="status" className="gate" data-testid="cross-check-failed">{fill(u.crossCheckFailed, { code: aiFailed })}</p>}
     </figure>}
 

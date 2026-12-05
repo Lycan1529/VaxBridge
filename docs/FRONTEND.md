@@ -211,6 +211,25 @@ Switching: on with `CLAUDE_VERIFY=on` (same credentials and model as the cross-c
 questions off while keeping the cross-check. Without the laptop server the window still works, without questions.
 Infovac texts appear only where `scripts/fetch_patient_info.py` was run (not committed); English has links only.
 
+## Welcome screen and consultation navigation (05.12.2026)
+The app opens on a welcome screen (`frontend/src/features/home/`, an isolated component: navigation only, no patient data, no
+clinical logic). Dark navy / medical teal bento layout with glass surfaces, an animated network (booklet, clinical evidence,
+professional verification, patient understanding), and three modules: The Missing Chapter (booklet scanner), Pharmacist Copilot
+(counter) and Patient Explainer. Tiles: 30 s scan-to-timeline target (60 s maximum), 8 vaccine categories, 4 languages, Future Vision.
+It is labelled "Demonstration with fictional data · no sign-in, no access control": there is no authentication, and navigation is
+not access control. "Start consultation" and "The Missing Chapter" begin a NEW consultation (previous answers, photos, results and
+conversation are cleared); the logo in the rail returns home, and "Back to the current consultation" resumes without clearing.
+The app is named VaxBridge.
+
+Also in this change: a patient question still waiting when the consultation changes is cancelled and its late answer dropped;
+the booklet cross-check is abandoned after 60 s (the device reading stands) and each page shows its reading time against the
+30 s target; the Patient Explainer shows general information per vaccine (Infovac's own words, no verdict, no personal cost)
+before any assessment.
+
+Not applied, at the project owner's instruction (05.12.2026): wiring Codex's demo release boundary / independent insurance
+service date, the personalised-output NO-GO, limiting Q&A to the reviewed claim catalogue, and hiding unreviewed educational
+texts. Answers, Claude Q&A and the Infovac texts stay as they are.
+
 ## Interactive layer (05.12.2026)
 Green means done / confirmed, yellow means still open. Tabs fade in when switched. In the counter, each section shows a yellow dot
 while open and turns green with a tick when complete; the next open section is briefly highlighted and scrolled into view only if

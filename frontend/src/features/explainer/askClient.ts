@@ -15,9 +15,9 @@ export async function askAvailable(): Promise<boolean> {
   }
 }
 
-export async function ask(lang: Lang, question: string, context: string, history: { q: string; a: string }[]): Promise<{ answerable: boolean; answer: string }> {
+export async function ask(lang: Lang, question: string, context: string, history: { q: string; a: string }[], signal?: AbortSignal): Promise<{ answerable: boolean; answer: string }> {
   const r = await fetch(api('api/explain'), {
-    method: 'POST', headers: { 'content-type': 'application/json' },
+    method: 'POST', signal, headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ lang, question, context, history }),
   });
   const json = await r.json().catch(() => null);

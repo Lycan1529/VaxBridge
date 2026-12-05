@@ -9,7 +9,10 @@ import { ResultCard } from '../counter/ResultCard';
 import type { Settings } from '../../state';
 import { openPatientWindow, opensFullScreen, PatientPortal, PatientSheet, type Talk } from './PatientWindow';
 import { PATIENT_TEXT } from './patientText';
-import { buildSheet } from './sheet';
+import { buildSheet, generalItem } from './sheet';
+import { CASE_VACCINES } from '../../integration/engine';
+import { Item } from './PatientWindow';
+import { LangMenu } from '../../components/LangMenu';
 
 /**
  * Overview tab: every vaccine with its answer and all sourced details (opens by itself once the counter is complete).
@@ -49,9 +52,11 @@ export function Explainer({ uiLang, results, settings, onBack }: { uiLang: Lang;
     setPw(w);
   }
 
-  if (!results) return <section className="pane"><p className="empty">{u.explainerEmpty}</p></section>;
+  // general education does not wait for the assessment: Infovac's texts per vaccine, no personal verdict or cost
+  const general = <GeneralInfo lang={patientLang} setLang={setPatientLang} />;
+  if (!results) return <section className="pane"><p className="empty">{u.explainerEmpty}</p>{general}</section>;
   if (!results.ok || results.questions.length || results.results.some(r => r.verdict === 'NEED_INFO')) {
-    return <section className="pane"><p className="gate" role="status">{u.explainerIncomplete}</p></section>;
+    return <section className="pane"><p className="gate" role="status">{u.explainerIncomplete}</p>{general}</section>;
   }
   const cantonName = CANTONS.find(c => c.code === settings.canton)?.name ?? settings.canton;
   const possible = results.results.filter(r => r.verdict === 'GIVE_COVERED' || r.verdict === 'GIVE_SELFPAY').length;
@@ -82,5 +87,21 @@ export function Explainer({ uiLang, results, settings, onBack }: { uiLang: Lang;
       {results.results.map(r => <ResultCard key={r.vaccine} r={r} lang={uiLang} canton={settings.canton} date={settings.date} />)}
     </div>
     {results.together && <p className="together"><strong>{u.together}</strong> {t(uiLang, 'together', results.together.code)} <Citations ids={results.together.cite} lang={uiLang} /></p>}
+  </section>;
+}
+
+function GeneralInfo({ lang, setLang }: { lang: Lang; setLang: (l: Lang) => void }) {
+  const p = PATIENT_TEXT[lang];
+  const [vaccine, setVaccine] = useState<string>(CASE_VACCINES[0]);
+  return <section className="general-info patient-sheet" aria-labelledby="general-title" data-testid="general-info" lang={lang}>
+    <div className="general-head">
+      <h2 id="general-title">{p.generalTitle}</h2>
+      <LangMenu value={lang} onChange={setLang} label="Language / Sprache / Langue / Lingua" />
+    </div>
+    <p className="pw-intro">{p.generalIntro}</p>
+    <div className="general-pick" role="tablist" aria-label={p.generalPick}>
+      {CASE_VACCINES.map(v => <button key={v} type="button" role="tab" aria-selected={vaccine === v} className="chip" onClick={() => setVaccine(v)}>{t(lang, 'vaccine', v)}</button>)}
+    </div>
+    <div key={vaccine + lang} className="general-body" role="tabpanel"><Item item={generalItem(vaccine, lang)} lang={lang} /></div>
   </section>;
 }

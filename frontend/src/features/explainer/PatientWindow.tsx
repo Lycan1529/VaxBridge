@@ -73,6 +73,10 @@ export function PatientSheet({ sheet, lang, setLang, talk, setTalk, onPrint, onC
   const [qr, setQr] = useState<{ svg: string; complete: boolean } | null>(null);
   const context = useMemo(() => sheetText(sheet), [sheet]);
   const live = useRef(true);
+  // a question still waiting when the consultation changes (new answers, new person) or the view closes is cancelled,
+  // and its late answer is dropped: it must never land in the next conversation
+  const pending = useRef<AbortController | null>(null);
+  useEffect(() => () => { pending.current?.abort(); pending.current = null; setBusy(false); }, [context]);
 
   useEffect(() => { if (takeHome) return; live.current = true; askAvailable().then(on => live.current && setChatOn(on)); return () => { live.current = false; }; }, [takeHome]);
   useEffect(() => {
@@ -92,13 +96,15 @@ export function PatientSheet({ sheet, lang, setLang, talk, setTalk, onPrint, onC
     setBusy(true); setFailed(false);
     try {
       const history = talk.qa.filter(x => x.answered).map(x => ({ q: x.q, a: x.a }));
-      const r = await ask(lang, q, context, history);
+      const ctrl = new AbortController(); pending.current = ctrl;
+      const r = await ask(lang, q, context, history, ctrl.signal);
+      if (ctrl.signal.aborted || pending.current !== ctrl) return;
       setTalk(t => ({ ...t, qa: [...t.qa, { q, a: r.answerable ? r.answer : '', answered: r.answerable }] }));
       setQuestion('');
     } catch {
-      setFailed(true);
+      if (!pending.current?.signal.aborted) setFailed(true);
     } finally {
-      setBusy(false);
+      if (pending.current && !pending.current.signal.aborted) { pending.current = null; setBusy(false); }
     }
   }
 
@@ -180,12 +186,12 @@ export function PatientSheet({ sheet, lang, setLang, talk, setTalk, onPrint, onC
   </article>;
 }
 
-function Item({ item, lang }: { item: SheetItem; lang: Lang }) {
+export function Item({ item, lang }: { item: SheetItem; lang: Lang }) {
   const p = PATIENT_TEXT[lang];
-  return <section className="pw-item" data-testid={`possible-${item.vaccine}`}>
+  return <section className="pw-item" data-testid={item.verdictCode ? `possible-${item.vaccine}` : `general-${item.vaccine}`}>
     <h3>{item.name}</h3>
-    <p className="pw-verdict">{item.verdict}</p>
-    <p className="pw-cost">{item.cost === 'covered' ? p.costCovered : p.costSelf}</p>
+    {item.verdict && <p className="pw-verdict">{item.verdict}</p>}
+    <p className="pw-cost">{item.cost === 'covered' ? p.costCovered : item.cost === 'self' ? p.costSelf : p.generalCost}</p>
     {item.timing.length > 0 && <div className="pw-timing"><h4>{p.timingTitle}</h4>
       {item.timing.map((tl, i) => <p key={i}>{tl.text}{tl.cite && <span className="pw-src"> ({p.source}: {citeText(tl.cite)})</span>}</p>)}
     </div>}

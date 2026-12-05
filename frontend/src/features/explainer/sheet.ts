@@ -75,3 +75,15 @@ export function sheetText(s: Sheet): string {
   L.push('', `## ${p.glossaryTitle}`, ...p.glossary.map(([w, d]) => `${w}: ${d}`));
   return L.join('\n');
 }
+
+/**
+ * General education for one vaccine, independent of any assessment: no verdict, no cost, no timing for this person,
+ * only Infovac's own words (or its links) and the general cost note.
+ */
+export function generalItem(vaccine: string, lang: Lang): SheetItem {
+  return {
+    vaccine, name: t(lang, 'vaccine', vaccine), possible: false, verdict: '', verdictCode: '', due: null, cost: null, timing: [],
+    info: isInfoLang(lang) ? (PATIENT_INFO?.vaccines[vaccine] ?? []).map(x => x[lang]).filter((x): x is InfoPage => !!x) : [],
+    links: (INFOVAC_PAGES[vaccine] ?? []).map(l => isInfoLang(lang) ? l[lang] : l.de),
+  };
+}
