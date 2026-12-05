@@ -73,6 +73,11 @@ The header carries a PROTOTYP badge, and the footer says the tool is not for pat
 - Confirm, Correct, Does not count and Can't read are always tappable. Without reviewer initials, a tap records nothing; it jumps to the initials field and marks it.
 - Nothing is confirmed automatically: every row stays pending until the pharmacist confirms, corrects or rejects it.
 - There is no checkbox and no status line, at the user's request (a clean prototype). The photo hint says plainly that the photo is sent to an AI service (Anthropic).
+- Scan speed:
+  - Pages are read in parallel. The camera button stays active, so the next page can be photographed while earlier ones are still being read. Removing the photo, "New person" or another booklet discards readings still running.
+  - The photo is sent at most 1568 px on its long edge, the size the API reads images at, so a larger upload only cost hotspot time.
+  - Model: `claude-opus-5-5` by default. A faster, less thorough model can be chosen on the laptop with one line in `frontend/.env.local`: `CLAUDE_VERIFY_MODEL=claude-sonnet-5-5` or `CLAUDE_VERIFY_MODEL=claude-haiku-5-5`. Fast mode and the refusal fallback are used with Opus only. The terminal prints which model is on.
+  - The 30-second target applies to the counter assistant (first input to result), not to scanning.
 
 Safeguards:
 - The key or `ant auth login` credential stays on the laptop. It is never in the page or the build.

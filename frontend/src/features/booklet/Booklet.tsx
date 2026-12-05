@@ -45,6 +45,7 @@ export function Booklet({ lang, booklet, settings, onChange, onUpdate, onCanton,
   const stamp = () => new Date().toISOString();
 
   const loadSource = (source: string) => {
+    gen.current++;
     if (booklet.photoUrl) URL.revokeObjectURL(booklet.photoUrl);
     setOcr({ state: 'idle', progress: 0, found: 0 });
     if (source === 'empty') { onChange({ id: nextBookletId(), source, label: '', birthDate: '', entries: [], photoUrl: null, photo: null }); return; }
@@ -54,12 +55,25 @@ export function Booklet({ lang, booklet, settings, onChange, onUpdate, onCanton,
   };
   // set for a booklet once the cross-check has read a page differently: its later pages are read by the cross-check alone
   const aiOnly = useRef<number | null>(null);
+  // pages are read in parallel: the next page can be photographed while the previous one is still being read.
+  // gen changes when the photo is removed or another booklet is loaded: readings started before are then discarded.
+  const gen = useRef(0);
+  const busy = useRef(0);
+  const begin = () => { if (busy.current++ === 0) setOcr({ state: 'reading', progress: 0, found: 0 }); else setOcr(o => ({ ...o, state: 'reading' })); };
+  const end = (found: number | 'failed' | 'cancelled') => {
+    busy.current = Math.max(0, busy.current - 1);
+    const still = busy.current > 0;
+    setOcr(o => found === 'failed' ? { state: still ? 'reading' : 'failed', progress: 0, found: o.found }
+      : found === 'cancelled' ? { state: still ? 'reading' : 'idle', progress: 0, found: o.found }
+      : { state: still ? 'reading' : 'done', progress: still ? o.progress : 1, found: o.found + found });
+  };
   const readPhoto = async (photo: Blob | null = booklet.photo, id: number = booklet.id) => {
     if (!photo) return;
-    setOcr({ state: 'reading', progress: 0, found: 0 });
-    // the result is applied to the CURRENT booklet, and only if it is still the same booklet and the same photo:
-    // a reading that finishes after "New person", another booklet or another/removed photo is discarded
-    const same = (b: BookletState) => b.id === id && b.photo === photo;
+    begin();
+    const mine = gen.current;
+    // the result is applied to the CURRENT booklet, and only if it is still the same booklet and the photo was not
+    // removed meanwhile: a reading that finishes after "New person", another booklet or "remove photo" is discarded
+    const same = (b: BookletState) => b.id === id && gen.current === mine;
     const ai = useAi ? secondRead(photo).then(r => ({ r }), (e: Error) => ({ e })) : null;
     /** Claude's reading of this photo as pending rows (birth date only fills an EMPTY field). */
     const useAiReading = (r: { birthDate: string | null; entries: AiEntry[] }, replace: ReviewEntry[], agreed: Record<number, SecondCheck> = {}) => {
@@ -70,36 +84,38 @@ export function Booklet({ lang, booklet, settings, onChange, onUpdate, onCanton,
       const drop = new Set(replace.map(e => e.id));
       // rows the pharmacist already confirmed, corrected or rejected are never replaced
       onUpdate(b => same(b) ? { ...b, birthDate: b.birthDate || r.birthDate || '', entries: [...b.entries.filter(e => !drop.has(e.id) || e.review !== 'pending' || e.corrections.length > 0), ...rows] } : b);
-      setOcr({ state: 'done', progress: 1, found: rows.length });
+      return rows.length - replace.length;
     };
     try {
       if (ai && aiOnly.current === id) {
         const out = await ai;
-        if (!same(current.current)) { setOcr({ state: 'idle', progress: 0, found: 0 }); return; }
-        if (!('e' in out)) { useAiReading(out.r, []); return; }
+        if (!same(current.current)) return end('cancelled');
+        if (!('e' in out)) return end(useAiReading(out.r, []));
         // cross-check not reachable (offline, limit): read on the device as before
       }
       const lines = await readBookletPhoto(photo, p => setOcr(o => ({ ...o, progress: p })));
-      if (!same(current.current)) { setOcr({ state: 'idle', progress: 0, found: 0 }); return; }
+      if (!same(current.current)) return end('cancelled');
       const reading = readBookletText(lines, +settings.date.slice(0, 4), current.current.birthDate || null);
       const found = fromPhoto(reading.entries);
       onUpdate(b => same(b) ? { ...b, birthDate: b.birthDate || reading.birthDate || '', entries: [...b.entries, ...found] } : b);
-      setOcr({ state: 'done', progress: 1, found: found.length });
+      let n = found.length;
       if (ai && aiOnly.current !== id) {
         const out = await ai;
         // a failed or late cross-check changes nothing: the device rows are there to check
-        if (!same(current.current) || 'e' in out) return;
-        const result = compareReadings(found, out.r.entries);
-        if (readingsMatch(result)) {
-          onUpdate(b => same(b) ? { ...b, entries: b.entries.map(e => result.checks[e.id] ? { ...e, second: result.checks[e.id] } : e) } : b);
-          return;
+        if (same(current.current) && !('e' in out)) {
+          const result = compareReadings(found, out.r.entries);
+          if (readingsMatch(result)) {
+            onUpdate(b => same(b) ? { ...b, entries: b.entries.map(e => result.checks[e.id] ? { ...e, second: result.checks[e.id] } : e) } : b);
+          } else {
+            // the device read this page differently: use the cross-check's reading, and only it for the next pages
+            aiOnly.current = id;
+            n += useAiReading(out.r, found, result.checks);
+          }
         }
-        // the device read this page differently: use the cross-check's reading, and only it for the next pages
-        aiOnly.current = id;
-        useAiReading(out.r, found, result.checks);
       }
+      end(n);
     } catch {
-      setOcr({ state: 'failed', progress: 0, found: 0 });
+      end('failed');
     }
   };
   /** A photo from the camera (or a file). The camera path starts reading at once: one tap per booklet page. */
@@ -107,7 +123,8 @@ export function Booklet({ lang, booklet, settings, onChange, onUpdate, onCanton,
     if (booklet.photoUrl) URL.revokeObjectURL(booklet.photoUrl);
     const id = booklet.id;
     onUpdate(b => b.id !== id ? b : { ...b, photoUrl: file ? URL.createObjectURL(file) : null, photo: file ?? null });
-    setOcr({ state: 'idle', progress: 0, found: 0 });
+    if (!file) gen.current++;
+    if (busy.current === 0) setOcr({ state: 'idle', progress: 0, found: 0 });
     if (file && read) void readPhoto(file, id);
   };
   const fromCamera = booklet.entries.some(e => e.origin === 'photo');
@@ -121,7 +138,7 @@ export function Booklet({ lang, booklet, settings, onChange, onUpdate, onCanton,
       <label className={`scan-btn${ocr.state === 'reading' ? ' busy' : ''}`}>
         <Icon name="camera" size={30} />
         <span className="scan-text"><strong>{fromCamera ? u.scanAnother : u.scanBooklet}</strong><small>{u.scanHint}</small></span>
-        <input className="sr-only" type="file" accept="image/*" capture="environment" disabled={ocr.state === 'reading'} onChange={e => {
+        <input className="sr-only" type="file" accept="image/*" capture="environment" onChange={e => {
           setPhoto(e.target.files?.[0] ?? null, true);
           e.target.value = '';
         }} />
@@ -152,9 +169,9 @@ export function Booklet({ lang, booklet, settings, onChange, onUpdate, onCanton,
       <img src={booklet.photoUrl} alt={u.photo} />
       <div className="photo-actions">
         <button type="button" className="primary" disabled={ocr.state === 'reading'} onClick={() => readPhoto()}>{u.readPhoto}</button>
-        <button type="button" className="link" onClick={() => { URL.revokeObjectURL(booklet.photoUrl!); onChange({ ...booklet, photoUrl: null, photo: null }); setOcr({ state: 'idle', progress: 0, found: 0 }); }}>{u.photoRemove}</button>
+        <button type="button" className="link" onClick={() => { gen.current++; URL.revokeObjectURL(booklet.photoUrl!); onChange({ ...booklet, photoUrl: null, photo: null }); setOcr({ state: 'idle', progress: 0, found: 0 }); }}>{u.photoRemove}</button>
       </div>
-      {ocr.state === 'reading' && <p role="status"><progress max={1} value={ocr.progress} aria-label={u.readingPhoto} /> {u.readingPhoto} {Math.round(ocr.progress * 100)} %</p>}
+      {ocr.state === 'reading' && <p role="status"><progress max={1} value={ocr.progress || undefined} aria-label={u.readingPhoto} /> {u.readingPhoto}{ocr.progress > 0 && ` ${Math.round(ocr.progress * 100)} %`}</p>}
       {ocr.state === 'done' && <p role="status" className="gate ok">{fill(u.photoRead, { n: ocr.found })}</p>}
       {ocr.state === 'failed' && <p role="alert" className="gate">{u.photoFailed}</p>}
     </figure>}

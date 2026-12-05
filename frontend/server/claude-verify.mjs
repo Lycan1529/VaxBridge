@@ -15,6 +15,8 @@ import Anthropic from '@anthropic-ai/sdk';
 import { loadEnv } from 'vite';
 
 export const MODEL = 'claude-opus-5-5';
+/** Faster models the operator may choose with CLAUDE_VERIFY_MODEL in frontend/.env.local (speed vs. reading accuracy). */
+export const MODELS = new Set([MODEL, 'claude-sonnet-5-5', 'claude-haiku-5-5']);
 const MAX_BODY = 15 * 1024 * 1024;           // base64 photo, already shrunk by the tablet
 const WINDOW_MS = 10 * 60 * 1000, MAX_CALLS = 40; // the preview may be reachable on the Wi-Fi: cap use of the key
 const MEDIA = new Set(['image/jpeg', 'image/png', 'image/webp']);
@@ -77,12 +79,13 @@ export function sanitize(raw) {
 }
 
 /** One independent transcription of one photo. */
-export async function transcribe(client, image, mediaType) {
+export async function transcribe(client, image, mediaType, model = MODEL) {
+  const opus = model === MODEL;
   const params = {
-    model: MODEL,
+    model,
     max_tokens: 16000,
-    betas: ['server-side-fallback-2026-07-01'],
-    fallbacks: 'default',
+    // server-side refusal fallback and fast mode are used with Opus 5.5 only (tested with it)
+    ...(opus ? { betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' } : {}),
     thinking: { type: 'adaptive' },
     // transcription needs little reasoning: low effort answers much sooner (speed matters at the counter)
     output_config: { effort: 'low', format: { type: 'json_schema', schema: SCHEMA } },
@@ -95,11 +98,12 @@ export async function transcribe(client, image, mediaType) {
     }],
   };
   let response;
-  try {
+  if (!opus) response = await client.beta.messages.create(params);
+  else try {
     // fast mode (up to 2.5× faster output, 2× price: still cents per photo); it has its own rate limit
     response = await client.beta.messages.create({ ...params, speed: 'fast' });
   } catch (e) {
-    if (!(e instanceof Anthropic.RateLimitError)) throw e;
+    if (!(e instanceof Anthropic.RateLimitError) && !(e instanceof Anthropic.BadRequestError)) throw e;
     response = await client.beta.messages.create(params);
   }
   if (response.stop_reason === 'refusal') throw new VerifyError('refused');
@@ -120,13 +124,13 @@ function readBody(req) {
 const send = (res, status, body) => { res.statusCode = status; res.setHeader('content-type', 'application/json'); res.setHeader('cache-control', 'no-store'); res.end(JSON.stringify(body)); };
 
 /** The middleware: GET …/api/verify/status and POST …/api/verify. Exported for tests. */
-export function verifyMiddleware({ enabled, makeClient }) {
+export function verifyMiddleware({ enabled, makeClient, model = MODEL }) {
   let client = null;
   const calls = [];
   return async (req, res, next) => {
     const path = (req.url || '').split('?')[0];
     if (!path.endsWith('/api/verify') && !path.endsWith('/api/verify/status')) return next();
-    if (path.endsWith('/status')) return send(res, 200, { enabled, model: enabled ? MODEL : null });
+    if (path.endsWith('/status')) return send(res, 200, { enabled, model: enabled ? model : null });
     if (req.method !== 'POST') return send(res, 405, { ok: false, error: 'method' });
     if (!enabled) return send(res, 404, { ok: false, error: 'disabled' });
     // only the app's own pages may call this (a browser sends Origin on cross-site POSTs)
@@ -140,7 +144,7 @@ export function verifyMiddleware({ enabled, makeClient }) {
       const body = JSON.parse(await readBody(req));
       if (typeof body?.image !== 'string' || !MEDIA.has(body?.mediaType)) throw new VerifyError('bad_request');
       client ??= makeClient();
-      return send(res, 200, { ok: true, model: MODEL, ...(await transcribe(client, body.image, body.mediaType)) });
+      return send(res, 200, { ok: true, model, ...(await transcribe(client, body.image, body.mediaType, model)) });
     } catch (e) {
       // no photo, reading or key in any log: only the kind of failure
       const code = e instanceof VerifyError ? e.code
@@ -163,7 +167,11 @@ export function claudeVerify() {
       const env = loadEnv(config.mode, config.envDir || config.root, '');
       const enabled = env.CLAUDE_VERIFY === 'on';
       const apiKey = env.ANTHROPIC_API_KEY || undefined;
-      mw = verifyMiddleware({ enabled, makeClient: () => (apiKey ? new Anthropic({ apiKey }) : new Anthropic()) });
+      const chosen = env.CLAUDE_VERIFY_MODEL?.trim();
+      const model = chosen && MODELS.has(chosen) ? chosen : MODEL;
+      if (chosen && chosen !== model) config.logger.warn(`CLAUDE_VERIFY_MODEL=${chosen} is not one of ${[...MODELS].join(', ')}; using ${MODEL}`);
+      if (enabled) config.logger.info(`Booklet cross-check on (${model})`);
+      mw = verifyMiddleware({ enabled, model, makeClient: () => (apiKey ? new Anthropic({ apiKey }) : new Anthropic()) });
     },
     configureServer(server) { server.middlewares.use(mw); },
     configurePreviewServer(server) { server.middlewares.use(mw); },

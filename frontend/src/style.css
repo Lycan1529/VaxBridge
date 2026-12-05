@@ -209,7 +209,7 @@ legend { padding: 0; margin-bottom: 12px; font-size: 19px; font-weight: 650; let
   background: var(--orange); color: #fff; cursor: pointer; box-shadow: 0 8px 22px rgba(243, 102, 51, .28); position: relative; }
 .scan-btn:hover { background: var(--orange-deep); }
 .scan-btn:focus-within { outline: 3px solid var(--ink); outline-offset: 3px; }
-.scan-btn.busy { opacity: .6; cursor: progress; }
+.scan-btn.busy { cursor: progress; } /* still tappable: the next page can be photographed while one is read */
 .scan-text { display: flex; flex-direction: column; gap: 2px; }
 .scan-text strong { font-family: var(--display); font-size: 1.35rem; }
 .scan-text small { font-size: .95rem; opacity: .92; }

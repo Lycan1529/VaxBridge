@@ -257,6 +257,28 @@ describe('booklet camera', () => {
   });
 });
 
+describe('booklet pages read in parallel', () => {
+  it('the next page can be photographed while the previous one is still being read; both pages are kept', async () => {
+    const waiting: ((l: { text: string; page: number; y: number }[]) => void)[] = [];
+    vi.mocked(readBookletPhoto).mockImplementationOnce(() => new Promise(r => { waiting.push(r); }))
+      .mockImplementationOnce(() => new Promise(r => { waiting.push(r); }));
+    render(<App />);
+    fireEvent.click(screen.getByRole('tab', { name: 'Impfausweis' }));
+    globalThis.URL.createObjectURL = vi.fn(() => 'blob:photo');
+    globalThis.URL.revokeObjectURL = vi.fn();
+    const camera = () => screen.getByLabelText(/Impfausweis fotografieren|Nächste Seite fotografieren/) as HTMLInputElement;
+    fireEvent.change(camera(), { target: { files: [new File(['x'], 'p1.jpg', { type: 'image/jpeg' })] } });
+    expect(camera().disabled).toBe(false); // not locked while page 1 is read
+    fireEvent.change(camera(), { target: { files: [new File(['y'], 'p2.jpg', { type: 'image/jpeg' })] } });
+    await waitFor(() => expect(waiting).toHaveLength(2));
+    await act(async () => { waiting[1]([{ text: '19.01.2016 FSME-Immun', page: 0, y: 0.5 }]); });
+    expect(screen.getByText(/Foto wird gelesen/)).toBeInTheDocument(); // page 1 still being read
+    await act(async () => { waiting[0]([{ text: '14.09.2006 Boostrix Polio', page: 0, y: 0.5 }]); });
+    expect(await screen.findByText(/2 Zeile\(n\) erkannt/)).toBeInTheDocument();
+    expect(document.querySelectorAll('table.entries tbody tr')).toHaveLength(2);
+  });
+});
+
 describe('booklet cross-check (Claude)', () => {
   it('replaces a page the device misread with the cross-check reading, then reads later pages by cross-check alone; never confirms', async () => {
     const posts: string[] = [];

@@ -26,16 +26,16 @@ export async function secondReaderAvailable(): Promise<boolean> {
   }
 }
 
-/** A smaller JPEG of the photo (long edge ≤ 2000 px), made in memory: quicker to send over a hotspot. */
+/** A smaller JPEG of the photo (long edge ≤ 1568 px, the size the API reads images at), made in memory: quicker to send over a hotspot. */
 async function shrink(photo: Blob): Promise<{ data: string; mediaType: 'image/jpeg' }> {
   const bitmap = await createImageBitmap(photo);
-  const scale = Math.min(1, 2000 / Math.max(bitmap.width, bitmap.height));
+  const scale = Math.min(1, 1568 / Math.max(bitmap.width, bitmap.height));
   const canvas = document.createElement('canvas');
   canvas.width = Math.round(bitmap.width * scale);
   canvas.height = Math.round(bitmap.height * scale);
   canvas.getContext('2d')!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
   bitmap.close();
-  const url = canvas.toDataURL('image/jpeg', 0.9);
+  const url = canvas.toDataURL('image/jpeg', 0.85);
   return { data: url.slice(url.indexOf(',') + 1), mediaType: 'image/jpeg' };
 }
 

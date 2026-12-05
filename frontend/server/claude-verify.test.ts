@@ -56,4 +56,17 @@ describe('Claude second reader (laptop server)', () => {
     expect(sanitize({ entries: [{ date: '2019', product: 'Menveo', text: 5, legible: 'yes', confirmation: 'approved' }] }).entries).toEqual([{ date: '2019', product: 'Menveo', text: '', legible: false, confirmation: null }]);
     expect(sanitize({ entries: [{ date: '2019-01-02', product: 'Menveo', text: 'x', legible: true, confirmation: 'stamp' }] }).entries[0].confirmation).toBe('stamp');
   });
+
+  it('a faster model chosen on the laptop is used without the Opus-only options', async () => {
+    const create = vi.fn(async () => answer({ birth_date: null, entries: [] }));
+    const mw = verifyMiddleware({ enabled: true, model: 'claude-haiku-5-5', makeClient: () => ({ beta: { messages: { create } } }) });
+    expect((await call(mw, { method: 'GET', url: '/api/verify/status' })).json.model).toBe('claude-haiku-5-5');
+    const r = await call(mw, { body: photo });
+    expect(r.json).toMatchObject({ ok: true, model: 'claude-haiku-5-5' });
+    const req = (create.mock.calls[0] as unknown as [any])[0];
+    expect(req.model).toBe('claude-haiku-5-5');
+    expect(req.speed).toBeUndefined();
+    expect(req.fallbacks).toBeUndefined();
+    expect(req.output_config.effort).toBe('low');
+  });
 });
