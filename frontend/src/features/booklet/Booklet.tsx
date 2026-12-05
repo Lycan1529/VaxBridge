@@ -107,7 +107,7 @@ export function Booklet({ lang, booklet, settings, onChange, onUpdate, onCanton,
     {booklet.entries.length > 0 && <div className="table-wrap"><table className="entries">
       <thead><tr><th>{u.entryDate}</th><th>{u.entryProduct}</th><th>{u.entryRaw}</th><th>{u.entryVerified}</th><th>{u.entryState}</th><th>{u.entryActions}</th></tr></thead>
       <tbody>{booklet.entries.map(e => <EntryRow key={e.id} e={e} all={booklet.entries} lang={lang} reviewer={reviewer}
-        onConfirm={() => updateEntry(e.id, { review: 'confirmed', reviewedBy: reviewer, reviewedAt: stamp() })}
+        onConfirm={() => updateEntry(e.id, { review: 'confirmed', legible: true, reviewedBy: reviewer, reviewedAt: stamp() })}
         onReject={legible => updateEntry(e.id, { review: 'rejected', reviewedBy: reviewer, reviewedAt: stamp(), ...(legible === false ? { legible: false } : {}) })}
         onCorrect={after => updateEntry(e.id, x => corrected(x, after, reviewer, stamp()))}
         onRemove={() => removeEntry(e.id)} />)}</tbody>

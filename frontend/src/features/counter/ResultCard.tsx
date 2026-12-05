@@ -1,44 +1,60 @@
-import { t } from '../../integration/engine';
+import { Citations, CalcSteps, MsgList } from '../../components/Citations';
+import { swissDate, t } from '../../integration/engine';
 import type { Lang } from '../../integration/types';
-import type { V1Result } from '../../integration/v1';
-import type { V1Outcome } from '../../integration/v1-types';
-import { fill, UI_TEXT, v1Text } from '../../i18n/ui';
+import type { ProtoItem } from '../../integration/v1';
+import { fill, UI_TEXT } from '../../i18n/ui';
+import { Icon, type IconName } from '../../components/Icon';
 
-const DIMENSIONS = ['clinical', 'cantonal_permission', 'medical_order', 'doctor_required', 'insurance'] as const;
+const ICON: Record<string, IconName> = {
+  GIVE_COVERED: 'check', GIVE_SELFPAY: 'check', REFER_DOCTOR: 'doctor', NOT_RECOMMENDED: 'minus', NOT_DUE: 'clock', NEED_INFO: 'question',
+};
+const LAYERS = ['recommended', 'covered', 'canton', 'doctor'] as const;
+/** a layer value that speaks for the vaccination today (green), against it (red), or open (amber) */
+const TONE: Record<string, 'pos' | 'neg' | 'open' | 'neutral'> = {
+  yes: 'pos', allowed: 'pos', optional: 'neutral', no: 'neg', not_allowed: 'neg', not_allowed_first_dose: 'neg', below_min_age: 'neg',
+  ask: 'open', ask_followup: 'open', unknown: 'open', not_in_pharmacy_yet: 'neg',
+};
 
-/**
- * One vaccine as the shared v1 adapter returns it: six separate outputs, each with its status, reason and
- * missing information. A card counts as answered only if no output is unknown; until then it is NEED_INFO.
- */
-export function ResultCard({ r, lang }: { r: V1Result; lang: Lang }) {
+/** One vaccine: the engine's answer, the four separately sourced rule layers, and who approved the rules. */
+export function ResultCard({ r, lang, canton }: { r: ProtoItem; lang: Lang; canton: string }) {
   const u = UI_TEXT[lang];
-  if (!r.ok) {
-    return <article className="card verdict-NEED_INFO" data-verdict="NEED_INFO" aria-labelledby={`v-${r.vaccine}`}>
-      <header className="card-head">
-        <h3 id={`v-${r.vaccine}`} className="vname">{t(lang, 'vaccine', r.vaccine)}</h3>
-        <span className="verdict pill">{u.assessmentFailed}</span>
-      </header>
-    </article>;
-  }
-  const a = r.assessment;
-  const outputs: [string, V1Outcome][] = [...DIMENSIONS.map(k => [k, a[k]] as [string, V1Outcome]), ['safety', a.safety.decision]];
-  const open = outputs.some(([, o]) => o.status === 'unknown' || o.status === 'contradictory');
-  const missing = [...new Set(outputs.flatMap(([, o]) => o.missing_information))];
-  return <article className="card verdict-NEED_INFO" aria-labelledby={`v-${r.vaccine}`} data-verdict={open ? 'NEED_INFO' : 'ANSWERED'}>
+  const doctorReasons = r.layers.doctor.reasons || [];
+  const tone = (k: string, v: string) => (k === 'doctor' ? (v === 'yes' ? 'neg' : v === 'no' ? 'pos' : 'open') : TONE[v] ?? 'neutral');
+  return <article className={`card verdict-${r.verdict}`} aria-labelledby={`v-${r.vaccine}`} data-verdict={r.verdict}>
     <header className="card-head">
-      <h3 id={`v-${r.vaccine}`} className="vname">{t(lang, 'vaccine', r.vaccine)}</h3>
-      <span className="verdict pill">{u.noDecision}</span>
+      <span className="ico" aria-hidden="true"><Icon name={ICON[r.verdict] ?? 'question'} /></span>
+      <div className="card-title">
+        <h3 id={`v-${r.vaccine}`} className="vname">{t(lang, 'vaccine', r.vaccine)}</h3>
+        <p className="verdict">{t(lang, 'verdict', r.verdict)}</p>
+        {r.reason && <p className="reason">{t(lang, 'reason', r.reason)}</p>}
+      </div>
     </header>
-    {missing.length > 0 && <div className="missing"><strong>{u.missingInfo}</strong>
-      <ul>{missing.map(m => <li key={m}>{v1Text(lang, m)}</li>)}</ul></div>}
-    <details className="dims">
-      <summary>{fill(u.checksSummary, { n: String(outputs.length), unknown: String(outputs.filter(([, o]) => o.status === 'unknown').length) })}</summary>
-      <ul className="layers">{outputs.map(([k, o]) => <li key={k} data-dimension={k} data-status={o.status}>
-        <span className="dim">{u.dimension[k as keyof typeof u.dimension]}</span>
-        <span className={`val val-${o.status}`}>{u.v1Status[o.status as keyof typeof u.v1Status] ?? o.status}</span>
-        <span className="reason">{v1Text(lang, o.reason)}</span>
-      </li>)}</ul>
-      {a.trace.citations.length === 0 && <p className="cond">{u.noVerifiedSources}</p>}
-    </details>
+    <ul className="layers">
+      {LAYERS.map(k => {
+        const l = r.layers[k];
+        return <li key={k} className={`layer tone-${tone(k, l.value)}`} data-layer={k} data-value={l.value}>
+          <span className="dot" aria-hidden="true" />
+          <span className="layer-name">{t(lang, 'layer', k)}</span>
+          <span className="layer-val">{t(lang, 'value', l.value)}</span>
+          <Citations ids={l.cite} lang={lang} />
+        </li>;
+      })}
+    </ul>
+    {doctorReasons.length > 0 && <MsgList items={doctorReasons} group="reason" lang={lang} className="notes doctor" />}
+    {r.history && <CalcSteps steps={r.history.calc} lang={lang}
+      summary={t(lang, 'status', r.history.status) + (r.history.due ? ` · ${u.due} ${swissDate(r.history.due)}` : '')} />}
+    {(r.notes.length > 0 || r.layers.canton.generalConditions) && <details className="more">
+      <summary>{fill(u.moreNotes, { n: String(r.notes.length + (r.layers.canton.generalConditions ? 1 : 0)) })}</summary>
+      <MsgList items={r.notes} group="note" lang={lang} />
+      {r.layers.canton.generalConditions && <p className="cond"><strong>{u.cantonConditions} {canton}:</strong> <span lang="en">{r.layers.canton.generalConditions}</span></p>}
+    </details>}
+    <footer className="approval">
+      {r.approval
+        ? <details>
+          <summary data-approved="true"><Icon name="seal" />{fill(u.approvedBy, { org: r.approval.organisation, date: swissDate(r.approval.date) })}</summary>
+          <p className="approval-basis">{r.approval.authorised_by} · {u.ruleSet} {r.approval.rule_set_version}<br /><span lang="en">{r.approval.basis}</span></p>
+        </details>
+        : r.blockedBy.length > 0 && <p className="not-approved" data-approved="false">{r.blockedBy.map(b => t(lang, 'reason', b)).join(' · ')}</p>}
+    </footer>
   </article>;
 }

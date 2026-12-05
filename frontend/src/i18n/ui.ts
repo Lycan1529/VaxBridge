@@ -5,6 +5,12 @@
 import type { Lang, Verdict } from '../integration/types';
 
 const de = {
+  moreNotes: 'Hinweise ({n})', approvedBy: 'Für Prototyp-Tests freigegeben von {org} · {date}', ruleSet: 'Regelwerk',
+  needAge: 'Alter eingeben (oder vollständiges Geburtsdatum im Impfausweis), dann erscheint die Auskunft.',
+  ageConflictShort: 'Alter und Geburtsdatum widersprechen sich – bitte links klären.',
+  prototypeBadge: 'Prototyp', prototypeNote: 'Regeln für Prototyp-Tests freigegeben von GSK (05.12.2026). Nicht für die Patientenversorgung.',
+  explainerApproved: 'Grundlage: Regelwerk, das GSK für Tests dieses Prototyps freigegeben hat ({date}). Die Apothekerin / der Apotheker entscheidet.',
+  stepHint: 'Antippen springt zur Frage',
   bookletShort: 'Impfausweis', riskShort: 'Risikofaktoren', recorded: 'Erfasst', stepDone: 'erfasst', stepOpen: 'offen', resultsTitle: 'Ergebnis',
   ageFromBirth: 'aus Geburtsdatum {date}', ageConflict: 'Das getippte Alter ({typed}) passt nicht zum Geburtsdatum (Alter {age}). Das Alter bleibt unbekannt, bis es geklärt ist.', ageUseBirth: 'Geburtsdatum verwenden',
   timerTarget: 'Ziel 30 s', checksSummary: '{n} Prüfungen · {unknown} × Unbekannt – Details',
@@ -81,6 +87,12 @@ const de = {
 type UI = typeof de;
 
 const fr: UI = {
+  moreNotes: 'Remarques ({n})', approvedBy: 'Validé pour les tests du prototype par {org} · {date}', ruleSet: 'Règles',
+  needAge: 'Saisir l’âge (ou la date de naissance complète du carnet) pour obtenir la réponse.',
+  ageConflictShort: 'L’âge et la date de naissance se contredisent – à clarifier à gauche.',
+  prototypeBadge: 'Prototype', prototypeNote: 'Règles validées par GSK pour les tests du prototype (05.12.2026). Pas pour les soins aux patients.',
+  explainerApproved: 'Base : règles validées par GSK pour les tests de ce prototype ({date}). Le pharmacien / la pharmacienne décide.',
+  stepHint: 'Toucher pour aller à la question',
   bookletShort: 'Carnet', riskShort: 'Facteurs de risque', recorded: 'Saisi', stepDone: 'saisi', stepOpen: 'ouvert', resultsTitle: 'Résultat',
   ageFromBirth: 'selon la date de naissance {date}', ageConflict: 'L’âge saisi ({typed}) ne correspond pas à la date de naissance (âge {age}). L’âge reste inconnu jusqu’à clarification.', ageUseBirth: 'Utiliser la date de naissance',
   timerTarget: 'Objectif 30 s', checksSummary: '{n} contrôles · {unknown} × inconnu – détails',
@@ -153,6 +165,12 @@ const fr: UI = {
 };
 
 const en: UI = {
+  moreNotes: 'Notes ({n})', approvedBy: 'Approved for prototype testing by {org} · {date}', ruleSet: 'Rule set',
+  needAge: 'Enter the age (or a full birth date from the booklet) to see the answer.',
+  ageConflictShort: 'Age and birth date contradict each other – please resolve on the left.',
+  prototypeBadge: 'Prototype', prototypeNote: 'Rules approved by GSK for prototype testing (05.12.2026). Not for patient care.',
+  explainerApproved: 'Basis: rules GSK approved for testing this prototype ({date}). The pharmacist decides.',
+  stepHint: 'Tap to jump to the question',
   bookletShort: 'Booklet', riskShort: 'Risk factors', recorded: 'Recorded', stepDone: 'recorded', stepOpen: 'open', resultsTitle: 'Result',
   ageFromBirth: 'from birth date {date}', ageConflict: 'The typed age ({typed}) does not match the birth date (age {age}). Age stays unknown until this is resolved.', ageUseBirth: 'Use birth date',
   timerTarget: 'Target 30 s', checksSummary: '{n} checks · {unknown} × unknown – details',
@@ -225,6 +243,12 @@ const en: UI = {
 };
 
 const it: UI = {
+  moreNotes: 'Note ({n})', approvedBy: 'Approvato per i test del prototipo da {org} · {date}', ruleSet: 'Regole',
+  needAge: 'Inserire l’età (o la data di nascita completa dal libretto) per vedere la risposta.',
+  ageConflictShort: 'Età e data di nascita si contraddicono – chiarire a sinistra.',
+  prototypeBadge: 'Prototipo', prototypeNote: 'Regole approvate da GSK per i test del prototipo (05.12.2026). Non per la cura dei pazienti.',
+  explainerApproved: 'Base: regole approvate da GSK per i test di questo prototipo ({date}). Decide il farmacista.',
+  stepHint: 'Toccare per andare alla domanda',
   bookletShort: 'Libretto', riskShort: 'Fattori di rischio', recorded: 'Registrato', stepDone: 'registrato', stepOpen: 'aperto', resultsTitle: 'Risultato',
   ageFromBirth: 'dalla data di nascita {date}', ageConflict: 'L’età digitata ({typed}) non corrisponde alla data di nascita (età {age}). L’età resta sconosciuta finché non è chiarita.', ageUseBirth: 'Usa la data di nascita',
   timerTarget: 'Obiettivo 30 s', checksSummary: '{n} controlli · {unknown} × sconosciuto – dettagli',

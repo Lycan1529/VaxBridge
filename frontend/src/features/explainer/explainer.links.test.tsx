@@ -11,7 +11,9 @@ describe('patient explainer without fetched texts', () => {
     fireEvent.change(screen.getByLabelText('Datum'), { target: { value: '2027-01-15' } });
     fireEvent.change(screen.getByRole('spinbutton'), { target: { value: '45' } });
     fireEvent.click(screen.getByRole('button', { name: /Diphtherie/ }));
-    for (let i = 0; i < 6 && document.querySelector('.question'); i++) {
+    for (const g of [/Schwanger/, /Immun/, /Impfausweis/]) fireEvent.click(within(screen.getByRole('radiogroup', { name: g })).getByRole('radio', { name: 'Nein' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Keine bekannt' }));
+  for (let i = 0; i < 6 && document.querySelector('.question'); i++) {
       fireEvent.click(within(document.querySelector<HTMLElement>('.question')!).getByRole('button', { name: 'Nein' }));
     }
     fireEvent.click(screen.getByRole('tab', { name: 'Patienten-Info' }));

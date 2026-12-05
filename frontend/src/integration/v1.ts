@@ -10,7 +10,7 @@
  */
 import { adaptExtraction, assessV1 } from '../../../integration/js-v1-adapter.mjs';
 import { ANTIGEN_TO_VACCINE, engine, nativeEngineForAdapter } from './engine';
-import type { Lang, Tri, VaccineId } from './types';
+import type { CounterItem, CounterResult, Facts, Lang, Tri, VaccineId } from './types';
 import type { Uncertain, V1Assessment, V1Category, V1Context, V1Event, V1Extraction } from './v1-types';
 import type { ReviewEntry } from '../state';
 
@@ -129,4 +129,50 @@ export function extractionRecord(extractionId: string, entries: ReviewEntry[]): 
         legible: e.legible === true ? true : e.legible === false ? false : 'uncertain' };
     }),
   }) as V1Extraction;
+}
+
+// ---------------------------------------------------------------------------------------------------------
+// Prototype answers. The team recorded a prototype-testing authorisation from GSK (engine/data/rules.json,
+// prototypeAuthorisation). In prototype mode the native engine may then turn its rule result into an answer;
+// every other gate still holds (open questions, unconfirmed booklet entries, unknown age, source conflicts).
+// The shared v1 adapter above is unchanged and still returns its contract output.
+// ---------------------------------------------------------------------------------------------------------
+export interface Approval { authorised_by: string; organisation: string; date: string; scope: string; rule_set_version: string; basis: string }
+export type ProtoItem = CounterItem & { approval: Approval | null; blockedBy: string[]; draft: { verdict: string; reason: string | null } };
+export type ProtoOutcome =
+  | { ok: true; results: ProtoItem[]; questions: string[]; authorisation: Approval | null; together: CounterResult['together'] }
+  | { ok: false; reason: string };
+
+const RISK_KEY: Record<string, keyof Facts['risk']> = {
+  risk_flu: 'flu', risk_covid: 'covid', risk_pneumo: 'pneumo', risk_rsv_high: 'rsv_high', risk_rsv_very_high: 'rsv_very_high', risk_meningo: 'meningo',
+};
+
+/** Native engine facts from the form; an unanswered question stays undefined (the engine then asks it). */
+export function factsFor(i: ContextInput, answers: Record<string, boolean>): Facts {
+  const risk: Facts['risk'] = {};
+  if (i.riskFactors !== null) for (const [ui, k] of Object.entries(RISK_KEY)) risk[k] = i.riskFactors.includes(ui);
+  const f: Facts = { pregnant: i.pregnant, immunodeficient: i.immunodeficient, hasBooklet: i.hasBooklet, risk, followUp: {} };
+  for (const [q, yes] of Object.entries(answers)) {
+    if (q.startsWith('RISK_')) (f.risk as Record<string, boolean>)[q.slice(5).toLowerCase()] = yes;
+    else if (q === 'TBE_AREA') f.staysInTbeArea = yes;
+    else if (q.startsWith('FOLLOWUP_')) (f.followUp as Record<string, boolean>)[q.slice(9).toLowerCase()] = yes;
+  }
+  return f;
+}
+
+export function prototypeAssess(i: ContextInput, answers: Record<string, boolean>, vaccines: VaccineId[]): ProtoOutcome {
+  const age = ageInput(i);
+  if (age.state !== 'known') return { ok: false, reason: age.reason };
+  const birthDate = i.birthDate && ageFromBirthDate(i.birthDate, i.date) !== null ? i.birthDate : undefined;
+  try {
+    const r = (nativeEngineForAdapter as { counter(q: unknown): CounterResult & { authorisation: Approval | null; results: ProtoItem[] } }).counter({
+      date: i.date, canton: i.canton, vaccines, mode: 'prototype',
+      ...(birthDate ? { birthDate } : { age: age.value }),
+      facts: factsFor(i, answers),
+      ...(i.history && i.history.length ? { history: i.history } : {}),
+    });
+    return { ok: true, results: r.results, questions: r.questions, authorisation: r.authorisation, together: r.together };
+  } catch {
+    return { ok: false, reason: 'ASSESSMENT_FAILED' };
+  }
 }

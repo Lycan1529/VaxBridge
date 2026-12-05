@@ -580,5 +580,19 @@
       "highRiskMinAge": 65,
       "veryHighRiskMinAge": 18
     }
+  },
+  "prototypeAuthorisation": {
+    "scope": "prototype_testing",
+    "authorised_by": "GSK representatives (START Hack League Zurich 2026 challenge partner)",
+    "organisation": "GSK",
+    "date": "2026-12-05",
+    "rule_set_version": "0.1.0",
+    "basis": "The team sent this rule file to the GSK representatives on 2026-12-05. They called back and authorised the team to use it to test the prototype and to display it as approved. Recorded by the team on 2026-12-05. Prototype testing only: not for patient care and not for public release.",
+    "display": {
+      "de": "Für Prototyp-Tests freigegeben von GSK (START Hack), 05.12.2026",
+      "fr": "Validé pour les tests du prototype par GSK (START Hack), 05.12.2026",
+      "en": "Approved for prototype testing by GSK (START Hack), 05.12.2026",
+      "it": "Approvato per i test del prototipo da GSK (START Hack), 05.12.2026"
+    }
   }
 }

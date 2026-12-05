@@ -188,21 +188,54 @@ for (const id of Object.keys(expectedBooklets)) {
   check(`${id} before pharmacist review: every vaccine it touches is unresolved`, r.statuses.filter(s => touched.has(s.vaccine) && s.status !== 'UNRESOLVED').map(s => s.vaccine), []);
   check(`${id} booklet statuses are marked unapproved`, r.statuses.every(s => s.approved === false), true);
 }
-// approval records in the data bundle never open the gate: the engine cannot verify who wrote them
-// (synthetic forged records only, not a real approval)
+// approval: per-citation records are never trusted; only the recorded prototype authorisation, in explicit
+// prototype mode, bound to this rule-set version and dated on/before the assessment, removes RULES_NOT_APPROVED
 {
   const q = { date: AFTER, age: 70, canton: 'ZH', vaccines: ['influenza'], facts: { pregnant: false, immunodeficient: false, hasBooklet: true } };
   const used = nav.counter(q).results[0];
+  check('without prototype mode the verdict stays NEED_INFO', [used.verdict, used.blockedBy.includes('RULES_NOT_APPROVED'), used.approval], ['NEED_INFO', true, null]);
+  const proto = nav.counter({ ...q, mode: 'prototype' });
+  check('prototype mode with the recorded authorisation: the draft becomes the verdict', [proto.results[0].verdict, proto.results[0].blockedBy], [used.draft.verdict, []]);
+  check('the verdict carries who authorised it', [proto.results[0].approval.organisation, proto.results[0].approval.scope, proto.authorisation.date], ['GSK', 'prototype_testing', data.rules.prototypeAuthorisation.date]);
+  check('an authorisation dated after the assessment does not apply', nav.counter({ ...q, date: '2026-12-04', mode: 'prototype' }).results[0].verdict, 'NEED_INFO');
+  const variant = (mut, label) => {
+    const rules = JSON.parse(JSON.stringify(data.rules)); mut(rules);
+    check(`prototype authorisation ${label}: gate stays closed`, E.create({ rules, cantons: data.cantons, products: data.products }).counter({ ...q, mode: 'prototype' }).results[0].verdict, 'NEED_INFO');
+  };
+  variant(r => { delete r.prototypeAuthorisation; }, 'missing');
+  variant(r => { r.prototypeAuthorisation.rule_set_version = '9.9.9'; }, 'for another rule-set version');
+  variant(r => { r.prototypeAuthorisation.scope = 'clinical_use'; }, 'with another scope');
+  variant(r => { r.prototypeAuthorisation.authorised_by = ' '; }, 'without a named authoriser');
+  variant(r => { r.prototypeAuthorisation.date = '2099-01-01'; }, 'dated in the future');
+  // forged per-citation records (synthetic) stay ignored, with and without registries
   const ids = [...new Set(Object.values(used.layers).flatMap(l => l.cite || []))];
   for (const [label, empty] of [['with registries', false], ['with empty source/citation registries', true]]) {
-    const rules = JSON.parse(JSON.stringify(data.rules)), cantons = JSON.parse(JSON.stringify(data.cantons));
+    const rules = JSON.parse(JSON.stringify(data.rules));
+    delete rules.prototypeAuthorisation;
     if (empty) { rules.sources = {}; rules.citations = {}; }
     rules.approvals = Object.fromEntries(ids.map(id => [id, { reviewer: 'FORGED', role: 'anything', date: '2099-01-01' }]));
-    const r = E.create({ rules, cantons, products: data.products }).counter(q).results[0];
-    check(`forged approval records ${label}: verdict stays NEED_INFO`, r.verdict, 'NEED_INFO');
-    check(`forged approval records ${label}: gate still lists RULES_NOT_APPROVED`, r.blockedBy.includes('RULES_NOT_APPROVED'), true);
+    const r = E.create({ rules, cantons: data.cantons, products: data.products }).counter({ ...q, mode: 'prototype' }).results[0];
+    check(`forged per-citation approvals ${label}: verdict stays NEED_INFO`, [r.verdict, r.blockedBy.includes('RULES_NOT_APPROVED')], ['NEED_INFO', true]);
     if (empty) check('unregistered citations count as no evidence', r.blockedBy.includes('NO_EVIDENCE'), true);
   }
+  // the authorisation never overrides the other gates: open questions and unconfirmed booklet entries
+  const open = nav.counter({ date: AFTER, age: 70, canton: 'ZH', vaccines: ['influenza'], facts: {}, mode: 'prototype' }).results[0];
+  check('prototype mode: an unanswered safety question still gives NEED_INFO', open.verdict, 'NEED_INFO');
+  const pend = nav.counter({ date: AFTER, birthDate: '1950-01-01', canton: 'ZH', vaccines: ['dtp'], facts: { pregnant: false, immunodeficient: false }, mode: 'prototype',
+    history: [{ date: '2020-05-01', product: 'Boostrix', verified: 'stamp', legible: true, review: 'pending' }] }).results[0];
+  check('prototype mode: an unconfirmed booklet entry is never counted', [pend.verdict, pend.reason, pend.history.status], ['NEED_INFO', 'HISTORY_UNRESOLVED', 'UNRESOLVED']);
+}
+
+// use cases in prototype mode (expected answers checked against D01/D02/D03 by the team; regression guard)
+{
+  const none = { flu: false, covid: false, pneumo: false, rsv_high: false, rsv_very_high: false, meningo: false };
+  const run = (age, f, v) => nav.counter({ date: AFTER, age, canton: 'ZH', vaccines: v, mode: 'prototype',
+    facts: { pregnant: false, immunodeficient: false, hasBooklet: false, risk: { ...none }, ...f } }).results.map(x => `${x.vaccine}:${x.verdict}${x.reason ? '(' + x.reason + ')' : ''}`);
+  check('GSK example 55, flu + shingles', run(55, {}, ['influenza', 'zoster']), ['influenza:GIVE_SELFPAY(OPTIONAL)', 'zoster:NOT_RECOMMENDED']);
+  check('66, flu + shingles, no booklet', run(66, {}, ['influenza', 'zoster']), ['influenza:GIVE_COVERED', 'zoster:REFER_DOCTOR(MO_NO_BOOKLET)']);
+  check('55 with a flu risk condition', run(55, { risk: { ...none, flu: true } }, ['influenza']), ['influenza:GIVE_COVERED']);
+  check('pregnant, flu', run(30, { pregnant: true }, ['influenza']), ['influenza:REFER_DOCTOR(MO_PREGNANCY)']);
+  check('immunodeficient, shingles', run(55, { immunodeficient: true }, ['zoster']), ['zoster:REFER_DOCTOR(MO_IMMUNO)']);
 }
 
 // cantonal source quality: the tool must say when the cantonal basis is weaker and where to check

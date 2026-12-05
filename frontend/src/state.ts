@@ -12,6 +12,8 @@ export interface Patient {
   hasBooklet: Tri;
   /** null = not asked yet; [] = "none known" recorded by the pharmacist */
   riskFactors: string[] | null;
+  /** answers to the engine's follow-up questions (FOLLOWUP_x, TBE_AREA, RISK_x): question code -> yes/no */
+  answers: Record<string, boolean>;
   history: ReviewEntry[] | null;
   historyName: string | null;
   /** id of the booklet the history was handed over from: the counter then always reads that booklet's CURRENT
@@ -53,7 +55,7 @@ export interface Settings { canton: string; date: string; reviewer: string }
 
 export const emptyPatient = (): Patient => ({
   age: null, birthDate: null, vaccines: [], pregnant: undefined, immunodeficient: undefined, hasBooklet: undefined,
-  riskFactors: null, history: null, historyName: null, historyLink: null, started: Date.now(),
+  riskFactors: null, answers: {}, history: null, historyName: null, historyLink: null, started: Date.now(),
 });
 let bookletSeq = 0;
 export const nextBookletId = () => ++bookletSeq;

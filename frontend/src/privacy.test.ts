@@ -19,12 +19,15 @@ describe('privacy by design', () => {
 });
 
 describe('single assessment boundary', () => {
-  it('only integration/v1.ts reaches the native engine, and only through the shared adapter', () => {
+  it('only integration/v1.ts reaches the native engine: the shared adapter, plus one call in prototype mode', () => {
     const direct = sources.filter(([p, s]) => /\.(counter|booklet)\(|nativeEngineForAdapter/.test(s) && !/integration\/(v1|engine)\.ts$/.test(p)).map(([p]) => p);
     expect(direct).toEqual([]);
     const v1 = sources.find(([p]) => p.endsWith('integration/v1.ts'))![1];
     expect(v1).toMatch(/from '\.\.\/\.\.\/\.\.\/integration\/js-v1-adapter\.mjs'/);
-    expect(v1).not.toMatch(/\.(counter|booklet)\(/);
+    expect(v1).not.toMatch(/\.booklet\(/);
+    // exactly one direct native call, inside prototypeAssess, and it always asks for prototype mode
+    expect(v1.match(/\.counter\(/g)).toHaveLength(1);
+    expect(v1.slice(v1.indexOf('export function prototypeAssess'))).toMatch(/\.counter\(\{[\s\S]{0,120}mode: 'prototype'/);
   });
 });
 

@@ -16,6 +16,50 @@ Without any server: open `frontend/dist/index.html` directly (works with Wi-Fi o
 because browsers block the OCR worker on `file://`; the app says so and manual entry stays available.
 Checks: `npm --prefix frontend test` (engine accuracy + frontend tests), `npm --prefix frontend run build`.
 
+## Prototype answers with GSK authorisation (05.12.2026), which supersedes "every vaccine shows unknown" below
+**What was authorised (as reported by the user, not by a signed document in this repo).** On 05.12.2026 the team sent the rule file (`engine/data/rules.json`, rule set 0.1.0) to the GSK representatives of the challenge. They called back to say the team may use it to **test the prototype** and **display it as approved**. This is recorded in `rules.json` under `prototypeAuthorisation`: scope `prototype_testing`, organisation GSK, date 2026-12-05, rule set 0.1.0, and the basis in words. No individual name is recorded because none was given; add the representative's name there if GSK agrees. **Prototype testing only. Not for patient care and not for public release.** The team lead still needs to confirm this on issue #7.
+
+**How the gate works (engine/src/engine.js).** The engine treats the authorisation as approval only when all of these hold:
+- the request says `mode: 'prototype'`;
+- scope is `prototype_testing`;
+- the rule-set version matches the engine's data (0.1.0);
+- organisation and authoriser are filled in;
+- the date is a full date on or before the assessment date.
+
+Any other case (no mode, wrong version, other scope, blank names, a later date) behaves as before: everything stays "not approved". The authorisation removes only the "rules not approved" block. These still hold an answer back:
+- open safety questions (pregnancy, immunodeficiency, risk factors);
+- unconfirmed or partial booklet entries;
+- source conflicts;
+- unverified cantonal entries;
+- missing evidence;
+- an age that conflicts with the birth date.
+
+Per-citation `rules.approvals` are still ignored, so forged records do nothing.
+
+**What the screen shows.** Each vaccine card shows:
+- the verdict (vaccinate today, covered or self-pay; refer to a doctor; not recommended; not due; information missing);
+- the reason;
+- the four sourced layers (recommended, covered, canton, doctor) with their citation chips;
+- the history calculation;
+- at the bottom, "Für Prototyp-Tests freigegeben von GSK · 05.12.2026", which opens the basis text.
+
+The header carries a PROTOTYP badge, and the footer says the tool is not for patient care. The patient sheet shows the plain verdict per vaccine, but only once no question is open.
+
+**Boundary change (needs Codex / team lead).** Codex's v1 adapter (`integration/js-v1-adapter.mjs`, byte-identical) cannot show answers by design, so the answers come from one direct native call in `frontend/src/integration/v1.ts` (`prototypeAssess`, always with `mode: 'prototype'`). It is still the only module that calls the engine (source test). Codex's RT10 "0 direct native calls" will therefore report one call.
+
+**Evidence (05.12.2026).**
+- `node engine/tests/run.js` passes 1038/1038. This includes:
+  - the prototype-gate checks: every invalid authorisation stays closed; questions, pending booklet lines and forged approvals still block;
+  - a use-case regression set.
+- Vitest passes 74/74, and the build passes.
+- Browser tour on an iPad landscape view with touch:
+  - the GSK example takes 6 taps plus typing "55";
+  - booklet B3 handed to the counter gives flu covered, shingles not due, dT information missing (year-only 1968 entry) and TBE covered;
+  - "Neue Person" clears everything;
+  - 0 external requests, 0 console errors, nothing stored.
+
+**Look.** GSK-style orange (#f36633) on warm white with a dark side rail. Fonts are Bricolage Grotesque (headings) and Figtree (text), both bundled locally (OFL, no CDN). Large touch targets, and one result card per vaccine coloured by verdict.
+
 ## P0 safety correction (04.12.2026) — supersedes the verdict behaviour described below
 Follows Codex's independent review (PR #4) and the team lead's P0 instruction. Optional features are paused.
 
@@ -59,46 +103,49 @@ Follows Codex's independent review (PR #4) and the team lead's P0 instruction. O
 | Privacy | Memory only; "New patient" wipes; no storage, network, analytics, CDN; OCR data not cached | Privacy source scan; e2e: 0 requests, empty storage and IndexedDB |
 | Live jury test: change one fact / switch language | Changed cards and rows are highlighted; language switch marks nothing | App test "highlights exactly what changed" |
 
-## Live demo script — honest version (about 3 minutes, after the P0 safety correction)
-**Before going on stage:** run from `feature/frontend` (main does not contain this app). `npm ci --prefix frontend`, then `npm run patient-info --prefix frontend` (fetches the Infovac texts; without it the patient sheet shows links only), then `npm run build --prefix frontend && npx --prefix frontend vite preview`. Have the B5 photo on the laptop. Date stays 05.12.2026, canton ZH.
+## Live demo script (about 3 minutes, prototype answers)
+**Before going on stage:** run from `feature/frontend`:
+1. `npm ci --prefix frontend`
+2. `npm run patient-info --prefix frontend`
+3. `npm run build --prefix frontend && npx --prefix frontend vite preview`
 
-The app shows **no vaccination decision** for any vaccine, on purpose: no rule has been approved by a qualified reviewer yet. The demo shows that the tool asks instead of guessing, refuses to answer without approved sources, and makes the pharmacist check every booklet line. Dry-run on 04.12.2026 in Chromium: every step behaves as written. Do not say or show "covered", "self-pay" or "refer": the app no longer displays them.
+Canton ZH; the date is the day of the demo. Say once at the start: "Prototype. GSK authorised us to test it with these rules; it is not for patient care."
 
 | # | Do | The screen shows | Say |
 |---|---|---|---|
-| 1 | Quick entry `55, Grippe + Zoster, ZH` → Übernehmen | Two cards "Keine Entscheidung (offen)", six lines each "Unbekannt", list "Was fehlt": pregnancy, risk factors and immunodeficiency, booklet | "GSK's own example. A 55-year-old: the tool does not guess. It lists exactly what it needs to know." |
-| 2 | Sicherheitscheck: Schwanger *Nein*, Immunschwäche *Nein*; Risikofaktoren *Keine bekannt* | "Was fehlt" shrinks; the lines stay "Unbekannt" | "Every answer is recorded as given. An unanswered question stays unknown. It is never treated as 'no'." |
-| 3 | Switch to FR, then back to DE | Same cards, same statuses | "Same assessment in every language. Only the words change." |
-| 4 | Tab Impfausweis → demo booklet B3 → type initials `AB` in "Prüfende Person" | 17 lines, all pending; banner "17 Einträge müssen geprüft werden, bevor sie als Impfung zählen" | "A transcribed booklet is only a draft. Nothing in it counts until the pharmacist checks it." |
-| 5 | Line "1968 Tetanus lt. Pat" → Korrigieren → enter a date → Übernehmen → open "Herkunft" | Original reading kept, correction "1968 · Tetanus → … · Tetanus" with AB and time | "Every correction is traceable: what was read, what was changed, by whom, when. Nothing is overwritten." |
-| 6 | The three "Covid Comirnaty" lines (no stamp) → *Zählt nicht*; confirm the rest → "Im Schalter-Assistenten verwenden" | Counter with "Impfausweis geladen"; age taken from the booklet's birth date (age field locked); flu and shingles still selected; "Was fehlt" now asks again for pregnancy and risk factors (new person record) | "Lines without proof are kept on record but do not count as vaccinations. A stamp alone is not a confirmation; only the pharmacist's click is." |
-| 6b | Schwanger *Nein*, Immunschwäche *Nein*, Risikofaktoren *Keine bekannt* | "Was fehlt" is gone. The reasons left are "Regeln noch nicht von einer qualifizierten Fachperson freigegeben" and "Keine geprüfte Sicherheitsprüfung (Kontraindikationen) vorhanden" | "Everything is known now. What is missing is exactly what a machine must not supply: a qualified approval and a safety screen." |
-| 7 | Tab Impfausweis → Leeres Formular → upload the B5 photo → "Foto lesen (auf dem Gerät)" | Rows read in about 5 s, all "Aus Foto gelesen", pending | "The photo is read on this laptop. Nothing leaves the device. Every row still needs the pharmacist: OCR is a typing aid, not a decision." |
-| 8 | Tab Patienten-Info → FR → (Drucken) | "Pas encore de décision vaccinale", then per vaccine the disease and side effects word for word from Infovac, with page date and link | "For the patient: information in their language, quoted word for word from Infovac, with the source. No recommendation until there is a decision." |
-| 9 | Neue Person | Everything cleared | "Nothing is stored. A new person starts empty." |
+| 1 | Age `55`, tap Grippe + Herpes Zoster | Two cards "Information fehlt", progress 2/6 | "GSK's example. It doesn't guess: it needs three safety answers and risk factors." |
+| 2 | Schwanger *Nein*, Immunschwäche *Nein*, Impfausweis *Nein*, Risikofaktoren *Keine bekannt* | Flu: "Heute impfen – selbst bezahlt" (optional, not covered, allowed in ZH, no doctor). Shingles: "Nicht empfohlen" (under 65). Each card shows "Für Prototyp-Tests freigegeben von GSK · 05.12.2026" | "Under 30 seconds. Every line has its source: tap a chip and you see the exact passage." |
+| 3 | Tap a citation chip (e.g. D02 §4.6) | Document, version, page, original quote | "Explicit rules, not a language model." |
+| 4 | Change the age to `66` | Flu: self-pay (before 1.1.2027 insurance does not pay pharmacy vaccination). Shingles: doctor needed (no booklet) | "Change one fact: the answer and its reasons change." |
+| 5 | Set the date to 15.01.2027 | Flu becomes "Heute impfen – von der Grundversicherung bezahlt" | "The insurance reform from 1 January 2027 is built in." Keep this date for the rest of the demo: before it, every pharmacy vaccination is self-pay. |
+| 6 | Age back to `55`, Risikofaktoren: tap Grippe-Risikoerkrankung; then Schwanger *Ja* | Flu covered (risk indication); with pregnancy "An Ärztin/Arzt verweisen" with the reason | "Pregnancy always goes to the doctor. The tool does not diagnose." |
+| 7 | FR, then DE | Same verdicts | "Same answer in every language." |
+| 8 | Tab Impfausweis → demo booklet B3 → initials `AB` → confirm the lines, mark the unstamped Covid lines "Zählt nicht" → use in counter → answer the three safety questions | Flu covered, shingles not due, dT "information missing" (1968 has only a year), TBE covered | "Nothing in a booklet counts until the pharmacist confirms it. A year without a day stays open." |
+| 9 | Tab Patienten-Info → FR → Drucken | Plain verdict per vaccine plus Infovac's own text | "For the patient, in their language." |
+| 10 | Neue Person | Empty | "Nothing is stored." |
 
-Closing line: "The rules engine computes every answer already. What stands between it and the pharmacist is the approval gate: as soon as a qualified reviewer signs off a rule and its sources, that answer can be shown. Nothing reaches the counter that nobody has checked."
+Checked in the engine and in the browser on 05.12.2026: 55 gives self-pay and not recommended on both dates; 66 gives self-pay on 06.12.2026 and covered on 15.01.2027; 55 with flu risk gives covered on 15.01.2027 only; B3 as in step 8 on 15.01.2027.
 
-Fallbacks: if the photo reading is slow, skip step 7. If the patient texts were not fetched, step 8 shows links only; say "texts are fetched from Infovac when the demo is built, because we may not redistribute them."
+Fallback: if the patient texts were not fetched, the sheet shows links only.
 
-## Pitch notes (honest version)
-**Message:** a vaccination assistant that is safe to be wrong in front of. It asks instead of guessing, shows its sources, refuses to answer without approval, and the pharmacist decides.
+## Pitch notes (prototype version)
+**Message:** a counter assistant that answers in under 30 seconds, from rules GSK authorised for this prototype, with a source for every line, and that still says "I don't know" when it lacks a fact.
 
-**Numbers you can say (all measured 04.12.2026):**
-- Rules engine: 1021 of 1021 automated checks pass. That includes 289 safety checks: unknown stays unknown, unconfirmed entries never count, invalid dates are rejected, no answer without approval.
-- 61 of 61 source quotes found word for word in the official documents (D01–D05). The cantonal table rebuilt from the xlsx is identical (208 rows).
-- Independent review by our second agent (Codex): 11 of 11 safety findings fixed; the browser check shows 0 direct engine calls.
-- Privacy: 0 network requests during use, nothing stored, works offline from a single file.
-- Photo reading on 68 real booklet entries: the product is found for 87 %, but date and product are both right for only 24 %. On printed stickers (B5) 9 of 13 are fully right; on old handwriting (B4) 0 of 15.
+**Numbers you can say (05.12.2026):**
+- 1038 of 1038 engine checks pass.
+- 74 frontend tests pass.
+- 61 of 61 quotes are found word for word in D01 to D05.
+- The cantonal table is identical to the xlsx (208 rows).
+- The GSK example takes 6 taps.
+- 0 network requests; nothing stored.
+- Photo reading of the booklet: product found for 87 % of entries, date and product both right for 24 %. That is why every line needs the pharmacist.
 
-**Do not claim:** that it gives vaccination advice today, that it is clinically validated, that the OCR reads handwriting, or that the 1021 checks prove medical correctness (they test the logic against our reading of the documents).
+**Do not claim:** clinical validation, public release, that the OCR reads handwriting, or that GSK approved the rules for patient care. The authorisation is for prototype testing.
 
 **Likely questions:**
-- *"Why does it never give an answer?"* No rule has been approved by a qualified person yet, and the shared contract requires verified sources for any definite answer. The answer is computed. It is held back by design. Approval is one record per source (reviewer, role, date).
-- *"What would it take to switch answers on?"* A qualified reviewer approves the rules and sources for a vaccine. Codex's adapter then lets those answers through. Everything else stays held back.
-- *"Why not use an AI to read the booklet?"* Booklet photos are health data. The rules forbid unapproved external AI or OCR services, so the reading happens on the device. With approval, a vision model could read better, but every row would still need the pharmacist.
-- *"What if the booklet is wrong or unreadable?"* The line stays open. The pharmacist confirms, corrects (traceable) or marks it "does not count". A year without a day stays a year, never 1 January.
-- *"Same in German and French?"* Yes: the assessment is language-free codes. DE/FR/IT/EN only change the words. The medical meaning of our FR/IT wording still needs a native-speaker review.
+- *"Who approved this?"* GSK's representatives authorised the rule file for prototype testing on 05.12.2026. It is recorded in the rule file and shown on every answer. For real use, each rule would need a named qualified reviewer.
+- *"What if a fact is unknown?"* No answer: it asks. Unknown is never treated as "no".
+- *"Why self-pay in December?"* Before 1.1.2027 insurance doesn't pay pharmacy vaccination. Show step 5.
 
 ## Decisions (proposed unless stated)
 | Decision | Why |

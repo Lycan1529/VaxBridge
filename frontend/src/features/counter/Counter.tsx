@@ -1,20 +1,25 @@
 import { useMemo, useState } from 'react';
 import { CASE_VACCINES, swissDate, t } from '../../integration/engine';
 import type { Lang, Tri, VaccineId } from '../../integration/types';
-import { ageFromBirthDate, ageInput, assess, type V1Result } from '../../integration/v1';
+import { ageFromBirthDate, ageInput, prototypeAssess, type ProtoOutcome } from '../../integration/v1';
+import { Citations } from '../../components/Citations';
+import { Icon } from '../../components/Icon';
 import { fill, RISK_FACTORS, UI_TEXT } from '../../i18n/ui';
 import { parseQuick } from './quickInput';
 import { contextInput, type Patient, type Settings } from '../../state';
 import { ResultCard } from './ResultCard';
 
-/** Assessments for the selected vaccines, only through the shared v1 adapter. */
-export function useAssessment(patient: Patient, settings: Settings, lang: Lang): V1Result[] | null {
-  return useMemo(() => patient.vaccines.length ? assess(contextInput(patient, settings), patient.vaccines, lang) : null,
-    [patient, settings, lang]);
+/** Answers for the selected vaccines (prototype mode: rules approved for prototype testing by GSK). */
+export function useAssessment(patient: Patient, settings: Settings): ProtoOutcome | null {
+  return useMemo(() => patient.vaccines.length ? prototypeAssess(contextInput(patient, settings), patient.answers, patient.vaccines) : null,
+    [patient, settings]);
 }
 
+/** Questions the form itself asks; any other engine question is asked in the result column. */
+const FORM_QUESTIONS = new Set(['PREGNANT', 'IMMUNODEFICIENT', 'HAS_BOOKLET']);
+
 export function Counter({ lang, patient, settings, results, onChange, onSettings }: {
-  lang: Lang; patient: Patient; settings: Settings; results: V1Result[] | null;
+  lang: Lang; patient: Patient; settings: Settings; results: ProtoOutcome | null;
   onChange: (p: Patient) => void; onSettings: (s: Settings) => void;
 }) {
   const u = UI_TEXT[lang];
@@ -50,9 +55,12 @@ export function Counter({ lang, patient, settings, results, onChange, onSettings
     { id: 'f-pregnant', label: u.pregnant, done: patient.pregnant !== undefined },
     { id: 'f-immuno', label: u.immuno, done: patient.immunodeficient !== undefined },
     { id: 'f-booklet', label: u.bookletShort, done: patient.hasBooklet !== undefined },
-    { id: 'f-risk', label: u.riskShort, done: patient.riskFactors !== null },
+    // risk factors: recorded on the left, or every risk question the engine asked was answered on the right
+    { id: 'f-risk', label: u.riskShort, done: patient.riskFactors !== null || (Object.keys(patient.answers).some(k => k.startsWith('RISK_'))
+      && !(results && results.ok && results.questions.some(q => q.startsWith('RISK_')))) },
   ];
   const doneCount = steps.filter(x => x.done).length;
+  const extra = results && results.ok ? results.questions.filter(q => !FORM_QUESTIONS.has(q)) : [];
   const jump = (id: string) => { const el = document.getElementById(id); el?.scrollIntoView({ block: 'center', behavior: 'smooth' }); el?.querySelector<HTMLElement>('input, button')?.focus({ preventScroll: true }); };
 
   return <section aria-labelledby="counter-title" className="pane counter">
@@ -131,16 +139,31 @@ export function Counter({ lang, patient, settings, results, onChange, onSettings
           <button type="button" className="link" onClick={() => onChange({ ...patient, history: null, historyName: null, historyLink: null, birthDate: null })}>{u.remove}</button>
         </div>}
 
-        {!results && <div className="empty panel"><span className="empty-ico" aria-hidden="true">💉</span><p>{u.emptyHint}</p></div>}
-        {results && <>
-          <p className="gate" role="status">{u.noDecisionYet}</p>
+        {!results && <div className="empty"><Icon name="counter" size={34} /><p>{u.emptyHint}</p></div>}
+        {results && !results.ok && <div className="alert" role="status">{v1AgeText(u, results.reason)}</div>}
+        {results && results.ok && <>
+          {extra.length > 0 && <div className="questions" role="group" aria-label={u.openQuestions}>
+            <h3>{u.openQuestions}</h3>
+            {extra.map(q => <div key={q} className="question">
+              <span>{t(lang, 'question', q)}</span>
+              <span className="qbtns">
+                <button type="button" onClick={() => onChange({ ...patient, answers: { ...patient.answers, [q]: true } })}>{u.yes}</button>
+                <button type="button" onClick={() => onChange({ ...patient, answers: { ...patient.answers, [q]: false } })}>{u.no}</button>
+              </span>
+            </div>)}
+          </div>}
           <div className="results">
-            {results.map(r => <ResultCard key={r.vaccine} r={r} lang={lang} />)}
+            {results.results.map(r => <ResultCard key={r.vaccine} r={r} lang={lang} canton={settings.canton} />)}
           </div>
+          {results.together && <div className="together"><strong>{u.together}</strong> {t(lang, 'together', results.together.code)} <Citations ids={results.together.cite} lang={lang} /></div>}
         </>}
       </aside>
     </div>
   </section>;
+}
+
+function v1AgeText(u: (typeof UI_TEXT)[Lang], reason: string) {
+  return reason === 'AGE_CONFLICTS_WITH_BIRTH_DATE' ? u.ageConflictShort : reason === 'ASSESSMENT_FAILED' ? u.assessmentFailed : u.needAge;
 }
 
 function TriToggle({ id, label, value, onChange, lang }: { id: string; label: string; value: Tri; onChange: (v: Tri) => void; lang: Lang }) {

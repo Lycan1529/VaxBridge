@@ -351,6 +351,7 @@
       var age = birth ? ageOn(birth, today) : input.age;
       var facts = Object.assign({ risk: {} }, input.facts || {});
       facts._canton = input.canton;
+      var auth = prototypeAuthorisation(input);
       // Nothing is assumed: an unanswered pregnancy or immunodeficiency question stays unknown and is asked.
       var assumptions = [];
       if (typeof age !== 'number' || !isFinite(age) || age < 0 || age > 130 || Math.floor(age) !== age) throw new RangeError('Age unknown');
@@ -428,12 +429,12 @@
         // unverified. Otherwise the verdict is NEED_INFO and the draft is kept for reviewers only.
         var draft = { verdict: verdict, reason: reasonCode };
         var used = uniq([].concat(rec.cite || [], cov.cite || [], can.cite || [], doc.cite || [], hs ? hs.cite : []));
-        var gate = approvalGate(used, can);
+        var gate = approvalGate(used, can, auth);
         if (verdict !== 'NEED_INFO' && gate.length) { verdict = 'NEED_INFO'; reasonCode = gate[0]; }
 
         var layers = { recommended: rec, covered: cov, canton: can, doctor: doc };
         return {
-          vaccine: v, verdict: verdict, reason: reasonCode, draft: draft, blockedBy: gate,
+          vaccine: v, verdict: verdict, reason: reasonCode, draft: draft, blockedBy: gate, approval: gate.length ? null : auth,
           layers: layers, history: hs, questions: uniq(questions), notes: uniq(notes),
           clinical: v1Outcome('CLINICAL', rec.value, questions, gate),
           cantonal_permission: v1Outcome('CANTON', can.value, questions, can.differsFromPharmaSuisse ? ['UNRESOLVED_SOURCE_CONFLICT'].concat(gate) : gate),
@@ -451,6 +452,7 @@
 
       return {
         input: { date: input.date, age: age, canton: input.canton, vaccines: input.vaccines },
+        authorisation: auth,
         results: results,
         together: together(input.vaccines),
         questions: uniq([].concat.apply([], results.map(function (r) { return r.questions; }))),
@@ -460,11 +462,22 @@
     }
 
     // ---------- approval and provenance gate ----------
-    // The native engine has NO way to verify a qualified clinical approval: an approval record in the data bundle
-    // could be written by anyone (no identity, no signature, no binding to the exact rule branch or to the evidence
-    // version). So the gate never opens here, whatever data.rules.approvals contains. Activation needs a separate,
-    // team-approved approval workflow outside this file. Citations that are not in the registry count as no evidence.
-    function approvalGate(citeIds, can) {
+    // Per-citation approval records (data.rules.approvals) are never trusted: anyone can write them.
+    // The ONLY way the gate opens is a prototype authorisation that the team recorded in the rule file
+    // (data.rules.prototypeAuthorisation) AND a caller that explicitly asks for prototype mode.
+    // The authorisation must name who authorised it, be scoped to prototype testing, be bound to this exact
+    // rule-set version and date from on or before the assessment date. It only removes RULES_NOT_APPROVED:
+    // open questions, unconfirmed booklet entries, source conflicts and unverified canton entries still block.
+    var AUTH = R.prototypeAuthorisation || null;
+    function prototypeAuthorisation(input) {
+      if (!input || input.mode !== 'prototype' || !AUTH) return null;
+      var ok = AUTH.scope === 'prototype_testing' && AUTH.rule_set_version === (R.meta && R.meta.version) &&
+        typeof AUTH.authorised_by === 'string' && AUTH.authorised_by.trim() && typeof AUTH.organisation === 'string' && AUTH.organisation.trim() &&
+        isFullDate(AUTH.date) && AUTH.date <= input.date;
+      return ok ? { authorised_by: AUTH.authorised_by, organisation: AUTH.organisation, date: AUTH.date, scope: AUTH.scope,
+        rule_set_version: AUTH.rule_set_version, basis: AUTH.basis || '' } : null;
+    }
+    function approvalGate(citeIds, can, auth) {
       var reasons = [];
       if (can && can.differsFromPharmaSuisse) reasons.push('UNRESOLVED_SOURCE_CONFLICT');
       if (can && /unverified/i.test(can.confidence || '')) reasons.push('CANTON_ENTRY_UNVERIFIED');
@@ -473,7 +486,7 @@
         var c = R.citations && R.citations[id]; return !!(c && R.sources && R.sources[c.doc]);
       });
       if (!known.length || known.length < citeIds.length) reasons.push('NO_EVIDENCE');
-      reasons.push('RULES_NOT_APPROVED');
+      if (!auth) reasons.push('RULES_NOT_APPROVED');
       return reasons;
     }
     // v1 outcome objects: never definitive here, because v1 needs verified provenance and none exists yet.
@@ -529,7 +542,7 @@
       var statuses = CASE_VACCINES.map(function (v) { return statusFor(v, ctx); });
       var other = hist.doses.filter(function (d) { return !d.vaccines.length; }).map(function (d) { return { date: d.dateText, product: d.product, antigens: d.antigens, travel: d.travel }; });
       // statuses are drafts as well: approved=false until qualified approval exists (see approvalGate)
-      statuses.forEach(function (st) { st.approved = approvalGate(st.cite, null).length === 0; });
+      statuses.forEach(function (st) { st.approved = approvalGate(st.cite, null, prototypeAuthorisation(input)).length === 0; });
       return { age: age, canton: input.canton, statuses: statuses, otherVaccines: other, problems: hist.problems, doses: hist.doses.map(function (d) { return { date: d.dateText, product: d.product, antigens: d.antigens, vaccines: d.vaccines, verified: d.verified, approx: d.approx }; }) };
     }
 

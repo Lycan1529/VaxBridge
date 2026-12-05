@@ -6,6 +6,7 @@ import { defaultSettings, emptyBooklet, emptyPatient, withLinkedHistory, type Bo
 import { Counter, useAssessment } from './features/counter/Counter';
 import { Booklet } from './features/booklet/Booklet';
 import { Explainer } from './features/explainer/Explainer';
+import { Icon, type IconName } from './components/Icon';
 
 type Tab = 'counter' | 'booklet' | 'explainer';
 
@@ -18,7 +19,7 @@ export function App() {
   const patient = withLinkedHistory(rawPatient, booklet);
   const [now, setNow] = useState(Date.now());
   const u = UI_TEXT[lang];
-  const results = useAssessment(patient, settings, lang);
+  const results = useAssessment(patient, settings);
 
   useEffect(() => { document.documentElement.lang = lang; }, [lang]);
   useEffect(() => { const id = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(id); }, []);
@@ -34,44 +35,52 @@ export function App() {
       historyName: booklet.label || u.bookletStart, hasBooklet: true });
     setTab('counter');
   };
-  const tabs: { id: Tab; label: string }[] = [
-    { id: 'counter', label: u.tabCounter }, { id: 'booklet', label: u.tabBooklet }, { id: 'explainer', label: u.tabExplainer },
+  const tabs: { id: Tab; label: string; icon: IconName }[] = [
+    { id: 'counter', label: u.tabCounter, icon: 'counter' }, { id: 'booklet', label: u.tabBooklet, icon: 'booklet' }, { id: 'explainer', label: u.tabExplainer, icon: 'info' },
   ];
+  const seconds = Math.max(0, Math.floor((now - patient.started) / 1000));
 
   return <div className="app">
-    <header className="top no-print">
-      <div className="brand"><span className="logo" aria-hidden="true">✚</span>
-        <div><h1 className="title">{u.appName}</h1><div className="subtitle">{u.tagline}</div></div>
-      </div>
-      <div className="controls">
-        <label className="ctl"><span>{u.canton}</span>
-          <select value={settings.canton} onChange={e => setSettings({ ...settings, canton: e.target.value })}>
-            {CANTONS.map(c => <option key={c.code} value={c.code}>{c.code} – {c.name}</option>)}
-          </select>
-        </label>
-        <label className="ctl"><span>{u.date}</span>
-          <input type="date" value={settings.date} required onChange={e => e.target.value && setSettings({ ...settings, date: e.target.value })} />
-        </label>
-        <div className="lang" role="group" aria-label={u.language}>
-          {LANGS.map(l => <button key={l.code} type="button" lang={l.code} aria-pressed={lang === l.code} onClick={() => setLang(l.code)}>{l.label}</button>)}
-        </div>
-        <button type="button" className="ghost" onClick={newPatient}>{u.newPatient}</button>
-      </div>
-    </header>
-    <nav className="tabs no-print" aria-label="Module">
-      <div role="tablist">
+    <nav className="rail no-print" aria-label="Module">
+      <div className="mark" aria-hidden="true"><span /></div>
+      <div role="tablist" aria-orientation="vertical">
         {tabs.map(x => <button key={x.id} type="button" role="tab" aria-selected={tab === x.id} id={`tab-${x.id}`}
-          aria-controls={`panel-${x.id}`} onClick={() => setTab(x.id)}>{x.label}</button>)}
+          aria-controls={`panel-${x.id}`} onClick={() => setTab(x.id)}><Icon name={x.icon} size={24} /><span>{x.label}</span></button>)}
       </div>
-      <Timer seconds={Math.max(0, Math.floor((now - patient.started) / 1000))} label={u.timer} target={u.timerTarget} />
+      <div className="rail-foot">
+        <Timer seconds={seconds} label={u.timer} target={u.timerTarget} />
+        <button type="button" className="new-person" onClick={newPatient}><Icon name="plus" size={24} /><span>{u.newPatient}</span></button>
+      </div>
     </nav>
-    <main><div id={`panel-${tab}`} role="tabpanel" aria-labelledby={`tab-${tab}`}>
-      {tab === 'counter' && <Counter lang={lang} patient={patient} settings={settings} results={results} onChange={setPatient} onSettings={setSettings} />}
-      {tab === 'booklet' && <Booklet lang={lang} booklet={booklet} settings={settings} onChange={setBooklet} onUpdate={setBooklet}
-        onCanton={c => setSettings(s => ({ ...s, canton: c }))} onReviewer={r => setSettings(s => ({ ...s, reviewer: r }))} onUseInCounter={useInCounter} />}
-      {tab === 'explainer' && <Explainer key={lang} uiLang={lang} vaccines={patient.vaccines} settings={settings} />}
-    </div></main>
-    <footer className="foot no-print">{u.footer}</footer>
+    <div className="main-col">
+      <header className="top no-print">
+        <div className="brand">
+          <h1 className="title">{u.appName}</h1>
+          <span className="badge" title={u.prototypeNote}>{u.prototypeBadge}</span>
+          <span className="subtitle">{u.tagline}</span>
+        </div>
+        <div className="controls">
+          <label className="ctl"><span>{u.canton}</span>
+            <select value={settings.canton} onChange={e => setSettings({ ...settings, canton: e.target.value })}>
+              {CANTONS.map(c => <option key={c.code} value={c.code}>{c.code} – {c.name}</option>)}
+            </select>
+          </label>
+          <label className="ctl"><span>{u.date}</span>
+            <input type="date" value={settings.date} required onChange={e => e.target.value && setSettings({ ...settings, date: e.target.value })} />
+          </label>
+          <div className="lang" role="group" aria-label={u.language}>
+            {LANGS.map(l => <button key={l.code} type="button" lang={l.code} aria-pressed={lang === l.code} onClick={() => setLang(l.code)}>{l.label}</button>)}
+          </div>
+        </div>
+      </header>
+      <main><div id={`panel-${tab}`} role="tabpanel" aria-labelledby={`tab-${tab}`}>
+        {tab === 'counter' && <Counter lang={lang} patient={patient} settings={settings} results={results} onChange={setPatient} onSettings={setSettings} />}
+        {tab === 'booklet' && <Booklet lang={lang} booklet={booklet} settings={settings} onChange={setBooklet} onUpdate={setBooklet}
+          onCanton={c => setSettings(s => ({ ...s, canton: c }))} onReviewer={r => setSettings(s => ({ ...s, reviewer: r }))} onUseInCounter={useInCounter} />}
+        {tab === 'explainer' && <Explainer key={lang} uiLang={lang} results={results} settings={settings} />}
+      </div></main>
+      <footer className="foot no-print">{u.prototypeNote} · {u.footer}</footer>
+    </div>
   </div>;
 }
 
