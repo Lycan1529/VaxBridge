@@ -29,6 +29,8 @@ export function Booklet({ lang, booklet, settings, onChange, onUpdate, onCanton,
   const u = UI_TEXT[lang];
   const [ocr, setOcr] = useState<{ state: 'idle' | 'reading' | 'done' | 'failed'; progress: number; found: number }>({ state: 'idle', progress: 0, found: 0 });
   const [aiAvailable, setAiAvailable] = useState(false);
+  // why the cross-check of the last photo did not come through (shown so the rows are checked with that in mind)
+  const [aiFailed, setAiFailed] = useState<string | null>(null);
   useEffect(() => { warmUpOcr(); }, []); // the photo reader is ready before the first photo is taken
   useEffect(() => { let live = true; void secondReaderAvailable().then(ok => { if (live) setAiAvailable(ok); }); return () => { live = false; }; }, []);
   // on whenever the laptop server has it switched on (CLAUDE_VERIFY=on); no extra control at the counter
@@ -70,6 +72,7 @@ export function Booklet({ lang, booklet, settings, onChange, onUpdate, onCanton,
   const readPhoto = async (photo: Blob | null = booklet.photo, id: number = booklet.id) => {
     if (!photo) return;
     begin();
+    setAiFailed(null);
     const mine = gen.current;
     // the result is applied to the CURRENT booklet, and only if it is still the same booklet and the photo was not
     // removed meanwhile: a reading that finishes after "New person", another booklet or "remove photo" is discarded
@@ -91,6 +94,7 @@ export function Booklet({ lang, booklet, settings, onChange, onUpdate, onCanton,
         const out = await ai;
         if (!same(current.current)) return end('cancelled');
         if (!('e' in out)) return end(useAiReading(out.r, []));
+        setAiFailed(out.e.message);
         // cross-check not reachable (offline, limit): read on the device as before
       }
       const lines = await readBookletPhoto(photo, p => setOcr(o => ({ ...o, progress: p })));
@@ -102,6 +106,7 @@ export function Booklet({ lang, booklet, settings, onChange, onUpdate, onCanton,
       if (ai && aiOnly.current !== id) {
         const out = await ai;
         // a failed or late cross-check changes nothing: the device rows are there to check
+        if (same(current.current) && 'e' in out) setAiFailed(out.e.message);
         if (same(current.current) && !('e' in out)) {
           const result = compareReadings(found, out.r.entries);
           if (readingsMatch(result)) {
@@ -174,6 +179,7 @@ export function Booklet({ lang, booklet, settings, onChange, onUpdate, onCanton,
       {ocr.state === 'reading' && <p role="status"><progress max={1} value={ocr.progress || undefined} aria-label={u.readingPhoto} /> {u.readingPhoto}{ocr.progress > 0 && ` ${Math.round(ocr.progress * 100)} %`}</p>}
       {ocr.state === 'done' && <p role="status" className="gate ok">{fill(u.photoRead, { n: ocr.found })}</p>}
       {ocr.state === 'failed' && <p role="alert" className="gate">{u.photoFailed}</p>}
+      {aiFailed && ocr.state !== 'reading' && <p role="status" className="gate" data-testid="cross-check-failed">{fill(u.crossCheckFailed, { code: aiFailed })}</p>}
     </figure>}
 
     <h3>{u.entries}</h3>

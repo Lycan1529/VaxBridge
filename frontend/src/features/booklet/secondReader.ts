@@ -10,7 +10,7 @@ import type { BookletEntry } from '../../integration/types';
 import type { ReviewEntry } from '../../state';
 import { engine } from '../../integration/engine';
 
-export interface AiEntry { date: string | null; product: string | null; text: string; legible: boolean; confirmation?: 'stamp' | 'signature' | 'none' | null }
+export interface AiEntry { date: string | null; product: string | null; text: string; legible: boolean; confirmation?: 'stamp' | 'signature' | 'none' | 'unknown' | null }
 export interface SecondReading { model: string; birthDate: string | null; entries: AiEntry[] }
 /** agree: same date and same vaccine; differs: Claude read this line differently; missing: Claude found no such line */
 export type SecondCheck = { status: 'agree'; ai: AiEntry } | { status: 'differs'; ai: AiEntry } | { status: 'missing' };
@@ -109,7 +109,7 @@ export function aiRows(ai: AiEntry[], thisYear: number): BookletEntry[] {
     const date = month ? a.date!.slice(0, 4) : a.date || dateInLine(a.text, thisYear);
     const row: BookletEntry = { date, product: a.product ?? '', raw: a.text, legible: a.legible && !month ? true : 'uncertain' };
     // stamp / signature as Claude saw it; shown in the Confirmation column and checked by the pharmacist with the row
-    if (a.confirmation) row.verified = a.confirmation;
+    if (a.confirmation === 'stamp' || a.confirmation === 'signature' || a.confirmation === 'none') row.verified = a.confirmation;
     return row;
   });
 }

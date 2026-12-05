@@ -40,7 +40,7 @@ export const SCHEMA = {
           product: { type: ['string', 'null'], description: 'Vaccine name exactly as written or printed on the sticker; null if unreadable' },
           text: { type: 'string', description: 'The whole line as written, for the pharmacist' },
           legible: { type: 'boolean', description: 'false only if a character of the date or product had to be guessed' },
-          confirmation: { type: ['string', 'null'], enum: ['stamp', 'signature', 'none', null], description: 'stamp if a doctor/pharmacy stamp or printed practice name covers this line, signature if only a signature, none if the line clearly has neither, null if you cannot tell' },
+          confirmation: { type: 'string', enum: ['stamp', 'signature', 'none', 'unknown'], description: 'stamp if a doctor/pharmacy stamp or printed practice name covers this line, signature if only a signature, none if the line clearly has neither, unknown if you cannot tell' },
         },
       },
     },
@@ -56,7 +56,7 @@ Rules:
 - Write YYYY-MM or YYYY only when the day or the month itself cannot be read, and null only when no date is written or it cannot be read at all.
 - Product: the vaccine name as written or as printed on the sticker (brand or abbreviation), without lot numbers or expiry dates.
 - Do not list headings, column titles, lot numbers, expiry dates, stamps or signatures as entries.
-- confirmation: whether this line is confirmed by a stamp (doctor, practice or pharmacy stamp), only a signature, clearly neither (none), or you cannot tell (null). A stamp that covers several lines counts for each of them.
+- confirmation: whether this line is confirmed by a stamp (doctor, practice or pharmacy stamp), only a signature, clearly neither (none), or you cannot tell (unknown). A stamp that covers several lines counts for each of them.
 - legible: true when every character of the date and the vaccine name can be read; false only when a character had to be guessed (smudged, cut off, overwritten).`;
 
 export class VerifyError extends Error {
@@ -124,7 +124,7 @@ function readBody(req) {
 const send = (res, status, body) => { res.statusCode = status; res.setHeader('content-type', 'application/json'); res.setHeader('cache-control', 'no-store'); res.end(JSON.stringify(body)); };
 
 /** The middleware: GET …/api/verify/status and POST …/api/verify. Exported for tests. */
-export function verifyMiddleware({ enabled, makeClient, model = MODEL }) {
+export function verifyMiddleware({ enabled, makeClient, model = MODEL, log = () => {} }) {
   let client = null;
   const calls = [];
   return async (req, res, next) => {
@@ -153,6 +153,8 @@ export function verifyMiddleware({ enabled, makeClient, model = MODEL }) {
         : e instanceof Anthropic.APIConnectionError ? 'offline'
         : e instanceof Anthropic.APIError ? `api_${e.status}`
         : e instanceof SyntaxError ? 'bad_request' : 'failed';
+      // the operator sees why on the laptop: the kind of failure and, from the API, its own short message (never the photo)
+      log(`Booklet cross-check failed: ${code}${e instanceof Anthropic.APIError && e.message ? ` (${String(e.message).slice(0, 300)})` : ''}`);
       return send(res, code === 'bad_request' || code === 'too_large' ? 400 : 502, { ok: false, error: code });
     }
   };
@@ -171,7 +173,7 @@ export function claudeVerify() {
       const model = chosen && MODELS.has(chosen) ? chosen : MODEL;
       if (chosen && chosen !== model) config.logger.warn(`CLAUDE_VERIFY_MODEL=${chosen} is not one of ${[...MODELS].join(', ')}; using ${MODEL}`);
       if (enabled) config.logger.info(`Booklet cross-check on (${model})`);
-      mw = verifyMiddleware({ enabled, model, makeClient: () => (apiKey ? new Anthropic({ apiKey }) : new Anthropic()) });
+      mw = verifyMiddleware({ enabled, model, log: m => config.logger.warn(m), makeClient: () => (apiKey ? new Anthropic({ apiKey }) : new Anthropic()) });
     },
     configureServer(server) { server.middlewares.use(mw); },
     configurePreviewServer(server) { server.middlewares.use(mw); },

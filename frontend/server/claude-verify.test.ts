@@ -69,4 +69,17 @@ describe('Claude second reader (laptop server)', () => {
     expect(req.fallbacks).toBeUndefined();
     expect(req.output_config.effort).toBe('low');
   });
+
+  it('tells the operator on the laptop why a reading failed, without the photo', async () => {
+    const lines: string[] = [];
+    const create = vi.fn(async () => answer({}, 'refusal'));
+    const mw = verifyMiddleware({ enabled: true, log: m => lines.push(m), makeClient: () => ({ beta: { messages: { create } } }) });
+    await call(mw, { body: photo });
+    expect(lines).toEqual(['Booklet cross-check failed: refused']);
+    expect(lines.join()).not.toContain('AAAA');
+  });
+
+  it('asks for the stamp as a plain choice and maps "unknown" to nothing', () => {
+    expect(sanitize({ entries: [{ date: '2019-01-02', product: 'Menveo', text: 'x', legible: true, confirmation: 'unknown' }] }).entries[0].confirmation).toBeNull();
+  });
 });

@@ -324,6 +324,25 @@ describe('booklet cross-check (Claude)', () => {
     }
   });
 
+  it('says so when the cross-check does not answer, and keeps the device rows', async () => {
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => url.endsWith('api/verify/status')
+      ? new Response(JSON.stringify({ enabled: true, model: 'claude-opus-5-5' }))
+      : new Response(JSON.stringify({ ok: false, error: 'api_400' }), { status: 502 })));
+    vi.stubGlobal('createImageBitmap', async () => ({ width: 3000, height: 2000, close() {} }));
+    const ctx = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({ drawImage() {} } as never);
+    const jpg = vi.spyOn(HTMLCanvasElement.prototype, 'toDataURL').mockReturnValue('data:image/jpeg;base64,QUJD');
+    try {
+      render(<App />);
+      fireEvent.click(screen.getByRole('tab', { name: 'Impfausweis' }));
+      globalThis.URL.createObjectURL = vi.fn(() => 'blob:photo');
+      globalThis.URL.revokeObjectURL = vi.fn();
+      await screen.findByText(/an einen KI-Dienst/);
+      fireEvent.change(screen.getByLabelText(/Impfausweis fotografieren/), { target: { files: [new File(['x'], 'p.jpg', { type: 'image/jpeg' })] } });
+      expect(await screen.findByTestId('cross-check-failed')).toHaveTextContent('api_400');
+      expect(document.querySelectorAll('table.entries tbody tr')).toHaveLength(3);
+    } finally { vi.unstubAllGlobals(); ctx.mockRestore(); jpg.mockRestore(); }
+  });
+
   it('without the laptop server (file:// or switched off) nothing changes and no photo is sent', async () => {
     const f = vi.fn(async (_url: string) => new Response(JSON.stringify({ enabled: false })));
     vi.stubGlobal('fetch', f);
