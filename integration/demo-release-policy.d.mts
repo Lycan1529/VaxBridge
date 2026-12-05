@@ -23,14 +23,14 @@ export interface ControlledCitation {
  supported_claim_ids:string[];roles:string[];effective_from?:string|null;effective_until?:string|null;
 }
 export interface ControlledClaim {
- claim_id:string;vaccine:string;topic:'disease'|'benefits'|'side_effects'|'insurance_process';product_ref:string|null;
+ claim_id:string;vaccine:string;topic:'disease'|'benefits'|'side_effects'|'insurance_process';product_ref:string|null;product_refs?:string[];population?:{min_age_exclusive:number};
  personalised:false;content_review:'reviewed_education';citation_ids:string[];
  wording:Partial<Record<'de'|'fr'|'en'|'it',string>>;language_review:Partial<Record<'de'|'fr'|'en'|'it',string>>;
  permissions:{local_display:boolean;external_processing:boolean;print?:boolean;qr?:boolean};effective_from?:string|null;effective_until?:string|null;
 }
 export interface ControlledQaRequest {
  session_id:string;context_id:string;revision:number;turn_id:string;language:'de'|'fr'|'en'|'it';intent:'education'|'personal_assessment'|'uncertain';
- vaccines:string[];topic:ControlledClaim['topic'];question:string;product_ref?:string;insurance_service_date?:string;
+ vaccines:string[];topic:ControlledClaim['topic'];question:string;product_ref?:string;population_age_years?:number|null;insurance_service_date?:string;
 }
 export interface ControlledQaResponse {
  ok:true;answerable:boolean;answer:string;reason:string;claim_ids:string[];citation_ids:string[];channel_permissions:{local_display:true;print:boolean;qr:boolean};
@@ -41,6 +41,6 @@ export const CONTROLLED_QA_SCHEMA:Record<string,unknown>;
 export function createControlledPatientQa(config:{
  scope:'authorised_fictional_demo';catalogue?:{snapshot_id:string;citations:ControlledCitation[];claims:ControlledClaim[]};
  invoke(payload:{language:string;question:string;claims:Array<{claim_id:string;text:string}>},options:{signal:AbortSignal;schema:typeof CONTROLLED_QA_SCHEMA}):Promise<unknown>;
- authorise?:(binding:NonNullable<ControlledQaResponse['binding']>&{question:string})=>boolean;
+ authorise?:(binding:NonNullable<ControlledQaResponse['binding']>&{question:string;topic:string;vaccines:string[];product_ref?:string;population_age_years?:number|null;insurance_service_date?:string})=>boolean;
  timeout_ms?:number;max_concurrent?:number;
 }):Readonly<{ask(request:ControlledQaRequest,options?:{signal?:AbortSignal}):Promise<ControlledQaResponse>;invalidate(session_id:string):void}>;

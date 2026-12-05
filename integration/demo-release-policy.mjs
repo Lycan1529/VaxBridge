@@ -42,6 +42,8 @@ export function createControlledPatientQa({scope,catalogue,invoke,authorise=()=>
  function supported(c,r){
   if(c.personalised!==false||c.content_review!=='reviewed_education'||c.language_review?.[r.language]!=='reviewed'||!isText(c.wording?.[r.language])||c.permissions?.local_display!==true||c.permissions?.external_processing!==true||!r.vaccines.includes(c.vaccine)||c.topic!==r.topic)return false;
   if(c.product_ref&&c.product_ref!==r.product_ref)return false;
+  if(c.product_refs!==undefined&&(!Array.isArray(c.product_refs)||!c.product_refs.length||c.product_refs.some(p=>!isText(p))||!c.product_refs.includes(r.product_ref)))return false;
+  if(c.population!==undefined){const min=c.population?.min_age_exclusive,age=r.population_age_years;if(!Number.isInteger(min)||min<0||min>130||!Number.isInteger(age)||age<0||age>130||age<=min)return false;}
   const day=r.insurance_service_date;
   if(c.topic==='insurance_process'&&(!isoDay(day)||!isoDay(c.effective_from)))return false;
   if(c.effective_from!==undefined&&c.effective_from!==null&&(!isoDay(c.effective_from)||!isoDay(day)||day<c.effective_from))return false;
@@ -56,7 +58,7 @@ export function createControlledPatientQa({scope,catalogue,invoke,authorise=()=>
   if(r.intent!=='education')return response(binding,'PERSONALISED_OUTPUT_GATED');
   if(!isText(data.snapshot_id))return response(binding,'EVIDENCE_UNAVAILABLE');
   // Authorisation is supplied by the server/operator, never the user's fictional/approval flag.
-  try{if(authorise({ ...binding,question:r.question})!==true)return response(binding,'FICTIONAL_SCOPE_NOT_AUTHORISED');}catch{return response(binding,'FICTIONAL_SCOPE_NOT_AUTHORISED');}
+  try{if(authorise({ ...binding,question:r.question,topic:r.topic,vaccines:[...r.vaccines],product_ref:r.product_ref,population_age_years:r.population_age_years,insurance_service_date:r.insurance_service_date})!==true)return response(binding,'FICTIONAL_SCOPE_NOT_AUTHORISED');}catch{return response(binding,'FICTIONAL_SCOPE_NOT_AUTHORISED');}
   const eligible=(Array.isArray(data.claims)?data.claims:[]).filter(c=>c&&isText(c.claim_id)&&supported(c,r)).slice(0,8);
   if(!eligible.length)return response(binding,'EVIDENCE_UNAVAILABLE');
   if(new Set(eligible.map(c=>c.claim_id)).size!==eligible.length)return response(binding,'INVALID_CATALOGUE');
