@@ -65,3 +65,6 @@ Complete product-specific FI API representations retrieved/hashed for six produc
 
 ## Expanded booklet dataset
 Private28image inventory prepared (12original/16added), with checksums and team-lead fictional-workflow confirmation includingR1/R2. Independent development expectations prepared; proposed9image Fenrir holdout untouched by Codex. Reservation/prior exposure, second-reader review and integrated Task04execution pending. See qa/EXPANDED_BOOKLET_DATASET.md. Education catalogue frozen; personal NO-GO unchanged.
+
+## Missing Chapter performance
+Codex-owned local monotonic instrumentation and nine synthetic timing tests prepared; Claude hook adoption/optimisation and Fenrir actual iPad/Safari measurements pending. Private12run ledger NOT RUN, accuracy/timings null. Target30s/max60s not achieved or accepted from unit tests. See qa/BOOKLET_PERFORMANCE.md; Issue7CODEX044.
